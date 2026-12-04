@@ -6202,7 +6202,7 @@ Detail: {1}</value></data>
   <data name="AboutVersionFormat" xml:space="preserve"><value>Versi {0}</value></data>
   <data name="AboutCopyVersion" xml:space="preserve"><value>Salin informasi versi</value></data>
   <data name="AboutVersionCopied" xml:space="preserve"><value>Informasi versi disalin.</value></data>
-  <data name="AboutDeveloperApps" xml:space="preserve"><value>Aplikasi lain dari pengembang</value></data>
+  <data name="AboutReleases" xml:space="preserve"><value>Rilis</value></data>
   <data name="AboutRepository" xml:space="preserve"><value>Repositori GitHub</value></data>
   <data name="AboutRepositoryDescription" xml:space="preserve"><value>Lihat proyek dan pembaruannya</value></data>
   <data name="AboutGuide" xml:space="preserve"><value>Panduan penggunaan</value></data>

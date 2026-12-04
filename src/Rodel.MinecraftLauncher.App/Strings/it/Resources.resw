@@ -6208,7 +6208,7 @@ Dettagli: {1}</value></data>
   <data name="AboutVersionFormat" xml:space="preserve"><value>Versione {0}</value></data>
   <data name="AboutCopyVersion" xml:space="preserve"><value>Copia informazioni sulla versione</value></data>
   <data name="AboutVersionCopied" xml:space="preserve"><value>Informazioni sulla versione copiate.</value></data>
-  <data name="AboutDeveloperApps" xml:space="preserve"><value>Altre app dello sviluppatore</value></data>
+  <data name="AboutReleases" xml:space="preserve"><value>Versioni pubblicate</value></data>
   <data name="AboutRepository" xml:space="preserve"><value>Repository GitHub</value></data>
   <data name="AboutRepositoryDescription" xml:space="preserve"><value>Esplora il progetto e le novità</value></data>
   <data name="AboutGuide" xml:space="preserve"><value>Guida all'uso</value></data>

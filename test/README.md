@@ -64,7 +64,7 @@
 
 Automated tests for Core behavior, non-UI Assistant workflows, the command-line interface and the independent Minecraft skin editing library, using MSTest and Microsoft.Testing.Platform.
 
-`ManagedPackageTests` 验证当前进程架构的托管 MCP 清单选择、错误架构在打开文件前拒绝，以及释放 pin 后的载荷篡改拒绝；小型字节夹具不冒充原生 EXE。`ReleaseNativeTests` 仅在显式设置 `RODEL_TEST_RELEASE_ROOT` 为已发布 CLI 目录时运行，使用真实 Core 子进程所有者、三个随包 MCP 与实际文件读取，无协议替身。发布 CI 在原生 x64／ARM64 Windows 分别执行这两组用例，另用准确 MSIX 验证 App UIA；不把这些检查称为游戏或商店验收。可用 Assistant 测试命令加 `--filter 'FullyQualifiedName~ManagedPackageTests|FullyQualifiedName~ReleaseNativeTests'` 执行。
+`ManagedPackageTests` 验证当前进程架构的托管 MCP 清单选择、错误架构在打开文件前拒绝，以及释放 pin 后的载荷篡改拒绝；小型字节夹具不冒充原生 EXE。`ReleaseNativeTests` 仅在显式设置 `RODEL_TEST_RELEASE_ROOT` 为已发布 CLI 目录时运行，使用真实 Core 子进程所有者、三个随包 MCP 与实际文件读取，无协议替身。发布 CI 在原生 x64／ARM64 Windows 分别执行这两组用例，另用准确 MSIX 验证 App UIA；不把这些检查称为游戏或完整发布验收。可用 Assistant 测试命令加 `--filter 'FullyQualifiedName~ManagedPackageTests|FullyQualifiedName~ReleaseNativeTests'` 执行。
 
 `ScreenshotSelectionTests.KeyboardActivation_UsesGalleryFocusAndPreservesOtherKeyOwners`使用生产键盘绑定与真实CommandDispatcher／条目节点，保护Space选择、Enter仅打开焦点图片、不改变其它选择，以及文本输入／弹层／重复键／绑定释放边界；不创建窗口或注入主机键鼠。
 

@@ -25,7 +25,7 @@
 > **现阶段无法从源码构建本项目。**
 > 原生 UI 框架 **Sprout** 仍处于封闭开发阶段，所需框架依赖尚未公开提供。因此，本 README 不提供当前不可用的公开源码构建步骤。
 >
-> **如需使用 RMCL，请从 [GitHub Releases](https://github.com/Richasy/Rodel.MinecraftLauncher/releases/latest) 下载安装包。** Microsoft Store 不再提供后续更新。
+> **如需使用 RMCL，请从 [GitHub Releases](https://github.com/Richasy/Rodel.MinecraftLauncher/releases/latest) 下载安装包。**
 
 **RMCL — Rodel Minecraft Launcher** 是一款免费 Windows 启动器，使用 C# / .NET 自研启动内核，并以 Sprout 构建原生界面。它将日常游戏管理与创作工具放在一起：准备实例、整理内容、备份世界、绘制皮肤，或寻找下一次冒险的种子。
 
@@ -230,7 +230,7 @@ rodel-mc --data-dir C:\RMCL-Sandbox instance list
 rodel-mc --data-dir C:\RMCL-Sandbox mcp serve --stdio
 ```
 
-开发和自动化应显式使用隔离的 **`--data-dir`**。CLI 不读取 App 包偏好中选择的自定义数据目录。
+开发和自动化应显式使用隔离的 **`--data-dir`**。CLI 不读取 App 偏好中选择的自定义数据目录。
 
 采用 `mcpServers` 配置的客户端可以使用以下连接形态；请将两个路径替换为实际 CLI 安装位置和目标数据目录：
 

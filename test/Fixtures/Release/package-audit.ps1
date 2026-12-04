@@ -68,17 +68,15 @@ try {
     Add-Text 'Assets/AiMcp/runtime.json' ($runtime | ConvertTo-Json -Depth 6)
     Add-Entry 'Assets/Terracotta/terracotta.exe' $image
     Add-Text 'Assets/Terracotta/LICENSE.txt' 'synthetic-license'
+    if ($Scenario -ne 'audit-unsigned') {
+        Add-Text 'AppxSignature.p7x' 'synthetic-signature'
+    }
 }
 finally { $archive.Dispose() }
-$submission = [IO.Compression.ZipFile]::Open([IO.Path]::ChangeExtension($package, '.msixupload'), [IO.Compression.ZipArchiveMode]::Create)
-try {
-    $null = [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($submission, $package, [IO.Path]::GetFileName($package))
-}
-finally { $submission.Dispose() }
 $caught = $false
 $failure = $null
 try {
-    $null = & (Join-Path $root 'scripts\verify-release-package.ps1') -Package $package -Version '0.2611.1.0' -Architecture $architecture -Store
+    $null = & (Join-Path $root 'scripts\verify-release-package.ps1') -Package $package -Version '0.2611.1.0' -Architecture $architecture
 }
 catch { $caught = $true; $failure = $_.Exception.Message }
 $audit = if (Test-Path -LiteralPath "$package.audit.json") { Get-Content -LiteralPath "$package.audit.json" -Raw | ConvertFrom-Json -AsHashtable } else { $null }

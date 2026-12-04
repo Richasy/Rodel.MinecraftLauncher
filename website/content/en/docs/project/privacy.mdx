@@ -11,7 +11,7 @@ This describes the current implementation, not promises about other services' da
 
 ## Local data
 
-The default **.rmcl** folder inside your user profile stores instance records, game content, configuration, account registrations, backups, AI conversations and task records. Packaged app preferences also use the current Windows app package's data location.
+The default **.rmcl** folder inside your user profile stores instance records, game content, configuration, account registrations, backups, AI conversations and task records. App interface preferences are stored per user in the Windows Registry (`HKCU\Software\Richasy\RMCL`), while app state and image caches are kept under `%LOCALAPPDATA%\Richasy\RMCL`.
 
 Skin projects retain editable content and history. Submitted AI reference images remain with related conversation records. Unsent text is a window draft, not a saved conversation.
 

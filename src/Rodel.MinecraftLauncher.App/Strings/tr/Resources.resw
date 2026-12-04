@@ -6193,7 +6193,7 @@ Ayrıntılar: {1}</value></data>
   <data name="AboutVersionFormat" xml:space="preserve"><value>Sürüm {0}</value></data>
   <data name="AboutCopyVersion" xml:space="preserve"><value>Sürüm bilgilerini kopyala</value></data>
   <data name="AboutVersionCopied" xml:space="preserve"><value>Sürüm bilgileri kopyalandı.</value></data>
-  <data name="AboutDeveloperApps" xml:space="preserve"><value>Geliştiricinin diğer uygulamaları</value></data>
+  <data name="AboutReleases" xml:space="preserve"><value>Sürümler</value></data>
   <data name="AboutRepository" xml:space="preserve"><value>GitHub deposu</value></data>
   <data name="AboutRepositoryDescription" xml:space="preserve"><value>Projeyi ve yenilikleri inceleyin</value></data>
   <data name="AboutGuide" xml:space="preserve"><value>Kullanım kılavuzu</value></data>

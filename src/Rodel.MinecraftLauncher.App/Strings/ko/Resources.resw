@@ -6193,7 +6193,7 @@ Minecraft {2} · {3}</value>
   <data name="AboutVersionFormat" xml:space="preserve"><value>버전 {0}</value></data>
   <data name="AboutCopyVersion" xml:space="preserve"><value>버전 정보 복사</value></data>
   <data name="AboutVersionCopied" xml:space="preserve"><value>버전 정보를 복사했습니다.</value></data>
-  <data name="AboutDeveloperApps" xml:space="preserve"><value>개발자의 다른 앱</value></data>
+  <data name="AboutReleases" xml:space="preserve"><value>릴리스</value></data>
   <data name="AboutRepository" xml:space="preserve"><value>GitHub 저장소</value></data>
   <data name="AboutRepositoryDescription" xml:space="preserve"><value>프로젝트와 업데이트 보기</value></data>
   <data name="AboutGuide" xml:space="preserve"><value>사용 안내</value></data>

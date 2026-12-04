@@ -5,7 +5,7 @@ description: 从 GitHub Releases 安装或更新 RMCL，再选择游戏数据位
 
 ## 安装 RMCL
 
-RMCL 是免费使用的 Minecraft Java 版启动器，通过 [GitHub Releases](https://github.com/Richasy/Rodel.MinecraftLauncher/releases/latest) 分发。Microsoft Store 不再提供后续更新。
+RMCL 是免费使用的 Minecraft Java 版启动器，通过 [GitHub Releases](https://github.com/Richasy/Rodel.MinecraftLauncher/releases/latest) 分发。
 
 <ReleaseDownload />
 
@@ -17,9 +17,7 @@ RMCL 是免费使用的 Minecraft Java 版启动器，通过 [GitHub Releases](h
 
 ## EXE 安装包
 
-安装包支持 x64 与 ARM64，以当前用户身份安装，不需要商店、管理员权限、额外的 .NET 或手动信任 MSIX 证书。安装包未进行 Authenticode 签名，可使用同页 `.sha256` 文件与 PowerShell `Get-FileHash` 核对下载摘要。
-
-已有商店版与 EXE 版分别保存应用偏好，游戏数据沿用所选 Core 数据根。切换前记下自定义游戏目录，在 EXE 版设置中选择同一目录并重启；不要先卸载旧版或假定偏好会自动迁移。
+安装包支持 x64 与 ARM64，以当前用户身份安装，不需要管理员权限或额外的 .NET 运行环境。安装包未进行 Authenticode 签名，可使用同页 `.sha256` 文件与 PowerShell `Get-FileHash` 核对下载摘要。
 
 如果当前安装的是 `0.2611.x.0` 测试版，请从 GitHub 下载 `0.0.5.0` 安装包手动覆盖一次。发布版本继续沿用 `0.0.x.0` 编号；旧测试版的数值更高，因此不会自动提示这次更新。覆盖安装不会主动删除游戏或存档。
 

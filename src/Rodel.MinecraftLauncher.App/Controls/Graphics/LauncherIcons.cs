@@ -36,7 +36,6 @@ internal static class LauncherIcons
         ["cut"] = PathData.Parse("M9 8 L21 20 M9 16 L21 4 M9 6 A3 3 0 1 0 3 6 A3 3 0 0 0 9 6 M9 18 A3 3 0 1 0 3 18 A3 3 0 0 0 9 18"),
         ["copy"] = PathData.Parse("M8 8 H21 V21 H8 Z M16 8 V3 H3 V16 H8"),
         ["external-link"] = PathData.Parse("M7 17 L17 7 M7 7 H17 V17"),
-        ["store"] = PathData.Parse("M3 7 H21 V21 H3 Z M8 7 V5 A4 4 0 0 1 16 5 V7 M8 11 V13 M16 11 V13"),
         ["code"] = PathData.Parse("M8 6 L2 12 L8 18 M16 6 L22 12 L16 18 M14 3 L10 21"),
         ["chat"] = PathData.Parse("M3 3 H21 V17 H9 L3 22 Z M7 8 H17 M7 12 H13"),
         ["image"] = PathData.Parse("M3 4 H21 V20 H3 Z M3 16 L8 11 L13 16 L16 13 L21 18 M17 8 A1.5 1.5 0 1 0 14 8 A1.5 1.5 0 1 0 17 8"),

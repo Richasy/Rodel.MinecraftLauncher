@@ -2746,7 +2746,7 @@ Details: {1}</value></data>
   <data name="AboutVersionFormat" xml:space="preserve"><value>Version {0}</value></data>
   <data name="AboutCopyVersion" xml:space="preserve"><value>Copy version information</value></data>
   <data name="AboutVersionCopied" xml:space="preserve"><value>Version information copied.</value></data>
-  <data name="AboutDeveloperApps" xml:space="preserve"><value>More apps by this developer</value></data>
+  <data name="AboutReleases" xml:space="preserve"><value>Releases</value></data>
   <data name="AboutRepository" xml:space="preserve"><value>GitHub repository</value></data>
   <data name="AboutRepositoryDescription" xml:space="preserve"><value>Explore the project and updates</value></data>
   <data name="AboutGuide" xml:space="preserve"><value>User guide</value></data>

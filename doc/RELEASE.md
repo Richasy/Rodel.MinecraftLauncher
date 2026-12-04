@@ -1,6 +1,6 @@
 # GitHub Releases 分发与更新
 
-RMCL 不再通过 Microsoft Store 分发更新。正式渠道是 [GitHub Releases](https://github.com/Richasy/Rodel.MinecraftLauncher/releases/latest)，提供 Windows x64／ARM64 的当前用户 EXE 安装包。默认 App 调试及发布为无包 `SproutPackageFormat=None`；MSIX 工具仅供显式包身份验证，不作为玩家分发或更新入口。
+RMCL 通过 [GitHub Releases](https://github.com/Richasy/Rodel.MinecraftLauncher/releases/latest) 分发 Windows x64／ARM64 的当前用户 EXE 安装包。默认 App 调试及发布为无包 `SproutPackageFormat=None`；本地 sideload MSIX 工具仅供显式包身份验证，不作为玩家分发或更新入口。
 
 ## 发布流程
 
@@ -24,7 +24,7 @@ RMCL-<version>-win-arm64-setup.exe.sha256
 release-note.json
 ```
 
-不覆盖已有标签、draft或发行版；失败时先检查准确tag和附件。上传失败遗留的draft不对普通玩家可见，核对并删除本次失败draft／tag后才能重新运行；发布结果未知时先只读确认，不自动重放。旧的无安装包Store发行记录不满足更新契约，App会静默忽略。
+不覆盖已有标签、draft或发行版；失败时先检查准确tag和附件。上传失败遗留的draft不对普通玩家可见，核对并删除本次失败draft／tag后才能重新运行；发布结果未知时先只读确认，不自动重放。缺少完整安装包清单的旧发行记录不满足更新契约，App会静默忽略。
 
 工作流使用 `launcher-packaging` 并发组及 `self-hosted, Windows, X64, rodel-minecraftlauncher-build` runner，串行构建架构。构建需要 PowerShell 7.5+、`global.json` 固定的.NET 11、Windows SDK及Visual Studio x64／ARM64 C++工具链、JDK 8／17／21／25，ARM64文件MCP另需隔离Rust 1.89.0 target。CI准备SDK、JDK、固定摘要的Inno Setup 7.1.1，不修改全局Rust默认工具链。安装包／校验摘要及完整release资产作为Artifacts保留14天，不上传payload、测试、符号或凭据。
 
@@ -35,7 +35,7 @@ release-note.json
 | `RODEL_MICROSOFT_CLIENT_ID` | 获准的公开OAuth应用ID，构建时内嵌，玩家无需自行配置；不是Client Secret |
 | `SPROUT_AZURE_READ_PAT` | 私有Sprout包源Packaging Read，限构建进程环境 |
 
-发布使用工作流的 `GITHUB_TOKEN`／`contents: write`。不需要Store凭据或AI服务凭据；发布说明来自随源码审阅的本地化文件。
+发布使用工作流的 `GITHUB_TOKEN`／`contents: write`。不需要额外签名或AI服务凭据；发布说明来自随源码审阅的本地化文件。
 
 参考 `electerm/electerm@7ba113beb18758777f7de10eed086efa4a86045e` 的 `.github/workflows/win-nsis.yml`、`src/build/bin/build-win-nsis.js` 与分架构 `win-<arch>-installer.exe` Release资产组织；RMCL继续使用现有Inno Setup与NativeAOT，不引入Electron、NSIS或其自动更新框架。
 
@@ -50,7 +50,7 @@ release-note.json
 
 安装包自包含NativeAOT、Windows App SDK、背景、三个固定MCP与许可、陶瓦、矩阵中登记的内置模组及Fabric API；不携带CLI、Rodel UI、本地推理、JDK或开发目录。`Assets/AiMcp`依实际目标架构准备，不将x64文件当作ARM64。安装器不做Authenticode签名；同源SHA256用于下载完整性校验，不冒充独立出版者签名。
 
-默认安装到 `%LOCALAPPDATA%\Programs\RMCL-<architecture>`，不需要Store、管理员权限、.NET或信任MSIX证书。卸载不删除游戏、存档或App偏好。已有Store与EXE版的App偏好隔离；游戏数据仍按所选Core数据根使用，切换前记录自定义路径，不先卸载旧版或假定会自动迁移偏好。
+默认安装到 `%LOCALAPPDATA%\Programs\RMCL-<architecture>`，不需要管理员权限、.NET或信任MSIX证书。卸载不删除游戏、存档或App偏好。
 
 从 Windows 设置或安装目录卸载时，先使用 Inno 的原生确认框并说明未保存更改会丢失；确认后由卸载器按完整可执行文件路径核验并强制结束此安装的全部 App 进程（包括托盘），不等待任务、草稿或窗口关闭回调。核验时持有进程句柄防止 PID 复用，确认进程已退出后才删除程序；不能核验或终止时中止卸载，`AppMutex` 继续提供运行中保护。取消最初的确认不会关闭 App。不按进程名批杀，不结束游戏进程，也不关闭开发目录或其他安装的实例；只清理自身安装协调登记，保留已经落盘的 App 偏好、游戏及存档，不能保证正在编辑或保存中的内容不丢失。
 

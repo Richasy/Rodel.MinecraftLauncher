@@ -20,10 +20,9 @@ namespace Rodel.MinecraftLauncher.App.Features.Settings;
 internal sealed partial class AboutSettingsSection : Control
 {
     internal const string Repository = "https://github.com/Richasy/Rodel.MinecraftLauncher";
+    internal const string Releases = Repository + "/releases";
     internal const string Issues = Repository + "/issues";
     internal const string Guide = "https://rmcl.richasy.net/docs/start/install/";
-    internal const string Publisher = "云之幻";
-    internal static readonly string DeveloperStore = "ms-windows-store://publisher/?name=" + Uri.EscapeDataString(Publisher);
     private readonly Window _window;
     private readonly string _version;
     private readonly Func<AboutCreditPair, AboutCreditRow> _creditFactory;
@@ -182,9 +181,9 @@ internal readonly partial record struct AboutHeaderView(
 {
     internal GridLength[] Columns => Compact ? [GridLength.Auto, GridLength.Star()] : [GridLength.Auto, GridLength.Star(), GridLength.Auto];
     internal GridLength[] Rows => Compact ? [GridLength.Auto, GridLength.Auto] : [GridLength.Auto];
-    internal void OpenDeveloperApps() => Open(AboutSettingsSection.DeveloperStore);
+    internal void OpenReleases() => Open(AboutSettingsSection.Releases);
 
-    /// <summary>Shows the installed package version and one explicit publisher-catalog action without update-status claims.</summary>
+    /// <summary>Shows the installed application version and one explicit GitHub Releases link without update-status claims.</summary>
     public Ui Body => Grid(
         Columns,
         Rows,
@@ -221,21 +220,21 @@ internal readonly partial record struct AboutHeaderView(
             Column([
                 LauncherControls.Command(Theme,
                     Row([
-                        LauncherIcons.Line("store", 18f),
-                        Text(Resources.AboutDeveloperApps),
+                        LauncherIcons.Line("download", 18f),
+                        Text(Resources.AboutReleases),
                         LauncherIcons.Line("external-link", 14f),
                     ]).Spacing(8f),
-                    OpenDeveloperApps)
+                    OpenReleases)
                     .Style(Theme.Buttons.Accent)
                     .AsPrimary()
                     .Automation(new()
                     {
-                        Name = Resources.AboutDeveloperApps,
-                        HelpText = AboutSettingsSection.DeveloperStore,
-                        AutomationId = "settings.about.developer-apps"
+                        Name = Resources.AboutReleases,
+                        HelpText = AboutSettingsSection.Releases,
+                        AutomationId = "settings.about.releases"
                     }),
                 Flow(FlowDirection.LeftToRight,
-                    Text(string.Concat(AboutSettingsSection.Publisher, " · Microsoft Store"))
+                    Text("GitHub Releases · x64 / ARM64")
                         .FontSize(12f).Foreground(Theme.Muted)),
             ])
                 .Spacing(8f)
