@@ -818,7 +818,7 @@ kbd {
   text-decoration: none;
   color: inherit;
 }
-.prose a:not(.guide-card) {
+.prose a:not(.guide-card):not(.button) {
   color: var(--green);
   text-underline-offset: 4px;
   text-decoration: underline;
