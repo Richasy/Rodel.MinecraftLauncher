@@ -3211,7 +3211,7 @@ Minecraft {2} · {3}</value></data>
   <data name="AboutVersionFormat" xml:space="preserve"><value>الإصدار {0}</value></data>
   <data name="AboutCopyVersion" xml:space="preserve"><value>نسخ معلومات الإصدار</value></data>
   <data name="AboutVersionCopied" xml:space="preserve"><value>تم نسخ معلومات الإصدار.</value></data>
-  <data name="AboutDeveloperApps" xml:space="preserve"><value>تطبيقات أخرى لهذا المطوّر</value></data>
+  <data name="AboutReleases" xml:space="preserve"><value>الإصدارات</value></data>
   <data name="AboutRepository" xml:space="preserve"><value>مستودع GitHub</value></data>
   <data name="AboutRepositoryDescription" xml:space="preserve"><value>استعرض المشروع والتحديثات</value></data>
   <data name="AboutGuide" xml:space="preserve"><value>دليل الاستخدام</value></data>

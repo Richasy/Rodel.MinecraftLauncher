@@ -2,7 +2,6 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string]$Version,
-    [ValidateSet('Both', 'Sideload', 'Store')][string]$Artifacts = 'Both',
     [ValidateSet('x64', 'arm64')][string[]]$Architectures = @('x64'),
     [switch]$IncludeValidationAssets,
     [string]$OutputDirectory = 'artifacts\release',
@@ -37,28 +36,6 @@ $env:NuGetAudit = 'false'
 $env:RestoreSources = "$NuGetSource;https://pkgs.dev.azure.com/zrichasy/_packaging/sprout/nuget/v3/index.json"
 $env:PATH = (Split-Path -Parent $vswhere) + ';' + $env:PATH
 
-function Write-StoreUpload([string]$Package) {
-    $upload = [IO.Path]::ChangeExtension($Package, '.msixupload')
-    $temporary = "$upload.$([guid]::NewGuid().ToString('N')).tmp"
-    try {
-        $archive = [IO.Compression.ZipFile]::Open($temporary, [IO.Compression.ZipArchiveMode]::Create)
-        try {
-            $null = [IO.Compression.ZipFileExtensions]::CreateEntryFromFile(
-                $archive, $Package, [IO.Path]::GetFileName($Package), [IO.Compression.CompressionLevel]::Optimal)
-        }
-        finally { $archive.Dispose() }
-        [IO.File]::Move($temporary, $upload, $true)
-    }
-    finally {
-        if ([IO.File]::Exists($temporary)) { [IO.File]::Delete($temporary) }
-    }
-}
-
-$distributions = switch ($Artifacts) {
-    'Sideload' { @('Development') }
-    'Store' { @('Store') }
-    default { @('Development', 'Store') }
-}
 $failures = [Collections.Generic.List[string]]::new()
 foreach ($architecture in ($Architectures | Select-Object -Unique)) {
     $rid = "win-$architecture"
@@ -70,23 +47,17 @@ foreach ($architecture in ($Architectures | Select-Object -Unique)) {
     $vcArchitecture = if ($architecture -eq 'arm64') { 'x64_arm64' } else { 'x64' }
     & dotnet restore $project -r $rid
     if ($LASTEXITCODE -ne 0) { throw "Application restore failed for $rid ($LASTEXITCODE)." }
-    $hasPackage = $false
-    foreach ($distribution in $distributions) {
-        $name = if ($distribution -eq 'Development') { 'sideload-test' } else { 'store' }
-        $destination = Join-Path $output "$Version\$rid\$name"
-        $command = "call `"$vcvars`" $vcArchitecture >nul && dotnet msbuild `"$project`" -t:SproutCreateRelease -p:Configuration=Release -p:SproutPackageRids=$rid -p:SproutPackageDistribution=$distribution -p:SproutAppxVersion=$Version -p:SproutPackageOutputDir=`"$destination`" -p:EnableLocalInference=false"
-        & $env:ComSpec /d /c $command
-        if ($LASTEXITCODE -ne 0) {
-            $failures.Add("$rid $name packaging failed (exit $LASTEXITCODE).")
-            continue
-        }
-        $packages = @(Get-ChildItem -LiteralPath $destination -Filter '*.msix' -File)
-        if ($packages.Count -ne 1) { throw "Expected one $architecture MSIX in $destination." }
-        if ($distribution -eq 'Store') { Write-StoreUpload $packages[0].FullName }
-        & (Join-Path $PSScriptRoot 'verify-release-package.ps1') -Package $packages[0].FullName -Version $Version -Architecture $architecture -Store:($distribution -eq 'Store') -MicrosoftClientId $env:RodelMicrosoftClientId
-        $hasPackage = $true
+    $destination = Join-Path $output "$Version\$rid\sideload-test"
+    $command = "call `"$vcvars`" $vcArchitecture >nul && dotnet msbuild `"$project`" -t:SproutCreateRelease -p:Configuration=Release -p:SproutPackageRids=$rid -p:SproutPackageDistribution=Development -p:SproutAppxVersion=$Version -p:SproutPackageOutputDir=`"$destination`" -p:EnableLocalInference=false"
+    & $env:ComSpec /d /c $command
+    if ($LASTEXITCODE -ne 0) {
+        $failures.Add("$rid sideload-test packaging failed (exit $LASTEXITCODE).")
+        continue
     }
-    if ($IncludeValidationAssets -and $hasPackage) {
+    $packages = @(Get-ChildItem -LiteralPath $destination -Filter '*.msix' -File)
+    if ($packages.Count -ne 1) { throw "Expected one $architecture MSIX in $destination." }
+    & (Join-Path $PSScriptRoot 'verify-release-package.ps1') -Package $packages[0].FullName -Version $Version -Architecture $architecture -MicrosoftClientId $env:RodelMicrosoftClientId
+    if ($IncludeValidationAssets) {
         $validation = Join-Path $output "$Version\$rid\validation"
         $cli = Join-Path $repository 'src\Rodel.MinecraftLauncher.Cli\Rodel.MinecraftLauncher.Cli.csproj'
         $tests = Join-Path $repository 'test\Rodel.MinecraftLauncher.Assistant.Tests\Rodel.MinecraftLauncher.Assistant.Tests.csproj'

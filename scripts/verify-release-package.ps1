@@ -4,7 +4,6 @@ param(
     [Parameter(Mandatory)][string]$Package,
     [Parameter(Mandatory)][string]$Version,
     [ValidateSet('x64', 'arm64')][string]$Architecture = 'x64',
-    [switch]$Store,
     [string]$MicrosoftClientId
 )
 
@@ -63,7 +62,7 @@ try {
         throw 'Final package display name must be RMCL for every supported language.'
     }
     $signature = $archive.GetEntry('AppxSignature.p7x')
-    if (($Store -and $signature) -or (-not $Store -and -not $signature)) { throw 'Incorrect Store/sideload signing state.' }
+    if (-not $signature) { throw 'Sideload MSIX must be signed (missing AppxSignature.p7x).' }
     $names = @($archive.Entries.FullName)
     $unexpected = @($names | Where-Object {
         $_ -match '(?i)(^|/)(bin|obj|test|tests|gametest|nativetest|logs|\.local|\.git|\.gradle|\.sprout-devtools)(/|$)' -or
@@ -164,20 +163,6 @@ try {
     $null = Get-PackageHash 'Assets/Terracotta/terracotta.exe'
     Assert-PackageArchitecture 'Assets/Terracotta/terracotta.exe'
     $null = Get-PackageHash 'Assets/Terracotta/LICENSE.txt'
-    if ($Store) {
-        $submission = [IO.Compression.ZipFile]::OpenRead([IO.Path]::ChangeExtension($Package, '.msixupload'))
-        try {
-            if ($submission.Entries.Count -ne 1 -or
-                $submission.Entries[0].FullName -cne [IO.Path]::GetFileName($Package)) {
-                throw 'Store upload must contain only the exact MSIX, without debug symbols or extra files.'
-            }
-            $stream = $submission.Entries[0].Open()
-            try { $embeddedSha256 = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($stream)).ToLowerInvariant() }
-            finally { $stream.Dispose() }
-            if ($embeddedSha256 -cne $packageSha256) { throw 'Store upload contains a different MSIX.' }
-        }
-        finally { $submission.Dispose() }
-    }
     $receipt = [ordered]@{
         package = [IO.Path]::GetFileName($Package)
         sha256 = $packageSha256

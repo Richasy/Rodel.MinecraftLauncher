@@ -208,7 +208,7 @@ Rodel UI 已撤出内置目录；Rodel AI、World Reroll 与 Better Tools 各自
 
 ## 设置层级与控件修订
 
-“关于此应用”位于设置分类末尾，为只读页面。应用名称固定 RMCL，版本来自当前安装包而非程序集缺省版本或构建时猜测；复制版本只写用户明确点击的版本信息。主操作为“开发者的其他应用”，通过 Microsoft Store 的 `ms-windows-store://publisher/?name=` 发布者入口打开“云之幻”的应用列表，不改成关键词搜索或当前产品详情，也不伪造更新检查。
+“关于此应用”位于设置分类末尾，为只读页面。应用名称固定 RMCL，版本来自当前已安装程序集或应用包而非构建时猜测；复制版本只写用户明确点击的版本信息。主操作为“发行版本”，打开 `https://github.com/Richasy/Rodel.MinecraftLauncher/releases`（副标题 `GitHub Releases · x64 / ARM64`），不伪造更新检查。
 
 项目入口指向 `https://github.com/Richasy/Rodel.MinecraftLauncher`，反馈指向该仓库的 `/issues`。使用指南、隐私和条款继续使用官网的对应文档。技术与致谢同页平铺项目与许可链接，宽窗两列、窄窗单列；不设分类卡片、展开、搜索、逐库版本／说明或二级详情页。保留各组件真实许可与陶瓦署名／集成例外，自有应用采用 AGPL-3.0-only，不将组件许可作为应用许可。普通链接使用原生 HyperlinkButton 与共享 Quiet 状态，技术名称和版本保留正确 LTR 阅读顺序，正文仍由设置的单一视口滚动。
 

@@ -6,14 +6,15 @@ using System.Text.Json.Nodes;
 
 namespace Rodel.MinecraftLauncher.Core.Tests;
 
-/// <summary>Retains the package/source audit regressions independently of the retired Store submission workflow.</summary>
+/// <summary>Retains the sideload MSIX package and source provenance audit regressions.</summary>
 [TestClass]
 public sealed class ReleasePackageAuditTests
 {
-    /// <summary>Protects strict-mode dispatch, both PE architectures, source recipe provenance and actual display names; synthetic packages are not execution evidence.</summary>
+    /// <summary>Protects strict-mode dispatch, both PE architectures, sideload signature enforcement, source recipe provenance and actual display names; synthetic packages are not execution evidence.</summary>
     [TestMethod]
     [DataRow("audit-x64", "x64", null)]
     [DataRow("audit-arm64", "arm64", null)]
+    [DataRow("audit-unsigned", "arm64", "Sideload MSIX must be signed")]
     [DataRow("audit-tampered-source", "arm64", "MCP source build recipe mismatch")]
     [DataRow("audit-wrong-name", "arm64", "Final package display name")]
     public async Task PackageAudit_InheritsStrictModeAndRetainsSourceProvenance(string scenario, string architecture, string? expectedFailure)
@@ -58,7 +59,7 @@ public sealed class ReleasePackageAuditTests
                 {
                     Assert.AreEqual(architecture, result["audit"]!["architecture"]!.GetValue<string>());
                     Assert.AreEqual(3, result["audit"]!["managedMcpComponents"]!.AsArray().Count);
-                    Assert.IsFalse(result["audit"]!["signed"]!.GetValue<bool>());
+                    Assert.IsTrue(result["audit"]!["signed"]!.GetValue<bool>());
                 }
             }
             finally { if (!process.HasExited) process.Kill(entireProcessTree: true); }

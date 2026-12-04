@@ -6194,7 +6194,7 @@ Minecraft {2} · {3}</value>
   <data name="AboutVersionFormat" xml:space="preserve"><value>バージョン {0}</value></data>
   <data name="AboutCopyVersion" xml:space="preserve"><value>バージョン情報をコピー</value></data>
   <data name="AboutVersionCopied" xml:space="preserve"><value>バージョン情報をコピーしました。</value></data>
-  <data name="AboutDeveloperApps" xml:space="preserve"><value>この開発者の他のアプリ</value></data>
+  <data name="AboutReleases" xml:space="preserve"><value>リリース一覧</value></data>
   <data name="AboutRepository" xml:space="preserve"><value>GitHub リポジトリ</value></data>
   <data name="AboutRepositoryDescription" xml:space="preserve"><value>プロジェクトと更新を確認</value></data>
   <data name="AboutGuide" xml:space="preserve"><value>使い方ガイド</value></data>

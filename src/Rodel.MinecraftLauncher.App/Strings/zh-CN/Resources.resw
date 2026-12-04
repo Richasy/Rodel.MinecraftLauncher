@@ -2745,7 +2745,7 @@ Minecraft {2} · {3}</value></data>
   <data name="AboutVersionFormat" xml:space="preserve"><value>版本 {0}</value></data>
   <data name="AboutCopyVersion" xml:space="preserve"><value>复制版本信息</value></data>
   <data name="AboutVersionCopied" xml:space="preserve"><value>版本信息已复制。</value></data>
-  <data name="AboutDeveloperApps" xml:space="preserve"><value>开发者的其他应用</value></data>
+  <data name="AboutReleases" xml:space="preserve"><value>发行版本</value></data>
   <data name="AboutRepository" xml:space="preserve"><value>GitHub 仓库</value></data>
   <data name="AboutRepositoryDescription" xml:space="preserve"><value>查看项目与更新</value></data>
   <data name="AboutGuide" xml:space="preserve"><value>使用指南</value></data>

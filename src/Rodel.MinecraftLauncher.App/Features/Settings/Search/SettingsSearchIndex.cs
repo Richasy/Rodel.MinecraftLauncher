@@ -57,7 +57,7 @@ internal static class SettingsSearchIndex
         new("settings.diagnostics.open", "logs", Resources.LauncherLogsTitle, Resources.LauncherLogsHelp),
         new("settings.game-logs.open", "logs", Resources.GameLogsTitle, Resources.GameLogsHelp),
         new("settings.about.copy-version", "about", Resources.SettingsAbout, Resources.AboutCopyVersion),
-        new("settings.about.developer-apps", "about", Resources.AboutDeveloperApps, AboutSettingsSection.Publisher + " Microsoft Store"),
+        new("settings.about.releases", "about", Resources.AboutReleases, "GitHub Releases x64 ARM64"),
         new("settings.about.repository", "about", Resources.AboutRepository, Resources.AboutRepositoryDescription),
         new("settings.about.feedback", "about", Resources.AboutFeedback, Resources.AboutFeedbackDescription),
         new("settings.about.credit.sprout.project", "about", Resources.AboutCredits, Resources.AboutCreditsDescription),

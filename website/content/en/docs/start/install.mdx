@@ -5,7 +5,7 @@ description: Install or update RMCL through GitHub Releases, then choose a game 
 
 ## Install RMCL
 
-RMCL is a free launcher for Minecraft: Java Edition, distributed through [GitHub Releases](https://github.com/Richasy/Rodel.MinecraftLauncher/releases/latest). Microsoft Store no longer provides future updates.
+RMCL is a free launcher for Minecraft: Java Edition, distributed through [GitHub Releases](https://github.com/Richasy/Rodel.MinecraftLauncher/releases/latest).
 
 <ReleaseDownload locale="en" />
 
@@ -17,9 +17,7 @@ If installation fails, keep the complete message and include your Windows versio
 
 ## EXE installer
 
-The x64 and ARM64 installers run per-user without the Store, administrator privileges, a separate .NET runtime or manual MSIX certificate trust. They are not Authenticode-signed; compare PowerShell `Get-FileHash` output with the matching `.sha256` attachment.
-
-App preferences remain separate from the old Store edition; game data uses the selected Core data root. Before switching, record any custom game folder, select it in the EXE edition and restart. Do not uninstall the old edition first or assume app preferences migrate automatically.
+The x64 and ARM64 installers run per-user without administrator privileges or a separate .NET runtime. They are not Authenticode-signed; compare PowerShell `Get-FileHash` output with the matching `.sha256` attachment.
 
 If you have a `0.2611.x.0` test build, download the `0.0.5.0` installer from GitHub and run it over your existing EXE installation once. Public versions continue the `0.0.x.0` numbering. The old test version is numerically higher, so it will not offer this update automatically. Installing over the existing EXE edition preserves existing game and world files.
 

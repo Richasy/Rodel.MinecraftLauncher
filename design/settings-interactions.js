@@ -32,7 +32,7 @@ function settingsSearchEntries() {
   const ai=[['defaults','默认模式','允许全部 安全模式 新对话'],['services','模型服务','模型服务 地址 凭据'],['capabilities','文件与网络','目录 授权 网络 搜索'],['integrations','外部 AI 工具','Codex Claude GitHub Copilot CLI DeepSeek Harness 安装 更新']].map(([section,title,keywords])=>({id:`ai.${section}`,category:'ai',title,description:'',keywords,aiSection:section}));
   const about=[
     ['copy-version','关于此应用','复制版本信息'],
-    ['developer-apps','开发者的其他应用','云之幻 Microsoft Store'],
+    ['releases','发行版本','GitHub Releases x64 ARM64'],
     ['repository','GitHub 仓库','查看项目与更新'],
     ['feedback','问题与建议','在 GitHub 上反馈与交流'],
     ['credits','技术与致谢','项目与许可证'],

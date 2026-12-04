@@ -36,7 +36,7 @@ function aboutSettingsMarkup() {
     <header class="about-app-header">
       <img class="about-app-icon" src="../src/Rodel.MinecraftLauncher.App/Assets/Icons/launcher.png" alt="">
       <div class="about-app-identity"><h2>RMCL</h2><p>面向 Windows 的 Minecraft Java 版启动器</p><div class="about-app-meta"><bdi>0.2611.1.0</bdi><button class="about-copy" data-about-copy data-setting-id="settings.about.copy-version" aria-label="复制版本信息" title="复制版本信息">${vectorIcon('copy')}</button>${link('https://github.com/Richasy', 'Richasy')}<span>免费使用</span></div></div>
-      <div class="about-publisher">${link('ms-windows-store://publisher/?name=' + encodeURIComponent('云之幻'), '开发者的其他应用 ↗', 'class="about-store" data-setting-id="settings.about.developer-apps"')}<small>云之幻 · Microsoft Store</small></div>
+      <div class="about-publisher">${link(aboutRepository + '/releases', '发行版本 ↗', 'class="about-store" data-setting-id="settings.about.releases"')}<small>GitHub Releases · x64 / ARM64</small></div>
     </header>
     <nav class="about-quick-links" aria-label="项目与帮助">
       <a href="${aboutRepository}" target="_blank" rel="noopener noreferrer" data-setting-id="settings.about.repository"><strong>GitHub 仓库 ↗</strong><small>查看项目与更新</small></a>
