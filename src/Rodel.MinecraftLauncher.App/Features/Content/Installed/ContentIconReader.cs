@@ -13,13 +13,16 @@ internal sealed class ContentIconReader : IDisposable
     private readonly Lock _gate = new();
     private int _bytes;
 
+    internal static bool CanReadLocal(ContentItem item, ContentKind kind) =>
+        kind != ContentKind.Mods || item.IconPath is not null;
+
     internal Task<(byte[]? Bytes, string? Warning)> ReadLocalAsync(
         string game,
         ContentItem item,
         ContentKind kind,
         CancellationToken ct)
     {
-        if (item.IconPath is null && kind == ContentKind.Mods)
+        if (!CanReadLocal(item, kind))
             return Task.FromResult<(byte[]?, string?)>((null, null));
         var icon = item.IconPath ?? "pack.png";
         var key = item.Sha1 is { Length: > 0 } hash ? hash + ":" + icon : string.Empty;

@@ -120,6 +120,8 @@ internal sealed class ContentController(LauncherClient client, HomeController ho
                     for (var index = 0; index < rows.Length; index++)
                     {
                         var item = rows[index];
+                        if (!ContentIconReader.CanReadLocal(item, kind))
+                            continue;
                         rows[index] = rows[index] with
                         {
                             ReadIcon = token => _icons.ReadLocalAsync(game, item, kind, token)
@@ -424,7 +426,8 @@ internal sealed class ContentController(LauncherClient client, HomeController ho
                 };
                 var iconItem = updated;
                 var game = client.Instances.Get(id).GameDirectory;
-                updated = updated with { ReadIcon = token => _icons.ReadLocalAsync(game, iconItem, kind, token) };
+                if (ContentIconReader.CanReadLocal(iconItem, kind))
+                    updated = updated with { ReadIcon = token => _icons.ReadLocalAsync(game, iconItem, kind, token) };
                 Publish(State with { Items = [.. State.Items.Select(item => item.Key == previous.Key ? updated : item)] });
                 // The package bytes are process-constant; only the actual instance installation state is refreshed.
                 if (kind == ContentKind.Mods)

@@ -231,7 +231,7 @@ internal sealed partial class ContentFilesDialog : Control
                     ? ContentItem.Read(inspection) with { StoredPath = source }
                     : new ContentItem(item.FileName, item.FileName, string.Empty, false, false);
                 var iconItem = content;
-                if (kind is { } contentKind)
+                if (kind is { } contentKind && ContentIconReader.CanReadLocal(iconItem, contentKind))
                     content = content with { ReadIcon = token => _icons.ReadLocalAsync(string.Empty, iconItem, contentKind, token) };
                 rows.Add(new(
                         key,

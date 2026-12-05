@@ -16,28 +16,36 @@ internal readonly partial record struct ContentLocalIcon(ContentItem Item, Color
 
 internal sealed partial class ContentLocalIconControl : Control
 {
+    private readonly record struct IconState(byte[]? Bytes, string? Warning, bool Loading, Color Ink, Color Edge);
+
+    private ContentItem _item;
+    private IconState _state;
     private CancellationTokenSource? _read;
     private bool _mounted;
 
     internal ContentLocalIconControl(ContentItem item, Color ink, Color edge)
     {
-        Item = item;
-        Ink = ink;
-        Edge = edge;
-        Bytes = item.IconBytes;
-        Warning = item.IconWarning;
+        _item = item;
+        _state = InitialState(item, ink, edge);
+        State = _state;
     }
 
-    private partial ContentItem Item { get; set; }
-    private partial Color Ink { get; set; }
-    private partial Color Edge { get; set; }
-    private partial byte[]? Bytes { get; set; }
-    private partial string? Warning { get; set; }
-    private partial bool Loading { get; set; }
+    private partial IconState State { get; set; }
 
-    private Ui Body => When(Loading,
+    private static bool NeedsRead(ContentItem item) =>
+        item.IconBytes is null && item.ReadIcon is not null;
+
+    private static IconState InitialState(ContentItem item, Color ink, Color edge) =>
+        new(item.IconBytes, item.IconWarning, NeedsRead(item), ink, edge);
+
+    private Ui Body => When(State.Loading,
         new ContentIconLoading(),
-        new ContentIconView(Bytes, Warning is null ? null : string.Format(Resources.ContentIconWarning, Warning), Resources.ContentIconUnavailable, Ink, Edge));
+        new ContentIconView(
+            State.Bytes,
+            State.Warning is null ? null : string.Format(Resources.ContentIconWarning, State.Warning),
+            Resources.ContentIconUnavailable,
+            State.Ink,
+            State.Edge));
 
     protected override IDisposable? OnMounted()
     {
@@ -48,22 +56,25 @@ internal sealed partial class ContentLocalIconControl : Control
 
     private void StartRead()
     {
-        if (Bytes is not null || Item.ReadIcon is not { } source) return;
+        if (!NeedsRead(_item)) return;
         _read = new();
-        _ = ReadAsync(source, _read);
+        _ = ReadAsync(_item.ReadIcon!, _read);
     }
 
     private async Task ReadAsync(Func<CancellationToken, Task<(byte[]? Bytes, string? Warning)>> source, CancellationTokenSource reading)
     {
         var ct = reading.Token;
-        Loading = true;
         try
         {
-            var result = await Task.Run(() => source(ct), ct);
+            var (bytes, warning) = await Task.Run(() => source(ct), ct);
             if (ct.IsCancellationRequested || !ReferenceEquals(_read, reading)) return;
-            Bytes = result.Bytes;
-            Warning = result.Warning;
-            Loading = false;
+            _state = _state with
+            {
+                Bytes = bytes,
+                Warning = warning,
+                Loading = false
+            };
+            State = _state;
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
@@ -74,18 +85,21 @@ internal sealed partial class ContentLocalIconControl : Control
     public override void ReconcileFrom(Control source)
     {
         if (source is not ContentLocalIconControl other) return;
-        var changed = Item.Sha1 != other.Item.Sha1 || Item.StoredPath != other.Item.StoredPath || Item.IconPath != other.Item.IconPath
-            || (Item.Sha1 is null && Item.ReadIcon != other.Item.ReadIcon);
-        Item = other.Item;
-        Ink = other.Ink;
-        Edge = other.Edge;
-        if (!changed) return;
+        var changed = _item.Sha1 != other._item.Sha1 || _item.StoredPath != other._item.StoredPath || _item.IconPath != other._item.IconPath
+            || (_item.Sha1 is null && _item.ReadIcon != other._item.ReadIcon);
+        _item = other._item;
+        if (!changed)
+        {
+            _state = _state with { Ink = other._state.Ink, Edge = other._state.Edge };
+            State = _state;
+            return;
+        }
+
         _read?.Cancel();
         _read?.Dispose();
         _read = null;
-        Bytes = Item.IconBytes;
-        Warning = Item.IconWarning;
-        Loading = false;
+        _state = InitialState(_item, other._state.Ink, other._state.Edge);
+        State = _state;
         if (_mounted) StartRead();
     }
 
