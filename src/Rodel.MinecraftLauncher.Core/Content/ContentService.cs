@@ -14,6 +14,32 @@ public sealed partial class ContentService(LauncherPaths paths)
 {
     public static bool IsModFileName(string fileName) => IsContentFileName("mods", fileName);
 
+    /// <summary>Counts top-level enabled mod files in the game's mods directory without opening archives or reading lock metadata.</summary>
+    /// <param name="game">The game directory whose mods directory is inspected.</param>
+    /// <returns>The number of top-level non-directory enabled mod files matching <see cref="IsModFileName"/>.</returns>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "Retain the public service instance API for callers and future instance configuration.")]
+    public int CountEnabledMods(string game)
+    {
+        var root = ContentRoot(game, "mods", null);
+        if (!Directory.Exists(root))
+            return 0;
+        var count = 0;
+        foreach (var entry in Directory.EnumerateFiles(root))
+        {
+            var name = Path.GetFileName(entry);
+            if (name.StartsWith(".rodel-", StringComparison.OrdinalIgnoreCase)
+                || name.EndsWith(".disabled", StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            if (IsModFileName(name))
+                count++;
+        }
+
+        return count;
+    }
+
     internal static Task<ContentEntry> InspectPackageAsync(string path, CancellationToken ct)
         => DescribeAsync(Path.GetDirectoryName(path)!, "mods", path, ct);
 

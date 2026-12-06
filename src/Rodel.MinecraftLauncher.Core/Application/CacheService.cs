@@ -37,7 +37,7 @@ public sealed class CacheService(LauncherPaths paths)
         return new(status.Directory, status.Bytes, status.Files, status.Warnings, plan.CandidateBytes, plan, ownedBytes, ownedFiles);
     }
 
-    private static readonly string[] DisposableDirectories = ["content-downloads", "loaders", "loader-catalogs", "java-probes"];
+    private static readonly string[] DisposableDirectories = ["content-downloads", "loaders", "loader-catalogs", "java-probes", "history-index"];
     private static readonly string[] DisposableMetadata = ["version_manifest_v2.json", "java-runtime-all.json"];
     /// <summary>Assesses or reclaims eligible cache files while retaining referenced, unknown, changed and busy files.</summary>
     public async Task<CachePruneResult> PruneAsync(int olderThanDays = 30, bool plan = true, CancellationToken ct = default)
@@ -47,7 +47,7 @@ public sealed class CacheService(LauncherPaths paths)
         var now = DateTime.UtcNow;
         var cutoff = olderThanDays >= (now - DateTime.MinValue).TotalDays ? DateTime.MinValue : now.AddDays(-olderThanDays);
         using var cacheLease = plan ? null : CacheActivity.TryEnter(paths, exclusive: true);
-        var jobs = new JobService(paths).List();
+        var jobs = new JobService(paths).ListSummaries();
         var unknownJobs = jobs.Any(x => x.Status == "unreadable" || x.ActivityUnknown == true);
         var activeJobs = jobs.Any(x => x.Status is "queued" or "running");
         var busy = !plan && (cacheLease is null || unknownJobs || activeJobs);
@@ -279,6 +279,9 @@ public sealed class CacheService(LauncherPaths paths)
                     "loader-catalogs" => relative.Length == 2 && relative[0] is "fabric" or "quilt" or "forge" or "neoforge" && relative[1].EndsWith(".json"),
                     "java-probes" => relative.Length == 1 && relative[0].Length == 69
                         && relative[0].EndsWith(".json", StringComparison.OrdinalIgnoreCase) && relative[0][..64].All(Uri.IsHexDigit),
+                    "history-index" => relative.Length == 1
+                        && (relative[0].StartsWith("sessions-", StringComparison.OrdinalIgnoreCase) || relative[0].StartsWith("jobs-", StringComparison.OrdinalIgnoreCase))
+                        && relative[0].EndsWith(".json", StringComparison.OrdinalIgnoreCase),
                     _ => false
                 };
                 if (!registered && !recognized)

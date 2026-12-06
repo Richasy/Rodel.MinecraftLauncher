@@ -91,6 +91,37 @@ public sealed class ContentDisplayInventoryTests
         Assert.AreEqual("He said \"hello\"\\path", analysis.Mods.Single(mod => mod.Id == "literal").Name?.GetValue<string>());
     });
 
+    /// <summary>
+    /// Author review: Home summary reads count enabled mods without opening archives. A filename-only counter
+    /// could accidentally count .disabled files, .rodel-* staging files, non-mod files, or subdirectories whose
+    /// names end with .jar. Comparing CountEnabledMods directly against ListAsync on the same mixed mods folder
+    /// protects exact contract parity without depending on timing.
+    /// </summary>
+    [TestMethod]
+    public async Task CountEnabledMods_MatchesFullInventoryAcrossMixedFilesAndSubdirectories() => await ReportStorage.RunAsync(async paths =>
+    {
+        var game = Path.Combine(paths.Root, "game");
+        var service = new ContentService(paths);
+        Assert.AreEqual(0, service.CountEnabledMods(game), "A missing mods directory must report zero enabled mods.");
+
+        var mods = Path.Combine(game, "mods");
+        Directory.CreateDirectory(mods);
+        WritePackage(Path.Combine(mods, "alpha.jar"), "1.0");
+        await File.WriteAllTextAsync(Path.Combine(mods, "corrupt-but-enabled.jar"), "not-a-zip", TestContext.CancellationToken);
+        await File.WriteAllTextAsync(Path.Combine(mods, "legacy.litemod"), "x", TestContext.CancellationToken);
+        await File.WriteAllTextAsync(Path.Combine(mods, "zipped.zip"), "x", TestContext.CancellationToken);
+        await File.WriteAllTextAsync(Path.Combine(mods, "disabled.jar.disabled"), "x", TestContext.CancellationToken);
+        await File.WriteAllTextAsync(Path.Combine(mods, ".rodel-staging.jar"), "x", TestContext.CancellationToken);
+        await File.WriteAllTextAsync(Path.Combine(mods, "readme.txt"), "notes", TestContext.CancellationToken);
+        Directory.CreateDirectory(Path.Combine(mods, "folder-named.jar"));
+        await File.WriteAllTextAsync(Path.Combine(mods, "folder-named.jar", "nested.jar"), "x", TestContext.CancellationToken);
+
+        var listed = await service.ListAsync(game, "mods", includeHashes: false, ct: TestContext.CancellationToken);
+        var expected = listed.Count(entry => entry.Enabled == true && entry.IsMod == true);
+        Assert.AreEqual(4, expected);
+        Assert.AreEqual(expected, service.CountEnabledMods(game));
+    });
+
     /// <summary>Gets or sets the runner deadline for scanner and mutation operations.</summary>
     public TestContext TestContext { get; set; } = null!;
 }

@@ -303,6 +303,42 @@ public sealed class AiConfigurationOwnershipTests
         Assert.HasCount(0, configuration.ProviderLogos);
     });
 
+    /// <summary>
+    /// Author review: cold startup only needs configured-service visibility for shell navigation without scanning
+    /// extensions, skills, or provider artwork. Existing cases call LoadConfigurationAsync (full load). Checking
+    /// LoadAvailabilityAsync followed by LoadAsync verifies that availability resolves without hydrating skills
+    /// or artwork, while explicit Settings/AI entry cleanly completes extension and artwork loading.
+    /// </summary>
+    [TestMethod]
+    public void AvailabilityLoad_ExposesConfiguredModelWithoutExtensions_AndFullLoadHydratesBoth() => StateTestScope.Run(async () =>
+    {
+        using var scope = new StateTestScope();
+        var artworkReads = 0;
+        Task<AiModelIdentity> CountArtwork(string? endpoint, string model, CancellationToken _)
+        {
+            Interlocked.Increment(ref artworkReads);
+            return Task.FromResult(new AiModelIdentity(null, null, null));
+        }
+
+        using var seed = new AiConfigurationStore(scope.Client, readIdentity: NoArtwork);
+        Assert.IsTrue(await seed.SaveServiceAsync(null, "fixture", AiProtocols.OpenAiChat, "http://127.0.0.1:9/",
+            string.Empty, [new(string.Empty, "Fixture", "fixture")], true, true));
+        await seed.ArtworkCompletion;
+
+        using var configuration = new AiConfigurationStore(scope.Client, readIdentity: CountArtwork);
+        using var ui = new AiUiState(scope.Client, configuration, new Dictionary<string, object>());
+        Assert.IsTrue(await ui.LoadAvailabilityAsync());
+        Assert.IsTrue(configuration.Loaded);
+        Assert.IsTrue(configuration.HasConfiguredModel);
+        Assert.IsEmpty(configuration.AvailableSkills, "Cold startup availability check must not scan skills.");
+        Assert.AreEqual(0, Volatile.Read(ref artworkReads), "Cold startup availability check must not decode brand artwork.");
+
+        Assert.IsTrue(await configuration.LoadAsync());
+        await configuration.ArtworkCompletion;
+        Assert.IsNotEmpty(configuration.AvailableSkills, "Full configuration load must hydrate built-in skills.");
+        Assert.IsGreaterThan(0, Volatile.Read(ref artworkReads), "Full configuration load must resolve provider/model artwork.");
+    });
+
     private async Task<string> WriteTerminalHistoryAsync(StateTestScope scope, string? modelId, string title, int eventCount = 1)
     {
         var saved = await scope.Client.Assistant.CreateConversationAsync(new()

@@ -41,7 +41,7 @@ internal sealed class MultiplayerDraftChoices(LauncherClient client, Action chan
         try
         {
             if (instance.Length == 0) return;
-            var games = await Task.Run(() => client.Sessions.List().Where(item => item.InstanceId == instance && item.Status == "running" && item.ActivityUnknown != true).ToArray(), lifetime);
+            var games = await Task.Run(() => client.Sessions.ListSummaries().Where(item => item.InstanceId == instance && item.Status == "running" && item.ActivityUnknown != true).ToArray(), lifetime);
             IReadOnlyList<WorldSummary> worlds = [];
             try { worlds = await Task.Run(() => client.Worlds.ListAsync(instance, lifetime), lifetime); }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException) { }

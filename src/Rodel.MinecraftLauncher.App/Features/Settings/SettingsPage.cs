@@ -171,6 +171,8 @@ internal sealed partial class SettingsPage : Control
         _navigation.Category = category;
         if (category == "content")
             _ = _maintenance.RefreshAsync();
+        else if (category == "ai")
+            _ = AiSection.State.LoadAsync();
     }
 
     internal void OpenAi(string target)
@@ -301,6 +303,8 @@ internal sealed partial class SettingsPage : Control
             await _core.LoadAsync();
         if (Category == "content")
             await _maintenance.RefreshAsync();
+        else if (Category == "ai")
+            await AiSection.State.LoadAsync();
     }
 
     private void OnSizeChanged(object? sender, WindowSizeChangedEventArgs args) => Width = args.Size.Width;

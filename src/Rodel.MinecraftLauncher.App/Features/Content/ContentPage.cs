@@ -1018,6 +1018,8 @@ internal sealed partial class ContentPage : Control
         _home.StateChanged += OnHomeChanged;
         Window.SizeChanged += OnSizeChanged;
         Window.LayoutUpdated += OnOnboardingLayout;
+        State = _controller.State;
+        Online = _search.State;
         OnHomeChanged(_home.State);
         return null;
     }

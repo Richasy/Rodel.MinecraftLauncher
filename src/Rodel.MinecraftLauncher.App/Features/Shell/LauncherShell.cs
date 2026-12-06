@@ -11,6 +11,7 @@ using Sprout;
 using Sprout.Graphics;
 using Sprout.Layout;
 using Sprout.Reactive;
+using Sprout.Reconcile;
 using Sprout.Theming;
 using System.ComponentModel;
 using static Sprout.Markup;
@@ -20,8 +21,11 @@ namespace Rodel.MinecraftLauncher.App.Features.Shell;
 /// <summary>Composes the window's pages, navigation and app preferences; game state belongs to HomeController.</summary>
 public sealed partial class LauncherShell : Control
 {
+    private readonly LauncherClient _client;
     private readonly Window _window;
     private readonly AppSettings _settings;
+    private readonly AppImageCache _imageCache;
+    private readonly Action<Core.Worlds.Maps.WorldMapSelection> _showWorldMap;
     private readonly HomeController _home;
     private readonly Features.Accounts.AccountsFeature _accounts;
     private readonly Features.Servers.ServerConnectionPresenter _serverConnections;
@@ -41,14 +45,15 @@ public sealed partial class LauncherShell : Control
         _homePage.RefreshServerIdentity();
     }
     private readonly HomePage _homePage;
-    private readonly Features.Instances.InstancesPage _instancesPage;
+    private Features.Instances.InstancesPage? _instancesPage;
     private readonly Features.Instances.InstanceOperationPresenter _instanceActions;
-    private readonly Features.Content.ContentPage _contentPage;
-    private readonly Features.Multiplayer.MultiplayerPage _multiplayerPage;
+    private Features.Content.ContentPage? _contentPage;
+    private readonly Features.Multiplayer.MultiplayerController _multiplayer;
+    private Features.Multiplayer.MultiplayerPage? _multiplayerPage;
     private readonly Features.Multiplayer.MultiplayerMiniWindow _multiplayerMini;
     private readonly Action<string> _createMultiplayer;
     private readonly WallpaperService _wallpapers;
-    private readonly WallpaperSection _wallpaperSection;
+    private WallpaperSection? _wallpaperSection;
     public partial int WallpaperRevision { get; private set; }
     private WallpaperItem CurrentWallpaper
     {
@@ -60,8 +65,8 @@ public sealed partial class LauncherShell : Control
     }
 
     private void OnWallpaperChanged() => WallpaperRevision++;
-    private readonly Features.Settings.SettingsPage _settingsPage;
-    private readonly Features.Ai.AiPage _aiPage;
+    private Features.Settings.SettingsPage? _settingsPage;
+    private Features.Ai.AiPage? _aiPage;
     private readonly Features.Ai.AiUiState _aiState;
     private readonly LauncherWindowBehavior _windowBehavior;
 
@@ -75,15 +80,17 @@ public sealed partial class LauncherShell : Control
         Action showSeedExplorer,
         Action<Core.Worlds.Maps.WorldMapSelection> showWorldMap)
     {
+        _client = client;
         _window = window;
         _settings = settings;
+        _imageCache = imageCache;
+        _showWorldMap = showWorldMap;
         _wallpapers = new(window, settings);
         static Task<LaunchOptions> GameDefaultsAsync() => Task.FromResult(new LaunchOptions
         {
             GameLanguage = Features.Settings.LanguageSection.GameLanguage,
         });
         _home = new(client, settings.SelectedInstanceId, id => settings.SelectedInstanceId = id, GameDefaultsAsync);
-        _wallpaperSection = new(_wallpapers);
         _home.PrepareServerConnection = new Features.Packs.ServerPackLaunchPresenter(client, _home, window).PrepareAsync;
         _wallpapers.Changed += OnWallpaperChanged;
         _accounts = new(client, window, showSkinEditor, showSeedExplorer);
@@ -113,45 +120,16 @@ public sealed partial class LauncherShell : Control
         {
             ReturnToRoom = () => Navigate("multiplayer"),
         };
-        _instancesPage = new(
-            client,
-            _home,
-            window,
-            _homePage.ShowCreate,
-            _homePage.ShowImport,
-            LaunchLocalFromManagement,
-            _serverConnections,
-            _homePage.ShowServerCreate,
-            _homePage.ShowServerImport,
-            _homePage.LaunchServerClient,
-            _homePage.ShowResumeInstallation,
-            _instanceActions);
-        _contentPage = new(
-            client,
-            _home,
-            window,
-            () => Navigate("instances"),
-            () => OpenInstanceEntry(false),
-            () => OpenInstanceEntry(true),
-            showWorldMap);
         var multiplayer = new Features.Multiplayer.MultiplayerController(client, _home, GameDefaultsAsync);
-        _multiplayerPage = new(client, multiplayer, window, id =>
-        {
-            _home.Select(id);
-            Navigate("content");
-            _contentPage.ChooseKind(Features.Content.ContentKind.Mods);
-        })
-        {
-            RoomChanged = RefreshMultiplayer,
-        };
+        _multiplayer = multiplayer;
+        multiplayer.Changed += RefreshMultiplayer;
         _createMultiplayer = id =>
         {
             Navigate("multiplayer");
-            _multiplayerPage.CreateFor(id);
+            _multiplayerPage!.CreateFor(id);
         };
         MultiplayerAvailable = settings.MultiplayerEnabled;
-        _instancesPage.CreateMultiplayer = MultiplayerAvailable ? _createMultiplayer : null;
-        _windowBehavior = new(application, window, () => _contentPage.HasActiveDownloads || (!_homePage.HasOwnedWork && !_accounts.HasActiveWork && !_multiplayerPage.HasOwnedWork), exception => _home.ReportError(_home.State.SelectedId, exception.Message));
+        _windowBehavior = new(application, window, () => _contentPage?.HasActiveDownloads == true || (!_homePage.HasOwnedWork && !_accounts.HasActiveWork && !_multiplayer.HasOwnedWork), exception => _home.ReportError(_home.State.SelectedId, exception.Message));
         _multiplayerMini = new(application, window, settings, multiplayer, () => { _windowBehavior.RestoreWindow(); Navigate("multiplayer"); });
         _windowBehavior.VisibilityChanged += _multiplayerMini.Refresh;
         _windowBehavior.Restoring += _multiplayerMini.HideForMainRestore;
@@ -163,21 +141,7 @@ public sealed partial class LauncherShell : Control
         };
         _home.GameStarted += OnGameStarted;
         _home.StateChanged += OnGamesChanged;
-        var aiState = _aiState = new Features.Ai.AiUiState(client);
-        _settingsPage = new(
-            client,
-            _home,
-            window,
-            settings,
-            _wallpaperSection,
-            imageCache,
-            aiState,
-            multiplayer);
-        _aiPage = new(aiState, _home, window, target =>
-            {
-                Navigate("settings");
-                _settingsPage.OpenAi(target);
-            });
+        _aiState = new Features.Ai.AiUiState(client);
         Page = "home";
         ViewportWidth = window.ClientSize.Width;
         ViewportHeight = window.ClientSize.Height;
@@ -186,17 +150,74 @@ public sealed partial class LauncherShell : Control
         settings.PropertyChanged += OnAppPreferenceChanged;
     }
 
+    private Features.Instances.InstancesPage EnsureInstancesPage() => _instancesPage ??= new(
+        _client,
+        _home,
+        _window,
+        _homePage.ShowCreate,
+        _homePage.ShowImport,
+        LaunchLocalFromManagement,
+        _serverConnections,
+        _homePage.ShowServerCreate,
+        _homePage.ShowServerImport,
+        _homePage.LaunchServerClient,
+        _homePage.ShowResumeInstallation,
+        _instanceActions)
+    {
+        CreateMultiplayer = MultiplayerAvailable ? _createMultiplayer : null,
+    };
+
+    private Features.Content.ContentPage EnsureContentPage() => _contentPage ??= new(
+        _client,
+        _home,
+        _window,
+        () => Navigate("instances"),
+        () => OpenInstanceEntry(false),
+        () => OpenInstanceEntry(true),
+        _showWorldMap);
+
+    private Features.Settings.SettingsPage EnsureSettingsPage() => _settingsPage ??= new(
+        _client,
+        _home,
+        _window,
+        _settings,
+        _wallpaperSection ??= new(_wallpapers),
+        _imageCache,
+        _aiState,
+        _multiplayer);
+
+    private Features.Multiplayer.MultiplayerPage EnsureMultiplayerPage() => _multiplayerPage ??= new(
+        _client,
+        _multiplayer,
+        _window,
+        id =>
+        {
+            _home.Select(id);
+            Navigate("content");
+            _contentPage!.ChooseKind(Features.Content.ContentKind.Mods);
+        });
+
+    private Features.Ai.AiPage EnsureAiPage() => _aiPage ??= new(
+        _aiState,
+        _home,
+        _window,
+        target =>
+        {
+            Navigate("settings");
+            _settingsPage!.OpenAi(target);
+        });
+
     public partial string Page { get; private set; }
     private partial bool AiAvailable { get; set; }
     private partial bool MultiplayerAvailable { get; set; }
 
-    private void RefreshMultiplayer() => _homePage.ActiveRoomName = MultiplayerAvailable ? _multiplayerPage.ActiveRoomName ?? string.Empty : string.Empty;
+    private void RefreshMultiplayer() => _homePage.ActiveRoomName = MultiplayerAvailable && _multiplayer.Room?.Active == true ? _multiplayer.Room.Name : string.Empty;
 
     private void OnAppPreferenceChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName != nameof(AppSettings.MultiplayerEnabled)) return;
         MultiplayerAvailable = _settings.MultiplayerEnabled;
-        _instancesPage.CreateMultiplayer = MultiplayerAvailable ? _createMultiplayer : null;
+        _instancesPage?.CreateMultiplayer = MultiplayerAvailable ? _createMultiplayer : null;
         RefreshMultiplayer();
         if (!MultiplayerAvailable && Page == "multiplayer") Navigate("home");
     }
@@ -226,17 +247,18 @@ public sealed partial class LauncherShell : Control
     private void OpenPackImport(string? source = null)
     {
         Navigate("instances");
-        _instancesPage.ShowPackImport(source);
+        _instancesPage!.ShowPackImport(source);
     }
 
     private void OpenDependencyRepair(string instanceId, string sessionId)
     {
         _home.Select(instanceId);
         Navigate("content");
-        _ = _contentPage.ShowDependencyRepairAsync(instanceId, sessionId);
+        _ = _contentPage!.ShowDependencyRepairAsync(instanceId, sessionId);
     }
 
-    internal string AfterLaunchPreference => _settingsPage.AfterLaunch;
+    internal string AfterLaunchPreference => _settingsPage?.AfterLaunch
+        ?? (_settings.AfterLaunchBehavior is "Tray" or "Taskbar" or "KeepVisible" ? _settings.AfterLaunchBehavior : "Tray");
     public partial float ViewportWidth { get; private set; }
     public partial float ViewportHeight { get; private set; }
     private LauncherLayout Layout => new(ViewportWidth, ViewportHeight);
@@ -284,26 +306,11 @@ LauncherAppearance.Capture(),            Page,
             Math.Max(0f, ViewportHeight - LauncherLayout.NavigationMargin.Vertical)).Margin(LauncherLayout.NavigationMargin)
             .HAlign(HorizontalAlignment.Left).VAlign(VerticalAlignment.Top),
         _homePage.Visible(Page == "home"),
-        _instancesPage.Width(Layout.Width - 188f).Height(Layout.PageHeight)
-            .Margin(LauncherLayout.PageMargin)
-            .HAlign(HorizontalAlignment.Left).VAlign(VerticalAlignment.Top)
-            .Visible(Page == "instances"),
-        _contentPage.Width(Layout.Width - 188f).Height(Layout.PageHeight)
-            .Margin(LauncherLayout.PageMargin)
-            .HAlign(HorizontalAlignment.Left).VAlign(VerticalAlignment.Top)
-            .Visible(Page == "content"),
-        _settingsPage.Width(Layout.Width - LauncherLayout.PageMargin.Left).Height(Layout.PageHeight + LauncherLayout.PageMargin.Bottom)
-            .Margin(new Thickness(LauncherLayout.PageMargin.Left, LauncherLayout.PageMargin.Top, 0f, 0f))
-            .HAlign(HorizontalAlignment.Left).VAlign(VerticalAlignment.Top)
-            .Visible(Page == "settings"),
-        _multiplayerPage.Width(Layout.Width - 188f).Height(Layout.PageHeight)
-            .Margin(LauncherLayout.PageMargin)
-            .HAlign(HorizontalAlignment.Left).VAlign(VerticalAlignment.Top)
-            .Visible(Page == "multiplayer"),
-        _aiPage.Width(Layout.Width - 188f).Height(Layout.PageHeight)
-            .Margin(LauncherLayout.PageMargin)
-            .HAlign(HorizontalAlignment.Left).VAlign(VerticalAlignment.Top)
-            .Visible(Page == "assistant"),
+        When(_instancesPage is not null, new InstancesPageHost(_instancesPage!, Page == "instances", Layout.Width - 188f, Layout.PageHeight, LauncherLayout.PageMargin)),
+        When(_contentPage is not null, new ContentPageHost(_contentPage!, Page == "content", Layout.Width - 188f, Layout.PageHeight, LauncherLayout.PageMargin)),
+        When(_settingsPage is not null, new SettingsPageHost(_settingsPage!, Page == "settings", Layout.Width - LauncherLayout.PageMargin.Left, Layout.PageHeight + LauncherLayout.PageMargin.Bottom, new Thickness(LauncherLayout.PageMargin.Left, LauncherLayout.PageMargin.Top, 0f, 0f))),
+        When(_multiplayerPage is not null, new MultiplayerPageHost(_multiplayerPage!, Page == "multiplayer", Layout.Width - 188f, Layout.PageHeight, LauncherLayout.PageMargin)),
+        When(_aiPage is not null, new AiPageHost(_aiPage!, Page == "assistant", Layout.Width - 188f, Layout.PageHeight, LauncherLayout.PageMargin)),
     ]);
 
     private void Navigate(string page)
@@ -311,27 +318,36 @@ LauncherAppearance.Capture(),            Page,
         if (page == "multiplayer" && !MultiplayerAvailable) return;
         if (page == "assistant" && !AiAvailable)
             return;
-        _aiPage.Activate(page == "assistant");
+        switch (page)
+        {
+            case "instances": EnsureInstancesPage(); break;
+            case "content": EnsureContentPage(); break;
+            case "settings": EnsureSettingsPage(); break;
+            case "multiplayer": EnsureMultiplayerPage(); break;
+            case "assistant": EnsureAiPage(); break;
+        }
+
+        _aiPage?.Activate(page == "assistant");
         Page = page;
         _homePage.Activate(page == "home");
-        _instancesPage.Activate(page == "instances");
-        _contentPage.Activate(page == "content");
+        _instancesPage?.Activate(page == "instances");
+        _contentPage?.Activate(page == "content");
         _wallpapers.Readability.Active = page == "home";
         _wallpapers.Readability.Invalidate();
         if (page == "settings")
-            _ = _settingsPage.ActivateAsync();
+            _ = _settingsPage!.ActivateAsync();
     }
 
     private void ShowLocalInstances()
     {
         Navigate("instances");
-        _instancesPage.ShowLocal();
+        _instancesPage!.ShowLocal();
     }
 
     private void ShowServerInstances()
     {
         Navigate("instances");
-        _instancesPage.ShowServers();
+        _instancesPage!.ShowServers();
     }
 
     private void LaunchLocalFromManagement()
@@ -345,7 +361,7 @@ LauncherAppearance.Capture(),            Page,
         if (Controls.ModalPopup.IsOpen(_window))
             return;
         Navigate("instances");
-        _instancesPage.RequestEntry(import);
+        _instancesPage!.RequestEntry(import);
     }
 
     private void OnGameStarted(string instanceId) => _windowBehavior.AfterGameStarted(AfterLaunchPreference);
@@ -368,9 +384,9 @@ LauncherAppearance.Capture(),            Page,
 
     internal async Task<bool> InstallUpdateAsync(string installer, string sha256)
     {
-        if (_homePage.HasOwnedWork || _accounts.HasActiveWork || _multiplayerPage.HasOwnedWork || _contentPage.HasActiveDownloads)
+        if (_homePage.HasOwnedWork || _accounts.HasActiveWork || _multiplayer.HasOwnedWork || _contentPage?.HasActiveDownloads == true)
             return false;
-        if (!await _instanceActions.FlushConfigurationAsync() || !await _settingsPage.FlushAsync())
+        if (!await _instanceActions.FlushConfigurationAsync() || (_settingsPage is not null && !await _settingsPage.FlushAsync()))
             return false;
         var gate = installer + ".install";
         File.Delete(gate);
@@ -403,7 +419,7 @@ LauncherAppearance.Capture(),            Page,
     {
         if (_updateExitRequested)
             return;
-        if (!_downloadExitConfirmed && _contentPage.HasActiveDownloads)
+        if (!_downloadExitConfirmed && _contentPage?.HasActiveDownloads == true)
         {
             e.Cancel = true;
             if (_confirmingDownloadExit) return;
@@ -422,7 +438,7 @@ LauncherAppearance.Capture(),            Page,
             return;
         }
 
-        if (!_preferencesFlushed && (_settingsPage.HasPendingWrites || _instanceActions.ConfigurationOpen))
+        if (!_preferencesFlushed && (_settingsPage?.HasPendingWrites == true || _instanceActions.ConfigurationOpen))
         {
             e.Cancel = true;
             if (_flushingPreferences)
@@ -431,7 +447,7 @@ LauncherAppearance.Capture(),            Page,
             var explicitExit = _windowBehavior.ExitRequested;
             try
             {
-                if (await _instanceActions.FlushConfigurationAsync() && await _settingsPage.FlushAsync())
+                if (await _instanceActions.FlushConfigurationAsync() && (_settingsPage is null || await _settingsPage.FlushAsync()))
                 {
                     _preferencesFlushed = true;
                     _preferencesExitRequested = explicitExit;
@@ -462,7 +478,7 @@ LauncherAppearance.Capture(),            Page,
 
         if (_downloadExitConfirmed) return;
 
-        var ownedWork = _homePage.HasOwnedWork || _accounts.HasActiveWork || _multiplayerPage.HasOwnedWork;
+        var ownedWork = _homePage.HasOwnedWork || _accounts.HasActiveWork || _multiplayer.HasOwnedWork;
         if (!ownedWork && (_windowBehavior.ExitRequested || _preferencesExitRequested || (_settings.CloseBehavior != "Tray")))
         {
             return;
@@ -471,7 +487,7 @@ LauncherAppearance.Capture(),            Page,
         e.Cancel = true;
         if (ownedWork)
         {
-            Navigate(_multiplayerPage.HasOwnedWork ? "multiplayer" : "home");
+            Navigate(_multiplayer.HasOwnedWork ? "multiplayer" : "home");
         }
 
         try
@@ -490,18 +506,20 @@ LauncherAppearance.Capture(),            Page,
         _wallpapers.Attach(Sprout.Theming.Environment.Resolve(ImageLoadServices.Key));
         _serverConnections.Statuses.Start(Sprout.Theming.Environment.Resolve(ImageLoadServices.Key));
         _home.Start();
-        _multiplayerPage.Start();
+        _multiplayer.Start();
         Scope.Run(() => _ = new Effect(OnAiConfigurationChanged));
-        _ = _aiState.LoadConfigurationAsync();
+        _ = _aiState.LoadAvailabilityAsync();
         return null;
     }
 
     protected override void OnDispose()
     {
         _settings.PropertyChanged -= OnAppPreferenceChanged;
+        _multiplayer.Changed -= RefreshMultiplayer;
         _windowBehavior.VisibilityChanged -= _multiplayerMini.Refresh;
         _windowBehavior.Restoring -= _multiplayerMini.HideForMainRestore;
         _multiplayerMini.Dispose();
+        _multiplayer.Dispose();
         _accounts.Changed -= OnAccountChanged;
         _accounts.Dispose();
         _serverConnections.Dispose();
@@ -517,4 +535,39 @@ LauncherAppearance.Capture(),            Page,
         _windowBehavior.Dispose();
         base.OnDispose();
     }
+}
+
+[View]
+internal readonly partial record struct InstancesPageHost(Features.Instances.InstancesPage Page, bool Active, float Width, float Height, Thickness Margin)
+{
+    /// <summary>Mounts the instances page after its first visit while preserving its state when hidden.</summary>
+    public Ui Body => Page.Width(Width).Height(Height).Margin(Margin).HAlign(HorizontalAlignment.Left).VAlign(VerticalAlignment.Top).Visible(Active);
+}
+
+[View]
+internal readonly partial record struct ContentPageHost(Features.Content.ContentPage Page, bool Active, float Width, float Height, Thickness Margin)
+{
+    /// <summary>Mounts the content page after its first visit while preserving its state when hidden.</summary>
+    public Ui Body => Page.Width(Width).Height(Height).Margin(Margin).HAlign(HorizontalAlignment.Left).VAlign(VerticalAlignment.Top).Visible(Active);
+}
+
+[View]
+internal readonly partial record struct SettingsPageHost(Features.Settings.SettingsPage Page, bool Active, float Width, float Height, Thickness Margin)
+{
+    /// <summary>Mounts the settings page after its first visit while preserving its state when hidden.</summary>
+    public Ui Body => Page.Width(Width).Height(Height).Margin(Margin).HAlign(HorizontalAlignment.Left).VAlign(VerticalAlignment.Top).Visible(Active);
+}
+
+[View]
+internal readonly partial record struct MultiplayerPageHost(Features.Multiplayer.MultiplayerPage Page, bool Active, float Width, float Height, Thickness Margin)
+{
+    /// <summary>Mounts the multiplayer page after its first visit while preserving its state when hidden.</summary>
+    public Ui Body => Page.Width(Width).Height(Height).Margin(Margin).HAlign(HorizontalAlignment.Left).VAlign(VerticalAlignment.Top).Visible(Active);
+}
+
+[View]
+internal readonly partial record struct AiPageHost(Features.Ai.AiPage Page, bool Active, float Width, float Height, Thickness Margin)
+{
+    /// <summary>Mounts the assistant page after its first visit while preserving its state when hidden.</summary>
+    public Ui Body => Page.Width(Width).Height(Height).Margin(Margin).HAlign(HorizontalAlignment.Left).VAlign(VerticalAlignment.Top).Visible(Active);
 }

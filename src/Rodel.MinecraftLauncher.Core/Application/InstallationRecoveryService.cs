@@ -12,7 +12,7 @@ public sealed class InstallationRecoveryService(LauncherClient client)
     /// <summary>Lists interrupted installations that have not since prepared the same profile for a real game process.</summary>
     public IReadOnlyList<InstanceInstallationRecovery> ReadPending()
     {
-        var latest = client.Jobs.List()
+        var latest = client.Jobs.ListSummaries()
             .Where(job => job.Request?.Parameters?["kind"]?.ToString() == "install-instance")
             .OrderByDescending(job => job.CreatedAt, StringComparer.Ordinal)
             .GroupBy(job => job.Request?.Parameters?["instanceId"]?.ToString())
@@ -22,7 +22,7 @@ public sealed class InstallationRecoveryService(LauncherClient client)
         if (!latest.Any(job => job.Status is "failed" or "canceled" or "interrupted"))
             return pending;
         IReadOnlyList<SessionStatus> sessions = [];
-        try { sessions = client.Sessions.List(); }
+        try { sessions = client.Sessions.ListSummaries(); }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
             client.Activity.WriteAsync("installation.recovery-observation-failed", code: "SESSION_READ_FAILED").GetAwaiter().GetResult();

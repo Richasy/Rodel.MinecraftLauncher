@@ -145,4 +145,123 @@ public sealed record LauncherProgress
         result.AdditionalData.Remove("progressWarning");
         return result with { ProgressWarning = string.Join(Environment.NewLine, new[] { result.ProgressWarning, preparationWarning }.Where(value => value is not null)) };
     }
+
+    internal static LauncherProgress FromDocument(JsonElement root)
+    {
+        PackPreparation? preparation = null;
+        string? preparationWarning = null;
+        string? stage = null;
+        double? overallPercent = null;
+        string? operation = null;
+        string? jobId = null;
+        string? @event = null;
+        string? time = null;
+        string? path = null;
+        string? displayName = null;
+        string? sourceUri = null;
+        long? bytes = null;
+        long? totalBytes = null;
+        bool? reused = null;
+        int? files = null;
+        int? completedFiles = null;
+        int? totalFiles = null;
+        int? sharedReusedFiles = null;
+        string? message = null;
+        int? processorIndex = null;
+        int? processorCount = null;
+        string? instanceId = null;
+        string? operationId = null;
+        string? projectId = null;
+        string? versionId = null;
+        string? activityLogWarning = null;
+        string? progressWarning = null;
+        var additional = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
+        foreach (var property in root.EnumerateObject())
+        {
+            var value = property.Value;
+            var handled = false;
+            switch (property.Name)
+            {
+                case "packPreparation":
+                    if (value.ValueKind == JsonValueKind.Object)
+                    {
+                        try
+                        {
+                            preparation = value.Deserialize(PackJsonContext.Default.PackPreparation);
+                            handled = true;
+                        }
+                        catch (JsonException exception)
+                        {
+                            preparationWarning = exception.Message;
+                        }
+                    }
+
+                    break;
+                case "stage": stage = HistorySummaryCache.OptionalString(value); handled = stage is not null; break;
+                case "overallPercent": overallPercent = HistorySummaryCache.OptionalDouble(value); handled = overallPercent is not null; break;
+                case "operation": operation = HistorySummaryCache.OptionalString(value); handled = operation is not null; break;
+                case "jobId": jobId = HistorySummaryCache.OptionalString(value); handled = jobId is not null; break;
+                case "event": @event = HistorySummaryCache.OptionalString(value); handled = @event is not null; break;
+                case "time": time = HistorySummaryCache.OptionalString(value); handled = time is not null; break;
+                case "path": path = HistorySummaryCache.OptionalString(value); handled = path is not null; break;
+                case "displayName": displayName = HistorySummaryCache.OptionalString(value); handled = displayName is not null; break;
+                case "sourceUri": sourceUri = HistorySummaryCache.OptionalString(value); handled = sourceUri is not null; break;
+                case "bytes": bytes = HistorySummaryCache.OptionalInt64(value); handled = bytes is not null; break;
+                case "totalBytes": totalBytes = HistorySummaryCache.OptionalInt64(value); handled = totalBytes is not null; break;
+                case "reused": reused = HistorySummaryCache.OptionalBool(value); handled = reused is not null; break;
+                case "files": files = HistorySummaryCache.OptionalInt32(value); handled = files is not null; break;
+                case "completedFiles": completedFiles = HistorySummaryCache.OptionalInt32(value); handled = completedFiles is not null; break;
+                case "totalFiles": totalFiles = HistorySummaryCache.OptionalInt32(value); handled = totalFiles is not null; break;
+                case "sharedReusedFiles": sharedReusedFiles = HistorySummaryCache.OptionalInt32(value); handled = sharedReusedFiles is not null; break;
+                case "message": message = HistorySummaryCache.OptionalString(value); handled = message is not null; break;
+                case "processorIndex": processorIndex = HistorySummaryCache.OptionalInt32(value); handled = processorIndex is not null; break;
+                case "processorCount": processorCount = HistorySummaryCache.OptionalInt32(value); handled = processorCount is not null; break;
+                case "instanceId": instanceId = HistorySummaryCache.OptionalString(value); handled = instanceId is not null; break;
+                case "operationId": operationId = HistorySummaryCache.OptionalString(value); handled = operationId is not null; break;
+                case "projectId": projectId = HistorySummaryCache.OptionalString(value); handled = projectId is not null; break;
+                case "versionId": versionId = HistorySummaryCache.OptionalString(value); handled = versionId is not null; break;
+                case "activityLogWarning": activityLogWarning = HistorySummaryCache.OptionalString(value); handled = activityLogWarning is not null; break;
+                case "progressWarning": progressWarning = HistorySummaryCache.OptionalString(value); handled = progressWarning is not null; break;
+            }
+
+            if (handled)
+                additional.Remove(property.Name);
+            else
+                additional[property.Name] = value.Clone();
+        }
+
+        var result = new LauncherProgress
+        {
+            Stage = stage,
+            OverallPercent = overallPercent,
+            Operation = operation,
+            JobId = jobId,
+            Event = @event,
+            Time = time,
+            Path = path,
+            DisplayName = displayName,
+            SourceUri = sourceUri,
+            Bytes = bytes,
+            TotalBytes = totalBytes,
+            Reused = reused,
+            Files = files,
+            CompletedFiles = completedFiles,
+            TotalFiles = totalFiles,
+            SharedReusedFiles = sharedReusedFiles,
+            Message = message,
+            ProcessorIndex = processorIndex,
+            ProcessorCount = processorCount,
+            InstanceId = instanceId,
+            OperationId = operationId,
+            ProjectId = projectId,
+            VersionId = versionId,
+            PackPreparation = preparation,
+            ActivityLogWarning = activityLogWarning,
+            ProgressWarning = progressWarning,
+            AdditionalData = additional
+        };
+        if (preparationWarning is null) return result;
+        result.AdditionalData.Remove("progressWarning");
+        return result with { ProgressWarning = string.Join(Environment.NewLine, new[] { result.ProgressWarning, preparationWarning }.Where(value => value is not null)) };
+    }
 }
