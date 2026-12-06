@@ -32,4 +32,39 @@ public sealed record JobRequest
             AdditionalData = StoredReportFields.Remaining(fields)
         };
     }
+
+    internal static JobRequest FromDocument(JsonElement root)
+    {
+        string? operation = null;
+        JsonObject? parameters = null;
+        var additional = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
+        foreach (var property in root.EnumerateObject())
+        {
+            var value = property.Value;
+            var handled = false;
+            switch (property.Name)
+            {
+                case "operation":
+                    operation = HistorySummaryCache.OptionalString(value);
+                    handled = operation is not null;
+                    break;
+                case "parameters":
+                    parameters = HistorySummaryCache.CloneObject(value);
+                    handled = parameters is not null;
+                    break;
+            }
+
+            if (handled)
+                additional.Remove(property.Name);
+            else
+                additional[property.Name] = value.Clone();
+        }
+
+        return new()
+        {
+            Operation = operation,
+            Parameters = parameters,
+            AdditionalData = additional
+        };
+    }
 }

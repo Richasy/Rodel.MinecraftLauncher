@@ -79,7 +79,7 @@ internal sealed class DiagnosticsExportController(LauncherClient client, HomeCon
                     var names = client.Instances.List((_, _) =>
                         {
                         }).ToDictionary(instance => instance.Id, instance => instance.Name);
-                    return client.Sessions.List().OrderByDescending(value => value.CreatedAt, StringComparer.Ordinal).Select(value =>
+                    return client.Sessions.ListSummaries().OrderByDescending(value => value.CreatedAt, StringComparer.Ordinal).Select(value =>
                         {
                             var id = value.Id ?? string.Empty;
                             var status = value.Status;

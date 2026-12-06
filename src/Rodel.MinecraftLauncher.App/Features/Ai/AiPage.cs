@@ -531,6 +531,7 @@ LauncherAppearance.Capture(), Self,
         _scroll.Attach();
         Window.KeyDown += PasteImage;
         Window.Activated += Activated;
+        Revision++;
         RefreshHistory();
         return null;
     }

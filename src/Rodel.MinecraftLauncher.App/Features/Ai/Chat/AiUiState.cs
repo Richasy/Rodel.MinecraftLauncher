@@ -121,6 +121,9 @@ internal sealed class AiUiState : IDisposable
     /// <summary>Initializes navigation and model settings without retaining every saved conversation's payloads.</summary>
     internal Task<bool> LoadConfigurationAsync() => Configuration.LoadAsync(force: true);
 
+    /// <summary>Checks configured AI services for shell navigation visibility without scanning extensions or skills.</summary>
+    internal Task<bool> LoadAvailabilityAsync() => Configuration.LoadAvailabilityAsync();
+
     internal Task LoadAsync()
     {
         if (_load is { } pending)

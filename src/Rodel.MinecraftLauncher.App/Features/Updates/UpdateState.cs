@@ -48,7 +48,7 @@ internal sealed partial class UpdateState
         };
         try
         {
-            UpdateInstaller.CleanupInstalled(_cacheDirectory, _currentVersion);
+            await Task.Run(() => UpdateInstaller.CleanupInstalled(_cacheDirectory, _currentVersion), _lifetime);
             var update = await _client.CheckAsync(_currentVersion, _settings.SkippedUpdateVersion, architecture, _lifetime);
             if (!_lifetime.IsCancellationRequested)
                 Available = update;

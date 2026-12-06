@@ -22,6 +22,8 @@ public sealed class MultiplayerService(LauncherClient client)
     /// <summary>Reads the active or last room, verifying the owner identity and revealing an invitation only for a live usable room.</summary>
     public MultiplayerRoom? Get()
     {
+        if (!File.Exists(StateFile))
+            return null;
         MultiplayerRoom room;
         try
         {

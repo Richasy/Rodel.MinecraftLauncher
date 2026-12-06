@@ -118,4 +118,149 @@ public sealed record JobStatus
             AdditionalData = StoredReportFields.Remaining(fields)
         };
     }
+
+    internal static JobStatus FromDocument(JsonElement root)
+    {
+        string? id = null;
+        string? status = null;
+        string? createdAt = null;
+        string? finishedAt = null;
+        bool? canResume = null;
+        string? resumedFrom = null;
+        string? clientRequestId = null;
+        bool? existingRequest = null;
+        string? recoveryStrategy = null;
+        int? processId = null;
+        string? processStartUtc = null;
+        bool? activityUnknown = null;
+        string? ownerWarning = null;
+        string? progressWarning = null;
+        string? activityLogWarning = null;
+        string? error = null;
+        string? path = null;
+        bool? cancelRequested = null;
+        JobRequest? request = null;
+        LauncherProgress? progress = null;
+        JsonNode? result = null;
+        JsonNode? failure = null;
+        var additional = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
+        foreach (var property in root.EnumerateObject())
+        {
+            var value = property.Value;
+            var handled = false;
+            switch (property.Name)
+            {
+                case "id": id = HistorySummaryCache.OptionalString(value); handled = id is not null; break;
+                case "status": status = HistorySummaryCache.OptionalString(value); handled = status is not null; break;
+                case "createdAt": createdAt = HistorySummaryCache.OptionalString(value); handled = createdAt is not null; break;
+                case "finishedAt": finishedAt = HistorySummaryCache.OptionalString(value); handled = finishedAt is not null; break;
+                case "canResume": canResume = HistorySummaryCache.OptionalBool(value); handled = canResume is not null; break;
+                case "resumedFrom": resumedFrom = HistorySummaryCache.OptionalString(value); handled = resumedFrom is not null; break;
+                case "clientRequestId": clientRequestId = HistorySummaryCache.OptionalString(value); handled = clientRequestId is not null; break;
+                case "existingRequest": existingRequest = HistorySummaryCache.OptionalBool(value); handled = existingRequest is not null; break;
+                case "recoveryStrategy": recoveryStrategy = HistorySummaryCache.OptionalString(value); handled = recoveryStrategy is not null; break;
+                case "processId": processId = HistorySummaryCache.OptionalInt32(value); handled = processId is not null; break;
+                case "processStartUtc": processStartUtc = HistorySummaryCache.OptionalString(value); handled = processStartUtc is not null; break;
+                case "activityUnknown": activityUnknown = HistorySummaryCache.OptionalBool(value); handled = activityUnknown is not null; break;
+                case "ownerWarning": ownerWarning = HistorySummaryCache.OptionalString(value); handled = ownerWarning is not null; break;
+                case "progressWarning": progressWarning = HistorySummaryCache.OptionalString(value); handled = progressWarning is not null; break;
+                case "activityLogWarning": activityLogWarning = HistorySummaryCache.OptionalString(value); handled = activityLogWarning is not null; break;
+                case "error": error = HistorySummaryCache.OptionalString(value); handled = error is not null; break;
+                case "path": path = HistorySummaryCache.OptionalString(value); handled = path is not null; break;
+                case "cancelRequested": cancelRequested = HistorySummaryCache.OptionalBool(value); handled = cancelRequested is not null; break;
+                case "request":
+                    if (value.ValueKind == JsonValueKind.Object)
+                    {
+                        request = JobRequest.FromDocument(value);
+                        handled = true;
+                    }
+
+                    break;
+                case "progress":
+                    if (value.ValueKind == JsonValueKind.Object)
+                    {
+                        progress = LauncherProgress.FromDocument(value);
+                        handled = true;
+                    }
+
+                    break;
+                case "result":
+                    result = HistorySummaryCache.CloneNode(value);
+                    handled = result is not null;
+                    break;
+                case "failure":
+                    failure = HistorySummaryCache.CloneNode(value);
+                    handled = failure is not null;
+                    break;
+            }
+
+            if (handled)
+                additional.Remove(property.Name);
+            else
+                additional[property.Name] = value.Clone();
+        }
+
+        return new()
+        {
+            Id = id,
+            Status = status,
+            CreatedAt = createdAt,
+            FinishedAt = finishedAt,
+            CanResume = canResume,
+            ResumedFrom = resumedFrom,
+            ClientRequestId = clientRequestId,
+            ExistingRequest = existingRequest,
+            RecoveryStrategy = recoveryStrategy,
+            ProcessId = processId,
+            ProcessStartUtc = processStartUtc,
+            ActivityUnknown = activityUnknown,
+            OwnerWarning = ownerWarning,
+            ProgressWarning = progressWarning,
+            ActivityLogWarning = activityLogWarning,
+            Error = error,
+            Path = path,
+            CancelRequested = cancelRequested,
+            Request = request,
+            Progress = progress,
+            Result = result,
+            Failure = failure,
+            AdditionalData = additional
+        };
+    }
 }
+
+/// <summary>Persisted disposable summary index for task records in one jobs directory.</summary>
+internal sealed record JobIndexDocument(int SchemaVersion, List<JobIndexEntry> Entries);
+
+/// <summary>Validated scalar fields for one task file and its optional progress sidecar.</summary>
+internal sealed record JobIndexEntry(
+    string FileName,
+    long Length,
+    long LastWriteUtcTicks,
+    bool HasProgress,
+    long ProgressLength,
+    long ProgressLastWriteUtcTicks,
+    string? Id,
+    string? Status,
+    string? CreatedAt,
+    string? FinishedAt,
+    string? Error,
+    bool? CanResume,
+    string? RecoveryStrategy,
+    int? ProcessId,
+    string? ProcessStartUtc,
+    bool? ActivityUnknown,
+    string? OwnerWarning,
+    string? ProgressWarning,
+    string? RequestOperation,
+    string? RequestKind,
+    string? RequestInstanceId,
+    string? RequestReviewId,
+    string? RequestServerAddress,
+    string? RequestServer,
+    bool HasProgressData,
+    string? ProgressStage,
+    long? ProgressBytes,
+    long? ProgressTotalBytes,
+    int? ProgressCompletedFiles,
+    int? ProgressTotalFiles);

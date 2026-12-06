@@ -85,7 +85,7 @@ public sealed partial class LauncherClient(LauncherPaths paths, ISessionHost? se
                 JsonSerializer.SerializeToNode(new InstanceActivityConflict("game"), ApplicationJsonContext.Default.InstanceActivityConflict));
         }
 
-        var blockingJob = Jobs.List().FirstOrDefault(job => job.Id != _activeTask.Value
+        var blockingJob = Jobs.ListSummaries().FirstOrDefault(job => job.Id != _activeTask.Value
                 && job.Request?.Parameters?["instanceId"]?.ToString() == instanceId
                 && (job.Status is "queued" or "running" || job.ActivityUnknown == true)
                 && !(allowOnlineContent && job.ActivityUnknown != true && IsOnlineContentTask(job, instanceId)));

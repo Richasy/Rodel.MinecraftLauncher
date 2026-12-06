@@ -42,8 +42,8 @@ internal static class HomeLaunchReader
 
     internal static IReadOnlyDictionary<string, HomeLaunchState> Read(LauncherClient client)
     {
-        var jobs = client.Jobs.List().Where(j => j.Request?.Operation == "launcher-task" && j.Request?.Parameters?["kind"]?.ToString() == "launch").ToArray();
-        var sessions = client.Sessions.List();
+        var jobs = client.Jobs.ListSummaries().Where(j => j.Request?.Operation == "launcher-task" && j.Request?.Parameters?["kind"]?.ToString() == "launch").ToArray();
+        var sessions = client.Sessions.ListSummaries();
         var result = new Dictionary<string, HomeLaunchState>();
         foreach (var instance in client.Instances.List())
         {

@@ -105,7 +105,8 @@ internal static class HomeInstanceReader
         var values = effective.Values;
         var versionId = values["versionId"]?.ToString() ?? instance.VersionId;
         var launchIssue = string.IsNullOrWhiteSpace(versionId) ? "version" : null;
-        if (launchIssue is null)
+        var context = await client.GetContentContextAsync(id, ct: ct).ConfigureAwait(false);
+        if (launchIssue is null && (context.Warnings.Count > 0 || context.Source is not ("version-metadata" or "inherited-metadata")))
         {
             try
             {
@@ -117,7 +118,6 @@ internal static class HomeInstanceReader
             }
         }
 
-        var context = await client.GetContentContextAsync(id, ct: ct).ConfigureAwait(false);
         var loader = DisplayLoader(context.Loader ?? (context.Source == "version-metadata" ? "vanilla" : null));
         var version = context.MinecraftVersion;
         string? contentIssue = null;
@@ -130,8 +130,7 @@ internal static class HomeInstanceReader
         {
             try
             {
-                var mods = await client.Content.ListAsync(instance.GameDirectory, "mods", includeHashes: false, ct: ct).ConfigureAwait(false);
-                enabled = mods.Count(n => n.Enabled == true && n.IsMod == true);
+                enabled = client.Content.CountEnabledMods(instance.GameDirectory);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
             {

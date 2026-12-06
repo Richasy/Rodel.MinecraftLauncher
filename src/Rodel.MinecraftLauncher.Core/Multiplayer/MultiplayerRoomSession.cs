@@ -167,7 +167,7 @@ internal sealed class MultiplayerRoomSession
             throw new ArgumentException("Choose either an existing game session or a world to launch.");
         if (_room.SessionId is null)
         {
-            var running = _client.Sessions.List().Where(session => session.InstanceId == _request.InstanceId && session.Status == "running" && MultiplayerService.OwnerMatchesGame(session)).Take(2).ToArray();
+            var running = _client.Sessions.ListSummaries().Where(session => session.InstanceId == _request.InstanceId && session.Status == "running" && MultiplayerService.OwnerMatchesGame(session)).Take(2).ToArray();
             if (_request.Role == "host" && !string.IsNullOrWhiteSpace(_request.Launch.World) && running.Length > 0)
                 throw new LauncherOperationException("MULTIPLAYER_GAME_SELECTION_REQUIRED", "Select the existing running game explicitly before hosting; a world launch cannot silently reuse another world.");
             if (running.Length > 1) throw new LauncherOperationException("MULTIPLAYER_GAME_SELECTION_REQUIRED", "Select the exact running game session.");

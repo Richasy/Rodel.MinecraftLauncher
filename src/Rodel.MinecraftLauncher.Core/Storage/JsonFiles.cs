@@ -14,6 +14,18 @@ public static class JsonFiles
         JsonNode.Parse(stream, documentOptions: new JsonDocumentOptions { AllowTrailingCommas = true, CommentHandling = JsonCommentHandling.Skip }) as JsonObject
             ?? throw new InvalidDataException($"Expected a JSON object: {path}"));
 
+    internal static JsonDocument ReadDocument(string path) => ReadSnapshot(path, stream =>
+    {
+        var document = JsonDocument.Parse(stream, new JsonDocumentOptions { AllowTrailingCommas = true, CommentHandling = JsonCommentHandling.Skip });
+        if (document.RootElement.ValueKind != JsonValueKind.Object)
+        {
+            document.Dispose();
+            throw new InvalidDataException($"Expected a JSON object: {path}");
+        }
+
+        return document;
+    });
+
     internal static T ReadSnapshot<T>(string path, Func<Stream, T> read)
     {
         for (var attempt = 0; ; attempt++)

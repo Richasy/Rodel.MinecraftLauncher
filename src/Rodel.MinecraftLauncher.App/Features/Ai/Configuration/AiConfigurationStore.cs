@@ -17,6 +17,7 @@ internal sealed partial class AiConfigurationStore
     private readonly CancellationToken _lifetime;
     private readonly Func<string?, string, CancellationToken, Task<AiModelIdentity>> _readIdentity;
     private Task<bool>? _load;
+    private bool _loadIncludesExtensions = true;
     private bool _complete;
 
     internal AiConfigurationStore(LauncherClient client, AiOperationGate? operations = null, Func<string?, string, CancellationToken, Task<AiModelIdentity>>? readIdentity = null)
@@ -59,46 +60,70 @@ internal sealed partial class AiConfigurationStore
     internal bool HasConfiguredModel => Providers.Any(provider => provider.Enabled && provider.Models.Length > 0);
     internal Task ArtworkCompletion { get; private set; } = Task.CompletedTask;
 
-    internal Task<bool> LoadAsync(bool force = false)
+    internal Task<bool> LoadAvailabilityAsync() => LoadAsync(force: false, includeExtensions: false);
+
+    internal Task<bool> LoadAsync(bool force = false) => LoadAsync(force, includeExtensions: true);
+
+    private Task<bool> LoadAsync(bool force, bool includeExtensions)
     {
         if (_lifetime.IsCancellationRequested)
             return Task.FromResult(false);
         if (_load is { } pending)
-            return pending;
-        if (_complete && !force)
+        {
+            if (!includeExtensions || _loadIncludesExtensions)
+                return pending;
+            return LoadAfterPendingAsync(pending, force);
+        }
+
+        if (!force && (includeExtensions ? _complete : Loaded))
             return Task.FromResult(true);
         var completion = new TaskCompletionSource<bool>();
+        _loadIncludesExtensions = includeExtensions;
         _load = completion.Task;
-        _ = LoadCoreAsync(completion);
+        _ = LoadCoreAsync(completion, includeExtensions);
         return completion.Task;
     }
 
-    private async Task LoadCoreAsync(TaskCompletionSource<bool> completion)
+    private async Task<bool> LoadAfterPendingAsync(Task<bool> pending, bool force)
     {
+        await pending;
+        return await LoadAsync(force, includeExtensions: true);
+    }
+
+    private async Task LoadCoreAsync(TaskCompletionSource<bool> completion, bool includeExtensions)
+    {
+        bool result;
         try
         {
-            completion.TrySetResult(await ReadConfigurationAsync());
+            result = await ReadConfigurationAsync(includeExtensions);
         }
         catch (Exception error)
         {
-            completion.TrySetException(error);
-        }
-        finally
-        {
             _load = null;
+            _loadIncludesExtensions = true;
+            completion.TrySetException(error);
+            return;
         }
+
+        _load = null;
+        _loadIncludesExtensions = true;
+        completion.TrySetResult(result);
     }
 
-    private async Task<bool> ReadConfigurationAsync()
+    private async Task<bool> ReadConfigurationAsync(bool includeExtensions)
     {
         var success = false;
         Loading = true;
         Error = string.Empty;
         try
         {
-            Apply(await Task.Run(() => Service.Services.GetAsync(_lifetime), _lifetime));
-            await ReadExtensionsAsync();
-            _complete = true;
+            Apply(await Task.Run(() => Service.Services.GetAsync(_lifetime), _lifetime), loadArtwork: includeExtensions);
+            if (includeExtensions)
+            {
+                await ReadExtensionsAsync();
+                _complete = true;
+            }
+
             success = true;
         }
         catch (OperationCanceledException) when (_lifetime.IsCancellationRequested)
@@ -159,7 +184,7 @@ internal sealed partial class AiConfigurationStore
         }
     }
 
-    private void Apply(AiServiceConfiguration value)
+    private void Apply(AiServiceConfiguration value, bool loadArtwork = true)
     {
         _lifetime.ThrowIfCancellationRequested();
         var providerLogos = new Dictionary<string, ImageSource>(ProviderLogos);
@@ -202,7 +227,7 @@ internal sealed partial class AiConfigurationStore
             Artwork = artwork,
         };
         Loaded = true;
-        ArtworkCompletion = artwork.Operation.Run();
+        ArtworkCompletion = loadArtwork ? artwork.Operation.Run() : Task.CompletedTask;
     }
 
     internal Task<bool> SaveServiceAsync(
@@ -333,6 +358,8 @@ internal sealed partial class AiConfigurationStore
 
     internal Task<bool> SaveEntryAsync(string kind, AiUiRegistration entry, bool existing) => RunAsync(async ct =>
         {
+            if (!_complete)
+                await ReadExtensionsAsync();
             var id = existing ? entry.Id : null;
             if (kind == "folder")
             {
@@ -375,12 +402,16 @@ internal sealed partial class AiConfigurationStore
 
     internal Task<bool> RemoveEntryAsync(string kind, string id) => RunAsync(async ct =>
         {
+            if (!_complete)
+                await ReadExtensionsAsync();
             await Service.Extensions.RemoveAsync(Collection(kind), id, Snapshot.ExtensionsRevision, ct);
             await ReadExtensionsAsync();
         });
 
     internal Task<bool> EnableEntryAsync(string kind, string id, bool enabled) => RunAsync(async ct =>
         {
+            if (!_complete)
+                await ReadExtensionsAsync();
             await AiExtensionStore.SetEnabledAsync(
                 Collection(kind),
                 id,

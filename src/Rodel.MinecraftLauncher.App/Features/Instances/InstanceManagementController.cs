@@ -263,7 +263,7 @@ internal sealed class InstanceManagementController(LauncherClient client, HomeCo
         }
     }
 
-    private bool IsBusy(string id) => client.Sessions.HasActiveGame(client.Instances.Get(id).GameDirectory) || client.Jobs.List().Any(job => job.Request?.Parameters?["instanceId"]?.ToString() == id && (job.Status is "running" or "queued" || job.ActivityUnknown == true));
+    private bool IsBusy(string id) => client.Sessions.HasActiveGame(client.Instances.Get(id).GameDirectory) || client.Jobs.ListSummaries().Any(job => job.Request?.Parameters?["instanceId"]?.ToString() == id && (job.Status is "running" or "queued" || job.ActivityUnknown == true));
 
     internal async Task CancelAsync()
     {

@@ -180,7 +180,7 @@ LauncherAppearance.Capture(),                    Self,
         _reading = true;
         try
         {
-            var sessions = await Task.Run(() => _client.Sessions.List().Where(value => value.InstanceId == _instanceId && value.Status == "running").ToArray(), _ct);
+            var sessions = await Task.Run(() => _client.Sessions.ListSummaries().Where(value => value.InstanceId == _instanceId && value.Status == "running").ToArray(), _ct);
             if (sessions.Length != 1)
             {
                 Snapshot = null;

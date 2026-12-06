@@ -5,8 +5,10 @@ using Rodel.MinecraftLauncher.Core.Configuration;
 using Rodel.MinecraftLauncher.Core.GameBridge;
 using Rodel.MinecraftLauncher.Core.Java;
 using Rodel.MinecraftLauncher.Core.Storage;
+using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.IO.Compression;
+using System.IO.Enumeration;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -16,6 +18,10 @@ namespace Rodel.MinecraftLauncher.Core.Launch;
 
 public sealed partial class SessionService(LauncherPaths paths)
 {
+    private const int IndexSchemaVersion = 1;
+    private const int MaximumCachedDirectories = 16;
+    private static readonly ConcurrentDictionary<string, SessionDirectoryCache> SummaryCaches = new(StringComparer.Ordinal);
+
     private string FilePath(string id)
     {
         if (!Guid.TryParseExact(id, "N", out _))
@@ -29,8 +35,9 @@ public sealed partial class SessionService(LauncherPaths paths)
     public SessionStatus Get(string id) => Get(id, refreshOnExit: true);
     private SessionStatus Get(string id, bool refreshOnExit)
     {
-        var record = JsonFiles.ReadObject(FilePath(id));
-        var state = SessionStatus.FromStored(record) with { Startup = StartupDiagnostics.Read(paths, id) };
+        SessionStatus state;
+        using (var document = JsonFiles.ReadDocument(FilePath(id)))
+            state = SessionStatus.FromDocument(document.RootElement) with { Startup = StartupDiagnostics.Read(paths, id) };
         var incompleteIdentity = (state.Status == "running" && (state.ProcessId is null || state.ProcessStartUtc is null)) || (state.Status == "preparing" && (state.MonitorId is null || state.MonitorStartUtc is null));
         if (incompleteIdentity)
         {
@@ -38,7 +45,7 @@ public sealed partial class SessionService(LauncherPaths paths)
             state = state with { ActivityUnknown = true };
         }
 
-        if (!incompleteIdentity && state.Status == "running" && !IsRecordedProcessAlive(record) && !IsMonitorAlive(record))
+        if (!incompleteIdentity && state.Status == "running" && !HistorySummaryCache.IsProcessAlive(state.ProcessId, state.ProcessStartUtc) && !HistorySummaryCache.IsProcessAlive(state.MonitorId, state.MonitorStartUtc))
         {
             // The monitor writes exited/failed before exiting; do not override that newer snapshot.
             if (refreshOnExit)
@@ -47,7 +54,7 @@ public sealed partial class SessionService(LauncherPaths paths)
             state = state with { Status = "interrupted", Readiness = "process_gone" };
         }
 
-        if (!incompleteIdentity && state.Status == "preparing" && !IsMonitorAlive(record))
+        if (!incompleteIdentity && state.Status == "preparing" && !HistorySummaryCache.IsProcessAlive(state.MonitorId, state.MonitorStartUtc))
         {
             if (refreshOnExit)
                 return Get(id, refreshOnExit: false);
@@ -105,25 +112,7 @@ public sealed partial class SessionService(LauncherPaths paths)
                 }
                 catch (Exception ex) when (IsUnreadable(ex))
                 {
-                    var broken = new SessionStatus
-                    {
-                        Id = Path.GetFileNameWithoutExtension(file),
-                        Status = "unreadable",
-                        Path = file,
-                        Error = ex.Message,
-                        ActivityUnknown = true
-                    };
-                    try
-                    {
-                        if (File.Exists(file + ".activity"))
-                            broken = broken with { Activity = JsonFiles.ReadObject(file + ".activity") };
-                    }
-                    catch (Exception activityError) when (IsUnreadable(activityError))
-                    {
-                        broken = broken with { ActivityWarning = activityError.Message };
-                    }
-
-                    result.Add(broken);
+                    result.Add(ReadUnreadableSession(file, Path.GetFileNameWithoutExtension(file), ex));
                 }
             }
         }
@@ -131,9 +120,424 @@ public sealed partial class SessionService(LauncherPaths paths)
         return result;
     }
 
+    /// <summary>Lists observed session lifecycle summaries without loading launch arguments, startup diagnostics, or extension fields; unreadable records still retain activity sidecars.</summary>
+    public IReadOnlyList<SessionStatus> ListSummaries()
+    {
+        var directory = paths.SessionsDirectory;
+        if (!Directory.Exists(directory))
+            return [];
+        var canonical = HistorySummaryCache.CanonicalDirectoryKey(directory);
+        var indexPath = HistorySummaryCache.IndexFilePath(paths, "sessions", canonical);
+        var cache = GetOrCreateDirectoryCache(canonical, indexPath);
+        lock (cache.Gate)
+        {
+            var nowTicks = DateTime.UtcNow.Ticks;
+            var files = EnumerateSessionFiles(directory);
+            if (cache.SettledSnapshot is { } settled && files.Count == cache.Entries.Count)
+            {
+                var allUnchanged = true;
+                foreach (var (name, length, ticks) in files)
+                {
+                    if (HistorySummaryCache.IsFreshOrFuture(ticks, nowTicks)
+                        || !cache.Entries.TryGetValue(name, out var cached)
+                        || cached.Entry.Length != length
+                        || cached.Entry.LastWriteUtcTicks != ticks)
+                    {
+                        allUnchanged = false;
+                        break;
+                    }
+                }
+
+                if (allUnchanged)
+                    return settled;
+            }
+
+            var misses = new List<int>();
+            var seen = new HashSet<string>(files.Count, StringComparer.OrdinalIgnoreCase);
+            for (var index = 0; index < files.Count; index++)
+            {
+                var (name, length, ticks) = files[index];
+                seen.Add(name);
+                if (HistorySummaryCache.IsFreshOrFuture(ticks, nowTicks)
+                    || !cache.Entries.TryGetValue(name, out var cached)
+                    || cached.Entry.Length != length
+                    || cached.Entry.LastWriteUtcTicks != ticks)
+                {
+                    misses.Add(index);
+                }
+            }
+
+            var loaded = new (SessionIndexEntry? Entry, SessionStatus? Unreadable)[misses.Count];
+            if (misses.Count >= 16)
+            {
+                Parallel.For(0, misses.Count, new ParallelOptions { MaxDegreeOfParallelism = 4 }, missIndex =>
+                {
+                    var (name, length, ticks) = files[misses[missIndex]];
+                    loaded[missIndex] = TryReadSummaryEntry(directory, name, length, ticks);
+                });
+            }
+            else
+            {
+                for (var missIndex = 0; missIndex < misses.Count; missIndex++)
+                {
+                    var (name, length, ticks) = files[misses[missIndex]];
+                    loaded[missIndex] = TryReadSummaryEntry(directory, name, length, ticks);
+                }
+            }
+
+            var dirty = false;
+            var allSettled = true;
+            var unreadableByIndex = new Dictionary<int, SessionStatus>();
+            for (var missIndex = 0; missIndex < misses.Count; missIndex++)
+            {
+                var fileIndex = misses[missIndex];
+                var name = files[fileIndex].Name;
+                var (entry, unreadable) = loaded[missIndex];
+                if (entry is not null)
+                {
+                    var slot = new CachedSessionSummary(entry);
+                    if (!cache.Entries.TryGetValue(name, out var previous) || previous.Entry != entry)
+                        dirty = true;
+                    cache.Entries[name] = slot;
+                }
+                else
+                {
+                    if (cache.Entries.Remove(name))
+                        dirty = true;
+                    unreadableByIndex[fileIndex] = unreadable!;
+                    allSettled = false;
+                }
+            }
+
+            var result = new List<SessionStatus>(files.Count);
+            for (var index = 0; index < files.Count; index++)
+            {
+                if (unreadableByIndex.TryGetValue(index, out var unreadable))
+                {
+                    result.Add(unreadable);
+                    continue;
+                }
+
+                var name = files[index].Name;
+                var id = name[..^5];
+                var filePath = Path.Combine(directory, name);
+                try
+                {
+                    var slot = cache.Entries[name];
+                    result.Add(ObserveSummary(filePath, id, slot, ref dirty, ref allSettled, cache, name));
+                }
+                catch (Exception ex) when (IsUnreadable(ex))
+                {
+                    if (cache.Entries.Remove(name))
+                        dirty = true;
+                    allSettled = false;
+                    result.Add(ReadUnreadableSession(filePath, id, ex));
+                }
+            }
+
+            List<string>? removed = null;
+            foreach (var key in cache.Entries.Keys)
+            {
+                if (!seen.Contains(key))
+                    (removed ??= []).Add(key);
+            }
+
+            if (removed is not null)
+            {
+                foreach (var stale in removed)
+                    cache.Entries.Remove(stale);
+                dirty = true;
+            }
+
+            cache.SettledSnapshot = allSettled ? [.. result] : null;
+
+            if (dirty)
+            {
+                var entries = new List<SessionIndexEntry>(cache.Entries.Count);
+                foreach (var slot in cache.Entries.Values)
+                    entries.Add(slot.Entry);
+                HistorySummaryCache.TryWriteIndex(indexPath, new SessionIndexDocument(IndexSchemaVersion, entries), HistoryIndexJsonContext.Default.SessionIndexDocument);
+            }
+
+            return cache.SettledSnapshot ?? (IReadOnlyList<SessionStatus>)result;
+        }
+    }
+
+    private static List<(string Name, long Length, long Ticks)> EnumerateSessionFiles(string directory)
+    {
+        var files = new List<(string Name, long Length, long Ticks)>();
+        var enumerable = new FileSystemEnumerable<(string Name, long Length, long Ticks)>(
+            directory,
+            static (ref entry) => (entry.FileName.ToString(), entry.Length, entry.LastWriteTimeUtc.Ticks))
+        {
+            ShouldIncludePredicate = static (ref entry) =>
+                !entry.IsDirectory && entry.FileName.EndsWith(".json", StringComparison.OrdinalIgnoreCase)
+        };
+        foreach (var item in enumerable)
+            files.Add(item);
+        return files;
+    }
+
+    private static (SessionIndexEntry? Entry, SessionStatus? Unreadable) TryReadSummaryEntry(string directory, string name, long length, long ticks)
+    {
+        var id = name[..^5];
+        var filePath = Path.Combine(directory, name);
+        try
+        {
+            if (!Guid.TryParseExact(id, "N", out _))
+                throw new ArgumentException("Invalid session identifier.");
+            return (ReadSummaryEntry(filePath, name, length, ticks), null);
+        }
+        catch (Exception ex) when (IsUnreadable(ex))
+        {
+            return (null, ReadUnreadableSession(filePath, id, ex));
+        }
+    }
+
+    private static SessionDirectoryCache GetOrCreateDirectoryCache(string canonical, string indexPath)
+    {
+        if (SummaryCaches.TryGetValue(canonical, out var existing))
+            return existing;
+        if (SummaryCaches.Count >= MaximumCachedDirectories)
+            SummaryCaches.Clear();
+        return SummaryCaches.GetOrAdd(canonical, _ => LoadDirectoryCache(indexPath));
+    }
+
+    private static SessionDirectoryCache LoadDirectoryCache(string indexPath)
+    {
+        var cache = new SessionDirectoryCache();
+        var document = HistorySummaryCache.TryReadIndex(indexPath, HistoryIndexJsonContext.Default.SessionIndexDocument);
+        if (document is { SchemaVersion: IndexSchemaVersion, Entries: not null })
+        {
+            foreach (var entry in document.Entries)
+            {
+                if (!string.IsNullOrEmpty(entry.FileName))
+                    cache.Entries[entry.FileName] = new CachedSessionSummary(entry);
+            }
+        }
+
+        return cache;
+    }
+
+    private static SessionStatus ObserveSummary(
+        string filePath,
+        string id,
+        CachedSessionSummary slot,
+        ref bool dirty,
+        ref bool allSettled,
+        SessionDirectoryCache cache,
+        string name,
+        bool refreshOnExit = true)
+    {
+        var entry = slot.Entry;
+        if (entry.Status is not ("running" or "preparing" or "queued"))
+            return slot.Materialized ??= ToSessionStatus(entry);
+
+        var incompleteIdentity = (entry.Status == "running" && (entry.ProcessId is null || entry.ProcessStartUtc is null))
+            || (entry.Status == "preparing" && (entry.MonitorId is null || entry.MonitorStartUtc is null));
+        if (incompleteIdentity)
+            return slot.Materialized ??= ToSessionStatus(entry) with { ActivityUnknown = true };
+
+        if (slot.ConfirmedInterrupted)
+            return slot.Materialized!;
+
+        if (entry.Status == "running")
+        {
+            if (!HistorySummaryCache.IsProcessAlive(entry.ProcessId, entry.ProcessStartUtc)
+                && !HistorySummaryCache.IsProcessAlive(entry.MonitorId, entry.MonitorStartUtc))
+            {
+                if (refreshOnExit)
+                    return RefreshAndObserveSummary(filePath, id, ref dirty, ref allSettled, cache, name);
+                slot.ConfirmedInterrupted = true;
+                return slot.Materialized = ToSessionStatus(entry) with { Status = "interrupted", Readiness = "process_gone" };
+            }
+
+            allSettled = false;
+            var state = ToSessionStatus(entry);
+            return OperatingSystem.IsWindows() ? ObserveWindow(state) : state;
+        }
+
+        if (entry.Status == "preparing")
+        {
+            if (!HistorySummaryCache.IsProcessAlive(entry.MonitorId, entry.MonitorStartUtc))
+            {
+                if (refreshOnExit)
+                    return RefreshAndObserveSummary(filePath, id, ref dirty, ref allSettled, cache, name);
+                slot.ConfirmedInterrupted = true;
+                return slot.Materialized = ToSessionStatus(entry) with { Status = "interrupted" };
+            }
+
+            allSettled = false;
+            return ToSessionStatus(entry);
+        }
+
+        if (DateTimeOffset.TryParse(entry.CreatedAt, out var created) && DateTimeOffset.UtcNow - created > TimeSpan.FromSeconds(30))
+        {
+            if (refreshOnExit)
+                return RefreshAndObserveSummary(filePath, id, ref dirty, ref allSettled, cache, name);
+            slot.ConfirmedInterrupted = true;
+            return slot.Materialized = ToSessionStatus(entry) with { Status = "interrupted" };
+        }
+
+        allSettled = false;
+        return ToSessionStatus(entry);
+    }
+
+    private static SessionStatus RefreshAndObserveSummary(
+        string filePath,
+        string id,
+        ref bool dirty,
+        ref bool allSettled,
+        SessionDirectoryCache cache,
+        string name)
+    {
+        var info = new FileInfo(filePath);
+        var refreshed = ReadSummaryEntry(filePath, name, info.Exists ? info.Length : 0, info.Exists ? info.LastWriteTimeUtc.Ticks : 0);
+        var slot = new CachedSessionSummary(refreshed);
+        if (!cache.Entries.TryGetValue(name, out var previous) || previous.Entry != refreshed)
+            dirty = true;
+        cache.Entries[name] = slot;
+        return ObserveSummary(filePath, id, slot, ref dirty, ref allSettled, cache, name, refreshOnExit: false);
+    }
+
+    private static SessionIndexEntry ReadSummaryEntry(string filePath, string fileName, long length, long lastWriteUtcTicks)
+    {
+        using var document = JsonFiles.ReadDocument(filePath);
+        var root = document.RootElement;
+        string? id = null;
+        string? instanceId = null;
+        string? jobId = null;
+        string? versionId = null;
+        string? status = null;
+        string? readiness = null;
+        string? windowObservationWarning = null;
+        string? gameLanguageWarning = null;
+        string? createdAt = null;
+        string? exitedAt = null;
+        string? gameDirectory = null;
+        int? processId = null;
+        string? processStartUtc = null;
+        int? monitorId = null;
+        string? monitorStartUtc = null;
+        int? exitCode = null;
+        bool? activityUnknown = null;
+        string? error = null;
+        string? server = null;
+        foreach (var property in root.EnumerateObject())
+        {
+            var value = property.Value;
+            switch (property.Name)
+            {
+                case "id": id = HistorySummaryCache.OptionalString(value); break;
+                case "instanceId": instanceId = HistorySummaryCache.OptionalString(value); break;
+                case "jobId": jobId = HistorySummaryCache.OptionalString(value); break;
+                case "versionId": versionId = HistorySummaryCache.OptionalString(value); break;
+                case "status": status = HistorySummaryCache.OptionalString(value); break;
+                case "readiness": readiness = HistorySummaryCache.OptionalString(value); break;
+                case "windowObservationWarning": windowObservationWarning = HistorySummaryCache.OptionalString(value); break;
+                case "gameLanguageWarning": gameLanguageWarning = HistorySummaryCache.OptionalString(value); break;
+                case "createdAt": createdAt = HistorySummaryCache.OptionalString(value); break;
+                case "exitedAt": exitedAt = HistorySummaryCache.OptionalString(value); break;
+                case "gameDirectory": gameDirectory = HistorySummaryCache.OptionalString(value); break;
+                case "processId": processId = HistorySummaryCache.OptionalInt32(value); break;
+                case "processStartUtc": processStartUtc = HistorySummaryCache.OptionalString(value); break;
+                case "monitorId": monitorId = HistorySummaryCache.OptionalInt32(value); break;
+                case "monitorStartUtc": monitorStartUtc = HistorySummaryCache.OptionalString(value); break;
+                case "exitCode": exitCode = HistorySummaryCache.OptionalInt32(value); break;
+                case "activityUnknown": activityUnknown = HistorySummaryCache.OptionalBool(value); break;
+                case "error": error = HistorySummaryCache.OptionalString(value); break;
+                case "server": server = HistorySummaryCache.OptionalString(value); break;
+            }
+        }
+
+        return new(
+            fileName,
+            length,
+            lastWriteUtcTicks,
+            id,
+            instanceId,
+            jobId,
+            versionId,
+            status,
+            readiness,
+            windowObservationWarning,
+            gameLanguageWarning,
+            createdAt,
+            exitedAt,
+            gameDirectory,
+            processId,
+            processStartUtc,
+            monitorId,
+            monitorStartUtc,
+            exitCode,
+            activityUnknown,
+            error,
+            server);
+    }
+
+    private static SessionStatus ToSessionStatus(SessionIndexEntry entry) => new()
+    {
+        Id = entry.Id,
+        InstanceId = entry.InstanceId,
+        JobId = entry.JobId,
+        VersionId = entry.VersionId,
+        Status = entry.Status,
+        Readiness = entry.Readiness,
+        WindowObservationWarning = entry.WindowObservationWarning,
+        GameLanguageWarning = entry.GameLanguageWarning,
+        CreatedAt = entry.CreatedAt,
+        ExitedAt = entry.ExitedAt,
+        GameDirectory = entry.GameDirectory,
+        ProcessId = entry.ProcessId,
+        ProcessStartUtc = entry.ProcessStartUtc,
+        MonitorId = entry.MonitorId,
+        MonitorStartUtc = entry.MonitorStartUtc,
+        ExitCode = entry.ExitCode,
+        ActivityUnknown = entry.ActivityUnknown,
+        Error = entry.Error,
+        Server = entry.Server,
+    };
+
+    private static SessionStatus ReadUnreadableSession(string file, string id, Exception ex)
+    {
+        var broken = new SessionStatus
+        {
+            Id = id,
+            Status = "unreadable",
+            Path = file,
+            Error = ex.Message,
+            ActivityUnknown = true
+        };
+        try
+        {
+            if (File.Exists(file + ".activity"))
+                broken = broken with { Activity = JsonFiles.ReadObject(file + ".activity") };
+        }
+        catch (Exception activityError) when (IsUnreadable(activityError))
+        {
+            broken = broken with { ActivityWarning = activityError.Message };
+        }
+
+        return broken;
+    }
+
+    private sealed class SessionDirectoryCache
+    {
+        internal Lock Gate { get; } = new();
+        internal Dictionary<string, CachedSessionSummary> Entries { get; } = new(StringComparer.OrdinalIgnoreCase);
+        internal IReadOnlyList<SessionStatus>? SettledSnapshot { get; set; }
+    }
+
+    private sealed class CachedSessionSummary(SessionIndexEntry entry)
+    {
+        internal SessionIndexEntry Entry { get; } = entry;
+        internal SessionStatus? Materialized { get; set; }
+        internal bool ConfirmedInterrupted { get; set; }
+    }
+
     private static string RegistryDirectory(string game) => Path.Combine(Path.GetTempPath(), "Rodel.MinecraftLauncher.Sessions", Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(ResourceLease.CanonicalPath(game).TrimEnd('\\', '/').ToUpperInvariant()))));
     /// <summary>Checks fresh local session observations and the cross-host registry for a game directory.</summary>
-    public bool HasActiveGame(string game) => HasActiveGame(game, List());
+    public bool HasActiveGame(string game) => HasActiveGame(game, ListSummaries());
 
     /// <summary>Checks a game directory using a caller's current observation batch, while still reading its cross-host registry.</summary>
     /// <param name="game">The game directory whose running or preparing activity is being observed.</param>

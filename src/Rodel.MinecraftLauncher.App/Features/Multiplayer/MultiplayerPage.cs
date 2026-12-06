@@ -169,6 +169,6 @@ internal sealed partial class MultiplayerPage : Control
         _controller.Changed -= OnChanged; _window.SizeChanged -= OnSizeChanged;
         _window.ActualThemeChanged -= OnThemeChanged;
         _window.LayoutUpdated -= OnRoomLayoutUpdated;
-        _popup?.Hide(); _info?.Hide(); _controller.Dispose(); base.OnDispose();
+        _popup?.Hide(); _info?.Hide(); base.OnDispose();
     }
 }

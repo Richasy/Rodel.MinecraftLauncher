@@ -205,4 +205,314 @@ public sealed record SessionStatus : ILaunchResult
             AdditionalData = StoredReportFields.Remaining(fields)
         };
     }
+
+    internal static SessionStatus FromDocument(JsonElement root)
+    {
+        bool? useCachedExternalSession = null;
+        string? errorCode = null;
+        JsonNode? errorDetails = null;
+        string? id = null;
+        string? instanceId = null;
+        string? jobId = null;
+        string? status = null;
+        string? readiness = null;
+        string? windowObservationWarning = null;
+        string? versionId = null;
+        string? gameLanguage = null;
+        string? gameLanguageWarning = null;
+        bool? fullscreen = null;
+        string? windowModeWarning = null;
+        string? accountId = null;
+        string? server = null;
+        string? serverConnectionMode = null;
+        int? javaMajorVersion = null;
+        string? createdAt = null;
+        string? exitedAt = null;
+        string? gameDirectory = null;
+        string? javaPath = null;
+        int? processId = null;
+        string? processStartUtc = null;
+        int? monitorId = null;
+        string? monitorStartUtc = null;
+        int? exitCode = null;
+        bool? activityUnknown = null;
+        string? error = null;
+        IReadOnlyList<string>? warnings = null;
+        string? path = null;
+        JsonObject? activity = null;
+        string? activityWarning = null;
+        string? logPipe = null;
+        string? stdoutLog = null;
+        string? stderrLog = null;
+        string? stdoutEncoding = null;
+        string? stderrEncoding = null;
+        string? fileEncoding = null;
+        JsonNode? stdoutLogStatus = null;
+        JsonNode? stderrLogStatus = null;
+        string? stdoutLogWarning = null;
+        string? stderrLogWarning = null;
+        var additional = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
+
+        foreach (var property in root.EnumerateObject())
+        {
+            var value = property.Value;
+            var handled = false;
+            switch (property.Name)
+            {
+                case "useCachedExternalSession":
+                    useCachedExternalSession = HistorySummaryCache.OptionalBool(value);
+                    handled = useCachedExternalSession is not null;
+                    break;
+                case "errorCode":
+                    errorCode = HistorySummaryCache.OptionalString(value);
+                    handled = errorCode is not null;
+                    break;
+                case "errorDetails":
+                    errorDetails = HistorySummaryCache.CloneNode(value);
+                    handled = errorDetails is not null;
+                    break;
+                case "id":
+                    id = HistorySummaryCache.OptionalString(value);
+                    handled = id is not null;
+                    break;
+                case "instanceId":
+                    instanceId = HistorySummaryCache.OptionalString(value);
+                    handled = instanceId is not null;
+                    break;
+                case "jobId":
+                    jobId = HistorySummaryCache.OptionalString(value);
+                    handled = jobId is not null;
+                    break;
+                case "status":
+                    status = HistorySummaryCache.OptionalString(value);
+                    handled = status is not null;
+                    break;
+                case "readiness":
+                    readiness = HistorySummaryCache.OptionalString(value);
+                    handled = readiness is not null;
+                    break;
+                case "windowObservationWarning":
+                    windowObservationWarning = HistorySummaryCache.OptionalString(value);
+                    handled = windowObservationWarning is not null;
+                    break;
+                case "versionId":
+                    versionId = HistorySummaryCache.OptionalString(value);
+                    handled = versionId is not null;
+                    break;
+                case "gameLanguage":
+                    gameLanguage = HistorySummaryCache.OptionalString(value);
+                    handled = gameLanguage is not null;
+                    break;
+                case "gameLanguageWarning":
+                    gameLanguageWarning = HistorySummaryCache.OptionalString(value);
+                    handled = gameLanguageWarning is not null;
+                    break;
+                case "fullscreen":
+                    fullscreen = HistorySummaryCache.OptionalBool(value);
+                    handled = fullscreen is not null;
+                    break;
+                case "windowModeWarning":
+                    windowModeWarning = HistorySummaryCache.OptionalString(value);
+                    handled = windowModeWarning is not null;
+                    break;
+                case "accountId":
+                    accountId = HistorySummaryCache.OptionalString(value);
+                    handled = accountId is not null;
+                    break;
+                case "server":
+                    server = HistorySummaryCache.OptionalString(value);
+                    handled = server is not null;
+                    break;
+                case "serverConnectionMode":
+                    serverConnectionMode = HistorySummaryCache.OptionalString(value);
+                    handled = serverConnectionMode is not null;
+                    break;
+                case "javaMajorVersion":
+                    javaMajorVersion = HistorySummaryCache.OptionalInt32(value);
+                    handled = javaMajorVersion is not null;
+                    break;
+                case "createdAt":
+                    createdAt = HistorySummaryCache.OptionalString(value);
+                    handled = createdAt is not null;
+                    break;
+                case "exitedAt":
+                    exitedAt = HistorySummaryCache.OptionalString(value);
+                    handled = exitedAt is not null;
+                    break;
+                case "gameDirectory":
+                    gameDirectory = HistorySummaryCache.OptionalString(value);
+                    handled = gameDirectory is not null;
+                    break;
+                case "javaPath":
+                    javaPath = HistorySummaryCache.OptionalString(value);
+                    handled = javaPath is not null;
+                    break;
+                case "processId":
+                    processId = HistorySummaryCache.OptionalInt32(value);
+                    handled = processId is not null;
+                    break;
+                case "processStartUtc":
+                    processStartUtc = HistorySummaryCache.OptionalString(value);
+                    handled = processStartUtc is not null;
+                    break;
+                case "monitorId":
+                    monitorId = HistorySummaryCache.OptionalInt32(value);
+                    handled = monitorId is not null;
+                    break;
+                case "monitorStartUtc":
+                    monitorStartUtc = HistorySummaryCache.OptionalString(value);
+                    handled = monitorStartUtc is not null;
+                    break;
+                case "exitCode":
+                    exitCode = HistorySummaryCache.OptionalInt32(value);
+                    handled = exitCode is not null;
+                    break;
+                case "activityUnknown":
+                    activityUnknown = HistorySummaryCache.OptionalBool(value);
+                    handled = activityUnknown is not null;
+                    break;
+                case "error":
+                    error = HistorySummaryCache.OptionalString(value);
+                    handled = error is not null;
+                    break;
+                case "warnings":
+                    warnings = HistorySummaryCache.OptionalStringArray(value);
+                    handled = warnings is not null;
+                    break;
+                case "path":
+                    path = HistorySummaryCache.OptionalString(value);
+                    handled = path is not null;
+                    break;
+                case "activity":
+                    activity = HistorySummaryCache.CloneObject(value);
+                    handled = activity is not null;
+                    break;
+                case "activityWarning":
+                    activityWarning = HistorySummaryCache.OptionalString(value);
+                    handled = activityWarning is not null;
+                    break;
+                case "logPipe":
+                    logPipe = HistorySummaryCache.OptionalString(value);
+                    handled = logPipe is not null;
+                    break;
+                case "stdoutLog":
+                    stdoutLog = HistorySummaryCache.OptionalString(value);
+                    handled = stdoutLog is not null;
+                    break;
+                case "stderrLog":
+                    stderrLog = HistorySummaryCache.OptionalString(value);
+                    handled = stderrLog is not null;
+                    break;
+                case "stdoutEncoding":
+                    stdoutEncoding = HistorySummaryCache.OptionalString(value);
+                    handled = stdoutEncoding is not null;
+                    break;
+                case "stderrEncoding":
+                    stderrEncoding = HistorySummaryCache.OptionalString(value);
+                    handled = stderrEncoding is not null;
+                    break;
+                case "fileEncoding":
+                    fileEncoding = HistorySummaryCache.OptionalString(value);
+                    handled = fileEncoding is not null;
+                    break;
+                case "stdoutLogStatus":
+                    stdoutLogStatus = HistorySummaryCache.CloneNode(value);
+                    handled = stdoutLogStatus is not null;
+                    break;
+                case "stderrLogStatus":
+                    stderrLogStatus = HistorySummaryCache.CloneNode(value);
+                    handled = stderrLogStatus is not null;
+                    break;
+                case "stdoutLogWarning":
+                    stdoutLogWarning = HistorySummaryCache.OptionalString(value);
+                    handled = stdoutLogWarning is not null;
+                    break;
+                case "stderrLogWarning":
+                    stderrLogWarning = HistorySummaryCache.OptionalString(value);
+                    handled = stderrLogWarning is not null;
+                    break;
+            }
+
+            if (handled)
+                additional.Remove(property.Name);
+            else
+                additional[property.Name] = value.Clone();
+        }
+
+        return new()
+        {
+            UseCachedExternalSession = useCachedExternalSession,
+            ErrorCode = errorCode,
+            ErrorDetails = errorDetails,
+            Id = id,
+            InstanceId = instanceId,
+            JobId = jobId,
+            Status = status,
+            Readiness = readiness,
+            WindowObservationWarning = windowObservationWarning,
+            VersionId = versionId,
+            GameLanguage = gameLanguage,
+            GameLanguageWarning = gameLanguageWarning,
+            Fullscreen = fullscreen,
+            WindowModeWarning = windowModeWarning,
+            AccountId = accountId,
+            Server = server,
+            ServerConnectionMode = serverConnectionMode,
+            JavaMajorVersion = javaMajorVersion,
+            CreatedAt = createdAt,
+            ExitedAt = exitedAt,
+            GameDirectory = gameDirectory,
+            JavaPath = javaPath,
+            ProcessId = processId,
+            ProcessStartUtc = processStartUtc,
+            MonitorId = monitorId,
+            MonitorStartUtc = monitorStartUtc,
+            ExitCode = exitCode,
+            ActivityUnknown = activityUnknown,
+            Error = error,
+            Warnings = warnings,
+            Path = path,
+            Activity = activity,
+            ActivityWarning = activityWarning,
+            LogPipe = logPipe,
+            StdoutLog = stdoutLog,
+            StderrLog = stderrLog,
+            StdoutEncoding = stdoutEncoding,
+            StderrEncoding = stderrEncoding,
+            FileEncoding = fileEncoding,
+            StdoutLogStatus = stdoutLogStatus,
+            StderrLogStatus = stderrLogStatus,
+            StdoutLogWarning = stdoutLogWarning,
+            StderrLogWarning = stderrLogWarning,
+            AdditionalData = additional
+        };
+    }
 }
+
+/// <summary>Persisted disposable summary index for session records in one sessions directory.</summary>
+internal sealed record SessionIndexDocument(int SchemaVersion, List<SessionIndexEntry> Entries);
+
+/// <summary>Validated scalar fields for one session file without launch arguments or startup diagnostics.</summary>
+internal sealed record SessionIndexEntry(
+    string FileName,
+    long Length,
+    long LastWriteUtcTicks,
+    string? Id,
+    string? InstanceId,
+    string? JobId,
+    string? VersionId,
+    string? Status,
+    string? Readiness,
+    string? WindowObservationWarning,
+    string? GameLanguageWarning,
+    string? CreatedAt,
+    string? ExitedAt,
+    string? GameDirectory,
+    int? ProcessId,
+    string? ProcessStartUtc,
+    int? MonitorId,
+    string? MonitorStartUtc,
+    int? ExitCode,
+    bool? ActivityUnknown,
+    string? Error,
+    string? Server);
