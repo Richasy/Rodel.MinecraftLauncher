@@ -13,7 +13,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 /** Owns this mod's client palette and native configuration screen independently of other mods. */
-public final class RerollClientConfig extends Screen {
+public class RerollClientConfig extends Screen {
     private static final Properties VALUES = load();
     private final Screen parent;
     private boolean selectedDark = dark();
@@ -21,6 +21,11 @@ public final class RerollClientConfig extends Screen {
 
     /** Opens a local draft; cancelling leaves the persisted palette unchanged. */
     public RerollClientConfig(Screen parent) { super(Component.translatable("worldreroll.config.title")); this.parent = parent; }
+
+    public static RerollClientConfig create(Screen parent) {
+        RerollClientConfig styled = WorldRerollRodelBridge.createConfigScreen(parent);
+        return styled != null ? styled : new RerollClientConfig(parent);
+    }
 
     private static Path path() { return Minecraft.getInstance().gameDirectory.toPath().resolve("config/worldreroll-client.properties"); }
 
@@ -49,18 +54,24 @@ public final class RerollClientConfig extends Screen {
     private Component label() { return Component.translatable("worldreroll.config.theme", Component.translatable(selectedDark ? "worldreroll.config.dark" : "worldreroll.config.light")); }
 
     private void save() {
+        Component error = persistDarkTheme(selectedDark);
+        if (error == null) onClose();
+        else failure = error;
+    }
+
+    protected final Component persistDarkTheme(boolean dark) {
         Path temporary = null;
         try {
-            var next = new Properties(); next.putAll(VALUES); next.setProperty("darkTheme", Boolean.toString(selectedDark));
+            var next = new Properties(); next.putAll(VALUES); next.setProperty("darkTheme", Boolean.toString(dark));
             Files.createDirectories(path().getParent());
             temporary = Files.createTempFile(path().getParent(), "worldreroll-client-", ".tmp");
             try (var output = Files.newOutputStream(temporary)) { next.store(output, "Client appearance"); }
             try { Files.move(temporary, path(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING); }
             catch (AtomicMoveNotSupportedException unsupported) { Files.move(temporary, path(), StandardCopyOption.REPLACE_EXISTING); }
             VALUES.clear(); VALUES.putAll(next);
-            onClose();
+            return null;
         } catch (IOException error) {
-            failure = Component.translatable("worldreroll.config.save_failed", error.getMessage());
+            return Component.translatable("worldreroll.config.save_failed", error.getMessage());
         } finally {
             if (temporary != null) try { Files.deleteIfExists(temporary); }
             catch (IOException error) { org.slf4j.LoggerFactory.getLogger("worldreroll-client").warn("Unable to clean this settings attempt", error); }

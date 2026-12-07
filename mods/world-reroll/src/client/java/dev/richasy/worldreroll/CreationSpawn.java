@@ -75,7 +75,7 @@ public final class CreationSpawn {
             clear();
             client.gui.setScreen(null);
         };
-        progress = new VillageProgressScreen(Component.translatable("worldreroll.locating"), cancel);
+        progress = VillageProgressScreen.create(Component.translatable("worldreroll.locating"), cancel);
         client.gui.setScreen(progress);
         var pending = VillageSpawn.placeAsync(server, client.player.getUUID());
         search = pending;
@@ -84,7 +84,7 @@ public final class CreationSpawn {
             if (error == null) {
                 destination = spawn;
                 var previous = progress;
-                progress = new VillageProgressScreen(Component.translatable("worldreroll.loading_area"), cancel);
+                progress = VillageProgressScreen.create(Component.translatable("worldreroll.loading_area"), cancel);
                 if (client.gui.screen() == previous) client.gui.setScreen(progress);
             } else {
                 clear();

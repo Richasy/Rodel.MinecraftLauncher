@@ -7,15 +7,22 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 
 /** A cancellable preparation dialog using the module's own theme without pausing chunk delivery. */
-final class VillageProgressScreen extends Screen {
+public class VillageProgressScreen extends Screen {
     private final RerollLook look = new RerollLook();
     private final Runnable cancel;
     private int left, top, panelWidth, panelHeight;
 
-    VillageProgressScreen(Component message, Runnable cancel) {
+    protected VillageProgressScreen(Component message, Runnable cancel) {
         super(message);
         this.cancel = cancel;
     }
+
+    static VillageProgressScreen create(Component message, Runnable cancel) {
+        VillageProgressScreen styled = WorldRerollRodelBridge.createProgressScreen(message, cancel);
+        return styled != null ? styled : new VillageProgressScreen(message, cancel);
+    }
+
+    protected final Runnable cancelAction() { return cancel; }
 
     @Override protected void init() {
         look.refresh();

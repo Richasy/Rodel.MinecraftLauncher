@@ -99,7 +99,7 @@ final class AiController {
     void open(Screen parent) {
         updateWorld();
         if (worldKey == null) { local(Component.translatable("rai.error.world")); return; }
-        client.gui.setScreen(new AiChatScreen(parent, this));
+        client.gui.setScreen(AiChatScreen.create(parent, this));
         nextRead = 0;
     }
 

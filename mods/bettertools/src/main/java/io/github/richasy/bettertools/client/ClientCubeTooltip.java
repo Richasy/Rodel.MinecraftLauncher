@@ -30,14 +30,19 @@ public final class ClientCubeTooltip implements ClientTooltipComponent {
         preview.contents().copyInto(items);
     }
 
-    @Override public int getHeight(Font font) { return HEADER + GRID_HEIGHT + FOOTER + 8 + detailHeight(font); }
+    @Override public int getHeight(Font font) { return BetterToolsRodelBridge.isAvailable() ? BetterToolsRodelBridge.tooltipHeight(preview, items) : HEADER + GRID_HEIGHT + FOOTER + 8 + detailHeight(font); }
     @Override public int getWidth(Font font) {
+        if (BetterToolsRodelBridge.isAvailable()) return BetterToolsRodelBridge.tooltipWidth(preview, items, font);
         return Math.max(192, Math.max(font.width(title()) + 48,
                 Math.max(labelWidth(font) + 8 + CubeState.COLUMNS * STEP - 2 + 12, controlsWidth(font) + 12)));
     }
     @Override public boolean showTooltipWithItemInHand() { return true; }
 
     @Override public void extractImage(Font font, int x, int y, int width, int height, GuiGraphicsExtractor graphics) {
+        if (BetterToolsRodelBridge.isAvailable()) {
+            BetterToolsRodelBridge.extractTooltip(preview, items, font, x, y, graphics);
+            return;
+        }
         var look = CubeTooltipLook.current();
         int cardWidth = getWidth(font), cardY = y + detailHeight(font);
         int cardHeight = HEADER + GRID_HEIGHT + FOOTER + 8;

@@ -13,7 +13,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 /** Owns this mod's client palette and native configuration screen independently of other mods. */
-public final class AiClientConfig extends Screen {
+public class AiClientConfig extends Screen {
     private static final Properties VALUES = load();
     private final Screen parent;
     private boolean selectedDark = dark();
@@ -21,6 +21,11 @@ public final class AiClientConfig extends Screen {
 
     /** Opens a local draft; cancelling leaves the persisted palette unchanged. */
     public AiClientConfig(Screen parent) { super(Component.translatable("rai.config.title")); this.parent = parent; }
+
+    public static AiClientConfig create(Screen parent) {
+        AiClientConfig styled = RodelAiUiBridge.createConfigScreen(parent);
+        return styled != null ? styled : new AiClientConfig(parent);
+    }
 
     private static Path path() { return Minecraft.getInstance().gameDirectory.toPath().resolve("config/rodel-ai-client.properties"); }
 
@@ -49,18 +54,24 @@ public final class AiClientConfig extends Screen {
     private Component label() { return Component.translatable("rai.config.theme", Component.translatable(selectedDark ? "rai.config.dark" : "rai.config.light")); }
 
     private void save() {
+        Component error = persistDarkTheme(selectedDark);
+        if (error == null) onClose();
+        else failure = error;
+    }
+
+    protected final Component persistDarkTheme(boolean dark) {
         Path temporary = null;
         try {
-            var next = new Properties(); next.putAll(VALUES); next.setProperty("darkTheme", Boolean.toString(selectedDark));
+            var next = new Properties(); next.putAll(VALUES); next.setProperty("darkTheme", Boolean.toString(dark));
             Files.createDirectories(path().getParent());
             temporary = Files.createTempFile(path().getParent(), "rodel-ai-client-", ".tmp");
             try (var output = Files.newOutputStream(temporary)) { next.store(output, "Client appearance"); }
             try { Files.move(temporary, path(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING); }
             catch (AtomicMoveNotSupportedException unsupported) { Files.move(temporary, path(), StandardCopyOption.REPLACE_EXISTING); }
             VALUES.clear(); VALUES.putAll(next);
-            onClose();
+            return null;
         } catch (IOException error) {
-            failure = Component.translatable("rai.config.save_failed", error.getMessage());
+            return Component.translatable("rai.config.save_failed", error.getMessage());
         } finally {
             if (temporary != null) try { Files.deleteIfExists(temporary); }
             catch (IOException error) { org.slf4j.LoggerFactory.getLogger("rodel-ai-client").warn("Unable to clean this settings attempt", error); }

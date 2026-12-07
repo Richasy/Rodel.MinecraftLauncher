@@ -19,7 +19,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.PreeditEvent;
 
 /** A reading-oriented side panel over the real world, using its own palette and native input/IME. */
-public final class AiChatScreen extends Screen {
+public class AiChatScreen extends Screen {
     private final Screen parent;
     private final AiController controller;
     private final AiTranscriptLayout transcriptLayout = new AiTranscriptLayout();
@@ -47,6 +47,14 @@ public final class AiChatScreen extends Screen {
         this.controller = controller;
     }
 
+    static AiChatScreen create(Screen parent, AiController controller) {
+        AiChatScreen styled = RodelAiUiBridge.createChatScreen(parent, controller);
+        return styled != null ? styled : new AiChatScreen(parent, controller);
+    }
+
+    protected final Screen parentScreen() { return parent; }
+    protected final AiController controller() { return controller; }
+
     /** Returns the AI editor's own text color for its scoped native palette mixin. */
     public int textColor() { return appearance.theme().ink(); }
     @Override public boolean isPauseScreen() { return true; }
@@ -66,7 +74,7 @@ public final class AiChatScreen extends Screen {
         int x = left + inset, right = left + panelWidth - inset, header = top + inset;
         int newWidth = buttonWidth("rai.new");
         var settings = addRenderableWidget(new AiButton(right - control * 2 - gap * 2 - newWidth, header, control, control, "rai.config.title", false,
-            () -> minecraft.gui.setScreen(new AiClientConfig(this))).quiet());
+            () -> minecraft.gui.setScreen(AiClientConfig.create(this))).quiet());
         settings.icon = "⚙";
         settings.setTooltip(Tooltip.create(settings.getMessage()));
         newChat = addRenderableWidget(new AiButton(right - control - gap - newWidth, header, newWidth, control, "rai.new", false, () -> {

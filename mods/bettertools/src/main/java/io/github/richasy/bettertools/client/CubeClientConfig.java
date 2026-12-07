@@ -13,7 +13,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 /** Owns this mod's client palette and native configuration screen independently of other mods. */
-public final class CubeClientConfig extends Screen {
+public class CubeClientConfig extends Screen {
     private static final Properties VALUES = load();
     private static boolean openRequested;
     private final Screen parent;
@@ -22,6 +22,11 @@ public final class CubeClientConfig extends Screen {
 
     /** Opens a local draft; cancelling leaves the persisted palette unchanged. */
     public CubeClientConfig(Screen parent) { super(Component.translatable("bettertools.config.title")); this.parent = parent; }
+
+    public static CubeClientConfig create(Screen parent) {
+        CubeClientConfig styled = BetterToolsRodelBridge.createConfigScreen(parent);
+        return styled != null ? styled : new CubeClientConfig(parent);
+    }
 
     /** Opens the same native configuration screen without requiring a mod-list mod or sending a server command. */
     public static <S> void register(com.mojang.brigadier.CommandDispatcher<S> dispatcher) {
@@ -35,7 +40,7 @@ public final class CubeClientConfig extends Screen {
     public static void openPendingScreen() {
         if (!openRequested) return;
         openRequested = false;
-        var client = Minecraft.getInstance(); client.gui.setScreen(new CubeClientConfig(client.gui.screen()));
+        var client = Minecraft.getInstance(); client.gui.setScreen(create(client.gui.screen()));
     }
 
     private static Path path() { return Minecraft.getInstance().gameDirectory.toPath().resolve("config/bettertools-client.properties"); }
@@ -65,18 +70,24 @@ public final class CubeClientConfig extends Screen {
     private Component label() { return Component.translatable("bettertools.config.theme", Component.translatable(selectedDark ? "bettertools.config.dark" : "bettertools.config.light")); }
 
     private void save() {
+        Component error = persistDarkTheme(selectedDark);
+        if (error == null) onClose();
+        else failure = error;
+    }
+
+    protected final Component persistDarkTheme(boolean dark) {
         Path temporary = null;
         try {
-            var next = new Properties(); next.putAll(VALUES); next.setProperty("darkTheme", Boolean.toString(selectedDark));
+            var next = new Properties(); next.putAll(VALUES); next.setProperty("darkTheme", Boolean.toString(dark));
             Files.createDirectories(path().getParent());
             temporary = Files.createTempFile(path().getParent(), "bettertools-client-", ".tmp");
             try (var output = Files.newOutputStream(temporary)) { next.store(output, "Client appearance"); }
             try { Files.move(temporary, path(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING); }
             catch (AtomicMoveNotSupportedException unsupported) { Files.move(temporary, path(), StandardCopyOption.REPLACE_EXISTING); }
             VALUES.clear(); VALUES.putAll(next);
-            onClose();
+            return null;
         } catch (IOException error) {
-            failure = Component.translatable("bettertools.config.save_failed", error.getMessage());
+            return Component.translatable("bettertools.config.save_failed", error.getMessage());
         } finally {
             if (temporary != null) try { Files.deleteIfExists(temporary); }
             catch (IOException error) { org.slf4j.LoggerFactory.getLogger("bettertools-client").warn("Unable to clean this settings attempt", error); }
