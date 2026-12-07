@@ -11,7 +11,7 @@ import net.minecraft.util.FormattedCharSequence;
 import com.mojang.blaze3d.platform.InputConstants;
 
 /** Standalone world-reroll presentation using its own saved palette and native Minecraft font. */
-final class RerollLook {
+public final class RerollLook {
     int ink, muted, surface, edge, selection, hover, focus, primary, primaryInk;
     int heading, body, detail, control, gap, inset;
 

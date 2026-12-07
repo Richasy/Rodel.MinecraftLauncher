@@ -4,15 +4,20 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 /** Keeps retry and return in the same dialog layout as the original reroll confirmation. */
-final class RerollFailureScreen extends RerollConfirmScreen {
+public class RerollFailureScreen extends RerollConfirmScreen {
     private final Runnable back, abandon;
 
-    RerollFailureScreen(Screen parent, Runnable retry, Runnable back, Runnable abandon) {
+    protected RerollFailureScreen(Screen parent, Runnable retry, Runnable back, Runnable abandon) {
         super(parent, new RerollLook(), Component.translatable("worldreroll.failed.title"),
                 Component.translatable("worldreroll.failed.retry_body"),
                 "worldreroll.failed.retry", "gui.back", retry);
         this.back = back;
         this.abandon = abandon;
+    }
+
+    static RerollFailureScreen create(Screen parent, Runnable retry, Runnable back, Runnable abandon) {
+        RerollFailureScreen styled = WorldRerollRodelBridge.createFailureScreen(parent, retry, back, abandon);
+        return styled != null ? styled : new RerollFailureScreen(parent, retry, back, abandon);
     }
 
     /** Escape has the same source-preserving behavior as the return button. */

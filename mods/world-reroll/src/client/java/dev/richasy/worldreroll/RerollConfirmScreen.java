@@ -7,7 +7,7 @@ import net.minecraft.client.input.KeyEvent;
 import com.mojang.blaze3d.platform.InputConstants;
 
 /** Cancel/Escape retain the actual preferences and active world; only the affirmative callback starts a reroll. */
-class RerollConfirmScreen extends Screen {
+public class RerollConfirmScreen extends Screen {
     private final Screen parent;
     private final RerollLook look;
     private final Component message;
@@ -15,14 +15,22 @@ class RerollConfirmScreen extends Screen {
     private final String acceptKey, cancelKey;
     private int left, top, panelWidth, panelHeight, bodyY, bodyBottom, messageHeight, scroll;
 
-    RerollConfirmScreen(Screen parent, RerollLook look, Component title, Component message, Runnable accept) {
+    protected RerollConfirmScreen(Screen parent, RerollLook look, Component title, Component message, Runnable accept) {
         this(parent, look, title, message, "worldreroll.button", "gui.cancel", accept);
     }
-    RerollConfirmScreen(Screen parent, RerollLook look, Component title, Component message,
+    protected RerollConfirmScreen(Screen parent, RerollLook look, Component title, Component message,
             String acceptKey, String cancelKey, Runnable accept) {
         super(title); this.parent = parent; this.look = look; this.message = message; this.accept = accept;
         this.acceptKey = acceptKey; this.cancelKey = cancelKey;
     }
+    static RerollConfirmScreen create(Screen parent, RerollLook look, Component title, Component message, Runnable accept) {
+        RerollConfirmScreen styled = WorldRerollRodelBridge.createConfirmScreen(parent, look, title, message, "worldreroll.button", "gui.cancel", accept);
+        return styled != null ? styled : new RerollConfirmScreen(parent, look, title, message, accept);
+    }
+    protected final Component messageComponent() { return message; }
+    protected final Runnable acceptAction() { return accept; }
+    protected final String acceptTranslationKey() { return acceptKey; }
+    protected final String cancelTranslationKey() { return cancelKey; }
     @Override protected void init() {
         look.refresh(); panelWidth = Math.min(360, width - 24);
         int contentWidth = panelWidth - look.inset * 2;

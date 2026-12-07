@@ -29,7 +29,7 @@ public final class AiClientHooks {
     public static void tick() { CONTROLLER.tick(); }
 
     public static void afterInit(Screen screen, java.util.function.Consumer<net.minecraft.client.gui.components.AbstractWidget> add) {
-        if (!(screen instanceof PauseScreen pause) || !pause.showsPauseMenu()) return;
+        if (!(screen instanceof PauseScreen pause) || !pause.showsPauseMenu() || RodelAiUiBridge.handlesPauseScreen(screen)) return;
         add.accept(Button.builder(Component.translatable("rai.title"), button -> CONTROLLER.open(screen))
             .bounds(Math.max(4, screen.width - 114), 8, 110, 20).build());
     }

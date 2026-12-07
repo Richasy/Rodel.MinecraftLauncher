@@ -13,6 +13,11 @@ ext.minecraft_version = target
 def bundledLoader = providers.gradleProperty('bundled_loader').getOrElse('fabric')
 if (!(bundledLoader in ['fabric', 'forge'])) throw new GradleException('Unknown common source compiler target')
 if (bundledLoader == 'forge' && !(target in ['26.3', '26.2', '26.1.2', '1.21.11'])) throw new GradleException('No Forge common source target exists for this Minecraft version')
+ext.bundled_loader = bundledLoader
+ext.rodel_ui_runtime_version = providers.gradleProperty('rodel_ui_runtime_version').getOrElse('0.1.0+26.3')
+def rodelUiOptIn = providers.gradleProperty('rodel_ui_compat').orNull
+def rodelUiLocalJar = new File(new File(repositories.mavenLocal().url), "io/github/richasy/rodel-minecraft-ui-runtime/${rodel_ui_runtime_version}/rodel-minecraft-ui-runtime-${rodel_ui_runtime_version}.jar")
+ext.rodel_ui_compat = (target == '26.3' && bundledLoader == 'fabric') && (rodelUiOptIn != null ? rodelUiOptIn.toBoolean() : rodelUiLocalJar.isFile())
 // Forge ships upstream Mixin 0.8.7; NeoForge 1.21.11 reuses this same annotation-API compilation.
 // Its compatibility enum ends before JAVA_25. Modern Minecraft still runs on its declared Java 25 VM.
 ext.bytecode_version = bundledLoader == 'forge' ? '21' : java_version

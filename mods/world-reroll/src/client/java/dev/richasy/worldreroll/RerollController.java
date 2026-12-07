@@ -116,7 +116,7 @@ public final class RerollController {
                 releaseMarker(pending.target);
                 pending.target = null;
             }
-            client.gui.setScreen(new RerollFailureScreen(client.gui.screen(),
+            client.gui.setScreen(RerollFailureScreen.create(client.gui.screen(),
                     () -> retry(client, pending), () -> {
                         if (attempt != pending) return;
                         abandon(pending);
@@ -200,7 +200,7 @@ public final class RerollController {
                     failed(client, new java.util.concurrent.CancellationException("Village preparation cancelled"));
                 }
             };
-            pending.progress = new VillageProgressScreen(Component.translatable("worldreroll.locating"), cancel);
+            pending.progress = VillageProgressScreen.create(Component.translatable("worldreroll.locating"), cancel);
             client.gui.setScreen(pending.progress);
             var search = VillageSpawn.placeAsync(server, client.player.getUUID());
             pending.search = search;
@@ -212,7 +212,7 @@ public final class RerollController {
                 } else {
                     pending.spawn = spawn;
                     var previous = pending.progress;
-                    pending.progress = new VillageProgressScreen(Component.translatable("worldreroll.loading_area"), cancel);
+                    pending.progress = VillageProgressScreen.create(Component.translatable("worldreroll.loading_area"), cancel);
                     if (client.gui.screen() == previous) client.gui.setScreen(pending.progress);
                     LOGGER.info("Village spawn established for {} at {}", pending.target.id(), spawn);
                 }

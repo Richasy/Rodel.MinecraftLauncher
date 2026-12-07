@@ -5,10 +5,17 @@ plugins {
 apply from: '../gradle/game-target.gradle'
 apply plugin: legacy_minecraft ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
 base { archivesName = 'rodel-ai' }
-repositories { maven { url = 'https://maven.terraformersmc.com/releases/' } }
+repositories {
+    mavenLocal()
+    maven { url = 'https://maven.terraformersmc.com/releases/' }
+}
 
 dependencies {
     add(legacy_minecraft ? 'modCompileOnly' : 'compileOnly', "com.terraformersmc:modmenu:${modmenu_version}")
+    if (rodel_ui_compat) {
+        compileOnly "io.github.richasy:rodel-minecraft-ui-core:${rodel_ui_runtime_version}"
+        compileOnly "io.github.richasy:rodel-minecraft-ui-runtime:${rodel_ui_runtime_version}"
+    }
     minecraft "com.mojang:minecraft:${minecraft_version}"
     if (legacy_minecraft) mappings loom.officialMojangMappings()
     add(legacy_minecraft ? 'modImplementation' : 'implementation', 'net.fabricmc:fabric-loader:0.19.5')
@@ -38,4 +45,5 @@ tasks.register('bundleFabricApi', Copy) {
     into layout.buildDirectory.dir('bundled-dependencies')
     rename { 'fabric-api.jar' }
 }
+sourceSets.main.java.srcDir(rodel_ui_compat ? 'src/rodelui/java' : 'src/rodeluiStub/java')
 apply from: '../gradle/target-sources.gradle'
