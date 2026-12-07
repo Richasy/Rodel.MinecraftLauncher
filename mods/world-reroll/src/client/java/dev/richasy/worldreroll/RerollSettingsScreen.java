@@ -8,7 +8,7 @@ import net.minecraft.network.chat.Component;
 import com.mojang.blaze3d.platform.InputConstants;
 
 /** Only the next world's spawn preference is edited here; cancel never changes the active world. */
-public final class RerollSettingsScreen extends Screen {
+public class RerollSettingsScreen extends Screen {
     private static boolean lastVillagePreference;
     private final Screen parent;
     private final boolean structures;
@@ -26,6 +26,11 @@ public final class RerollSettingsScreen extends Screen {
         village = structures && lastVillagePreference;
     }
 
+    public static RerollSettingsScreen create(Screen parent) {
+        RerollSettingsScreen styled = WorldRerollRodelBridge.createSettingsScreen(parent);
+        return styled != null ? styled : new RerollSettingsScreen(parent);
+    }
+
     @Override protected void init() {
         look = new RerollLook();
         panelWidth = Math.min(400, width - 24); contentWidth = panelWidth - look.inset * 2;
@@ -39,7 +44,7 @@ public final class RerollSettingsScreen extends Screen {
         totalHeight = warningY + warningHeight;
         panelHeight = Math.min(height - 24, look.inset * 2 + look.heading + look.control + totalHeight + look.gap * 3);
         left = (width - panelWidth) / 2; top = Math.max(4, (height - panelHeight) / 2); content = left + look.inset;
-        addRenderableWidget(Button.builder(Component.literal("…"), button -> minecraft.gui.setScreen(new RerollClientConfig(this)))
+        addRenderableWidget(Button.builder(Component.literal("…"), button -> openConfig())
             .bounds(left + panelWidth - look.inset - look.control, top + look.inset - 3, look.control, look.control).build())
             .setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("worldreroll.config.title")));
         bodyTop = top + look.inset + Math.max(look.heading, look.control - 3) + look.gap;
@@ -59,13 +64,18 @@ public final class RerollSettingsScreen extends Screen {
 
     private Component tr(String key) { return Component.translatable("worldreroll.settings." + key); }
     private Component villageHint() { return tr(structures ? "village_hint" : "structures_off"); }
+    protected final boolean hasStructures() { return structures; }
+    protected final boolean isVillageSelected() { return village; }
+    protected final void selectVillage(boolean nearVillage) { select(nearVillage); }
+    protected final void openConfig() { minecraft.gui.setScreen(new RerollClientConfig(this)); }
+    protected final void openConfirm() { confirm(); }
     private void select(boolean nearVillage) {
         village = nearVillage; lastVillagePreference = village;
     }
     private void confirm() {
         if (!RerollController.available(minecraft)) return;
         String name = minecraft.getSingleplayerServer().getWorldData().getLevelName();
-        minecraft.gui.setScreen(new RerollConfirmScreen(this, look, Component.translatable("worldreroll.confirm.title"),
+        minecraft.gui.setScreen(RerollConfirmScreen.create(this, look != null ? look : new RerollLook(), Component.translatable("worldreroll.confirm.title"),
             Component.translatable(village ? "worldreroll.confirm.village_body" : "worldreroll.confirm.body", name),
             () -> RerollController.start(minecraft, village)));
     }

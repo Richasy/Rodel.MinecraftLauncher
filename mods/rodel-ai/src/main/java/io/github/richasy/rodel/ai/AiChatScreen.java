@@ -19,7 +19,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.PreeditEvent;
 
 /** A reading-oriented side panel over the real world, using its own palette and native input/IME. */
-public final class AiChatScreen extends Screen {
+public class AiChatScreen extends Screen {
     private final Screen parent;
     private final AiController controller;
     private final AiTranscriptLayout transcriptLayout = new AiTranscriptLayout();
@@ -46,6 +46,14 @@ public final class AiChatScreen extends Screen {
         this.parent = parent;
         this.controller = controller;
     }
+
+    static AiChatScreen create(Screen parent, AiController controller) {
+        AiChatScreen styled = RodelAiUiBridge.createChatScreen(parent, controller);
+        return styled != null ? styled : new AiChatScreen(parent, controller);
+    }
+
+    protected final Screen parentScreen() { return parent; }
+    protected final AiController controller() { return controller; }
 
     /** Returns the AI editor's own text color for its scoped native palette mixin. */
     public int textColor() { return appearance.theme().ink(); }

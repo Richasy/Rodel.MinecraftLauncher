@@ -16,14 +16,14 @@ public final class WorldRerollHooks {
     private WorldRerollHooks() { }
     public static void afterInit(Screen screen, List<? extends GuiEventListener> children, Consumer<AbstractWidget> add) {
         Minecraft client = Minecraft.getInstance();
-        if (!(screen instanceof PauseScreen) || !RerollController.available(client)) return;
+        if (!(screen instanceof PauseScreen) || WorldRerollRodelBridge.handlesPauseScreen(screen) || !RerollController.available(client)) return;
         var anchor = children.stream().filter(Button.class::isInstance).map(Button.class::cast)
             .max(Comparator.comparingInt(Button::getY)).orElse(null);
         if (anchor == null) return;
         int x = anchor.getX() + anchor.getWidth() + 4;
         if (x + 52 > screen.width) x = Math.max(0, anchor.getX() - 56);
         Button button = Button.builder(Component.translatable("worldreroll.short_button"), ignored -> {
-            if (RerollController.available(client)) client.gui.setScreen(new RerollSettingsScreen(screen));
+            if (RerollController.available(client)) client.gui.setScreen(RerollSettingsScreen.create(screen));
         }).bounds(x, anchor.getY(), 52, 20).build();
         button.setTooltip(Tooltip.create(Component.translatable("worldreroll.tooltip"))); add.accept(button);
     }

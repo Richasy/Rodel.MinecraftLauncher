@@ -11,6 +11,7 @@ public final class RodelAiClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        RodelAiUiBridge.registerExtensions();
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, access) -> AiClientHooks.register(dispatcher));
         ClientTickEvents.END_CLIENT_TICK.register(client -> AiClientHooks.tick());
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> AiClientHooks.afterInit(screen, widget -> net.fabricmc.fabric.api.client.screen.v1.Screens.getWidgets(screen).add(widget)));
