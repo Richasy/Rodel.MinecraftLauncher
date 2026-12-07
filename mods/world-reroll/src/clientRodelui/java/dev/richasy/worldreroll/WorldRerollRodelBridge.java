@@ -73,10 +73,4 @@ final class WorldRerollRodelBridge {
             ? dev.richasy.worldreroll.rodelui.RodelWorldRerollSupport.createProgressScreen(message, cancel)
             : null;
     }
-
-    static RerollClientConfig createConfigScreen(Screen parent) {
-        return AVAILABLE
-            ? dev.richasy.worldreroll.rodelui.RodelWorldRerollSupport.createConfigScreen(parent)
-            : null;
-    }
 }

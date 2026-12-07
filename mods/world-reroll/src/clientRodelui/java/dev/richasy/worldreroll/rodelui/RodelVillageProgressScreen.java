@@ -52,7 +52,7 @@ public final class RodelVillageProgressScreen extends VillageProgressScreen {
                     .gap(12f)
                     .alignItems(FlexAlign.CENTER)
                     .children(
-                        RodelWorldRerollSupport.framedIcon(IconId.LOCATE, t -> t.primary()),
+                        RodelWorldRerollSupport.framedIcon(IconId.LOCATE, RodelWorldRerollSupport::explorationAccentPrimary),
                         Ui.paragraph(getTitle().getString())
                             .fontRole(FontRole.UI_SEMIBOLD)
                             .fontSize(14.5f)
@@ -76,14 +76,15 @@ public final class RodelVillageProgressScreen extends VillageProgressScreen {
                     )
             );
 
-        SurfacePanel panel = Ui.panel()
-            .id("wr-progress-panel")
-            .acrylic(true)
-            .elevatedShadow(true)
-            .column()
-            .width(panelW)
+        SurfacePanel panel = RodelWorldRerollSupport.ornamentedPanel(
+            "wr-progress-panel",
+            panelW,
+            RodelWorldRerollSupport::explorationAccentPrimary,
+            RodelWorldRerollSupport::explorationAccentSecondary,
+            0.68f,
+            0.64f
+        )
             .children(
-                RodelWorldRerollSupport.crownBar(t -> t.primary()),
                 content
             );
 

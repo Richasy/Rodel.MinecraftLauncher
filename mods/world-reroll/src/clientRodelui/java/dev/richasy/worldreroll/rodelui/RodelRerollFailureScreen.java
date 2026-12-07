@@ -92,14 +92,15 @@ public final class RodelRerollFailureScreen extends RerollFailureScreen {
                     .onClick(this::onClose)
             );
 
-        SurfacePanel panel = Ui.panel()
-            .id("wr-failure-panel")
-            .acrylic(true)
-            .elevatedShadow(true)
-            .column()
-            .width(panelW)
+        SurfacePanel panel = RodelWorldRerollSupport.ornamentedPanel(
+            "wr-failure-panel",
+            panelW,
+            accent,
+            t -> t.semantics().warning(),
+            0.70f,
+            0.60f
+        )
             .children(
-                RodelWorldRerollSupport.crownBar(accent),
                 RodelWorldRerollSupport.headerRow(IconId.ERROR, getTitle().getString(), accent, null),
                 RodelWorldRerollSupport.hairline(),
                 bodyScroll,

@@ -67,7 +67,7 @@ public class RerollSettingsScreen extends Screen {
     protected final boolean hasStructures() { return structures; }
     protected final boolean isVillageSelected() { return village; }
     protected final void selectVillage(boolean nearVillage) { select(nearVillage); }
-    protected final void openConfig() { minecraft.gui.setScreen(RerollClientConfig.create(this)); }
+    protected final void openConfig() { minecraft.gui.setScreen(new RerollClientConfig(this)); }
     protected final void openConfirm() { confirm(); }
     private void select(boolean nearVillage) {
         village = nearVillage; lastVillagePreference = village;

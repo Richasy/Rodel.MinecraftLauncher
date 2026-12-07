@@ -10,5 +10,4 @@ final class RodelAiUiBridge {
     static boolean handlesPauseScreen(Screen screen) { return false; }
     static void registerExtensions() {}
     static AiChatScreen createChatScreen(Screen parent, AiController controller) { return null; }
-    static AiClientConfig createConfigScreen(Screen parent) { return null; }
 }

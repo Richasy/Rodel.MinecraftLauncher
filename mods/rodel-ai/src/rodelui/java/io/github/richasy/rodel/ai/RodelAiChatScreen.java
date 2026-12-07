@@ -8,6 +8,7 @@ import io.github.richasy.rodel.ui.core.layout.FlexAlign;
 import io.github.richasy.rodel.ui.core.layout.Justify;
 import io.github.richasy.rodel.ui.core.scene.FontRole;
 import io.github.richasy.rodel.ui.core.scene.IconId;
+import io.github.richasy.rodel.ui.core.scene.SurfaceOrnamentPayload;
 import io.github.richasy.rodel.ui.core.theme.ColorUtil;
 import io.github.richasy.rodel.ui.core.theme.RodelThemes;
 import io.github.richasy.rodel.ui.core.widget.Badge;
@@ -90,9 +91,9 @@ final class RodelAiChatScreen extends AiChatScreen {
             .shrink(0f)
             .alignItems(FlexAlign.CENTER)
             .justifyContent(Justify.CENTER)
-            .background(t -> t.isHighContrast() ? t.surface() : ColorUtil.withAlpha(t.primary(), t.isLight() ? 0.14f : 0.20f))
-            .border(1f, t -> t.isHighContrast() ? t.primary() : ColorUtil.withAlpha(t.primary(), 0.48f))
-            .children(Ui.icon(IconId.SPARKLE).iconSize(16f).color(t -> t.primary()));
+            .background(t -> t.isHighContrast() ? t.surface() : ColorUtil.withAlpha(aiAccentPrimary(t), t.isLight() ? 0.14f : 0.20f))
+            .border(1f, t -> t.isHighContrast() ? t.primary() : ColorUtil.withAlpha(aiAccentPrimary(t), 0.50f))
+            .children(Ui.icon(IconId.SPARKLE).iconSize(16f).color(RodelAiChatScreen::aiAccentPrimary));
 
         newChatButton = Ui.subtleButton(Component.translatable("rai.new").getString())
             .id("rai-new-chat")
@@ -101,16 +102,6 @@ final class RodelAiChatScreen extends AiChatScreen {
             .fontSize(12.5f)
             .horizontalPadding(10f)
             .onClick(this::requestNewChat);
-
-        BevelButton settingsButton = Ui.iconButton(IconId.SETTINGS, Component.translatable("rai.config.title").getString())
-            .id("rai-open-config")
-            .subtle()
-            .size(30f, 30f)
-            .iconSize(15f)
-            .onClick(() -> {
-                saveDraft();
-                minecraft.gui.setScreen(AiClientConfig.create(this));
-            });
 
         BevelButton closeButton = Ui.iconButton(IconId.CLOSE, Component.translatable("rai.close.panel").getString())
             .id("rai-close")
@@ -132,7 +123,6 @@ final class RodelAiChatScreen extends AiChatScreen {
                     .grow(1f)
                     .minWidth(0f),
                 newChatButton,
-                settingsButton,
                 closeButton
             );
 
@@ -241,13 +231,16 @@ final class RodelAiChatScreen extends AiChatScreen {
 
         SurfacePanel drawer = Ui.panel()
             .id("rai-drawer")
-            .acrylic(true)
+            .localBlur(true)
             .elevatedShadow(true)
+            .ornament(SurfaceOrnamentPayload.MOTIF_CONSTELLATION_SPARK, SurfaceOrnamentPayload.ROLE_HERO)
+            .ornamentColors(RodelAiChatScreen::aiAccentPrimary, RodelAiChatScreen::aiAccentSecondary)
+            .ornamentIntensities(0.66f, 0.62f)
+            .topCrownBar(true)
             .column()
             .width(drawerW)
             .heightPercent(1f)
             .children(
-                Ui.box().widthPercent(1f).height(2f).shrink(0f).background(t -> t.primary()),
                 header,
                 hairline(),
                 transcriptScroll,
@@ -710,6 +703,20 @@ final class RodelAiChatScreen extends AiChatScreen {
             .height(1f)
             .shrink(0f)
             .background(t -> t.semantics().divider());
+    }
+
+    private static int aiAccentPrimary(io.github.richasy.rodel.ui.core.theme.UiTheme theme) {
+        if (theme.isHighContrast()) {
+            return theme.primary();
+        }
+        return theme.isLight() ? 0xFF5B4CE0 : 0xFF8B7CF6;
+    }
+
+    private static int aiAccentSecondary(io.github.richasy.rodel.ui.core.theme.UiTheme theme) {
+        if (theme.isHighContrast()) {
+            return theme.focus();
+        }
+        return theme.isLight() ? 0xFF0284C7 : 0xFF38BDF8;
     }
 
     private static Box noticeBanner(IconId icon, String message, boolean critical) {

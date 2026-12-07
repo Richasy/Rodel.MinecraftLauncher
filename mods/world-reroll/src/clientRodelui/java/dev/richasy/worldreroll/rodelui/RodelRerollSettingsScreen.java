@@ -66,17 +66,6 @@ public final class RodelRerollSettingsScreen extends RerollSettingsScreen {
             : Math.min(540f, Math.max(360f, logicalWidth - 48f));
         float maxBodyH = Math.max(160f, logicalHeight - 210f);
 
-        Box settingsAction = Ui.row()
-            .shrink(0f)
-            .children(
-                Ui.iconButton(IconId.SETTINGS, Component.translatable("worldreroll.config.title").getString())
-                    .id("wr-open-config")
-                    .subtle()
-                    .size(34f, 34f)
-                    .iconSize(16f)
-                    .onClick(this::openConfig)
-            );
-
         Box bodyContent = Ui.column()
             .widthPercent(1f)
             .shrink(0f)
@@ -168,19 +157,20 @@ public final class RodelRerollSettingsScreen extends RerollSettingsScreen {
                     .onClick(this::onClose)
             );
 
-        SurfacePanel panel = Ui.panel()
-            .id("wr-settings-panel")
-            .acrylic(true)
-            .elevatedShadow(true)
-            .column()
-            .width(panelW)
+        SurfacePanel panel = RodelWorldRerollSupport.ornamentedPanel(
+            "wr-settings-panel",
+            panelW,
+            RodelWorldRerollSupport::explorationAccentPrimary,
+            RodelWorldRerollSupport::explorationAccentSecondary,
+            0.70f,
+            0.66f
+        )
             .children(
-                RodelWorldRerollSupport.crownBar(t -> t.primary()),
                 RodelWorldRerollSupport.headerRow(
                     IconId.REFRESH,
                     getTitle().getString(),
-                    t -> t.primary(),
-                    settingsAction
+                    RodelWorldRerollSupport::explorationAccentPrimary,
+                    null
                 ),
                 RodelWorldRerollSupport.hairline(),
                 bodyScroll,

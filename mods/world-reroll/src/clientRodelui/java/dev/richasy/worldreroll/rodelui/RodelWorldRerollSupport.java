@@ -1,7 +1,6 @@
 package dev.richasy.worldreroll.rodelui;
 
 import dev.richasy.worldreroll.RerollController;
-import dev.richasy.worldreroll.RerollClientConfig;
 import dev.richasy.worldreroll.RerollConfirmScreen;
 import dev.richasy.worldreroll.RerollFailureScreen;
 import dev.richasy.worldreroll.RerollLook;
@@ -11,6 +10,7 @@ import io.github.richasy.rodel.ui.core.layout.FlexAlign;
 import io.github.richasy.rodel.ui.core.layout.Justify;
 import io.github.richasy.rodel.ui.core.scene.FontRole;
 import io.github.richasy.rodel.ui.core.scene.IconId;
+import io.github.richasy.rodel.ui.core.scene.SurfaceOrnamentPayload;
 import io.github.richasy.rodel.ui.core.theme.ColorUtil;
 import io.github.richasy.rodel.ui.core.theme.RodelThemes;
 import io.github.richasy.rodel.ui.core.theme.ThemeMode;
@@ -74,12 +74,42 @@ public final class RodelWorldRerollSupport {
         return new RodelVillageProgressScreen(message, cancel);
     }
 
-    public static RerollClientConfig createConfigScreen(Screen parent) {
-        return new RodelRerollConfigScreen(parent);
-    }
-
     static ThemeMode preferredMode() {
         return RodelUiConfig.get().preferredThemeMode();
+    }
+
+    static int explorationAccentPrimary(UiTheme theme) {
+        if (theme.isHighContrast()) {
+            return theme.primary();
+        }
+        return theme.isLight() ? 0xFF059669 : 0xFF34D399;
+    }
+
+    static int explorationAccentSecondary(UiTheme theme) {
+        if (theme.isHighContrast()) {
+            return theme.focus();
+        }
+        return theme.isLight() ? 0xFFC48418 : 0xFFF5B841;
+    }
+
+    static SurfacePanel ornamentedPanel(
+        String id,
+        float width,
+        Function<UiTheme, Integer> primaryAccent,
+        Function<UiTheme, Integer> secondaryAccent,
+        float auraIntensity,
+        float motifIntensity
+    ) {
+        return Ui.panel()
+            .id(id)
+            .localBlur(true)
+            .elevatedShadow(true)
+            .ornament(SurfaceOrnamentPayload.MOTIF_NAUTICAL_CHART, SurfaceOrnamentPayload.ROLE_HERO)
+            .ornamentColors(primaryAccent, secondaryAccent)
+            .ornamentIntensities(auraIntensity, motifIntensity)
+            .topCrownBar(true)
+            .column()
+            .width(width);
     }
 
     static boolean renderTransparentInGameBackground(Minecraft minecraft, GuiGraphicsExtractor graphics, int width, int height) {
@@ -115,14 +145,6 @@ public final class RodelWorldRerollSupport {
                 ? accentColor.apply(t)
                 : ColorUtil.withAlpha(accentColor.apply(t), 0.45f))
             .children(Ui.icon(icon).iconSize(17f).color(accentColor));
-    }
-
-    static Box crownBar(Function<UiTheme, Integer> accentColor) {
-        return Ui.box()
-            .widthPercent(1f)
-            .height(2f)
-            .shrink(0f)
-            .background(accentColor);
     }
 
     static Box hairline() {

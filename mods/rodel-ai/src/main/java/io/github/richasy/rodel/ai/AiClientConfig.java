@@ -22,10 +22,7 @@ public class AiClientConfig extends Screen {
     /** Opens a local draft; cancelling leaves the persisted palette unchanged. */
     public AiClientConfig(Screen parent) { super(Component.translatable("rai.config.title")); this.parent = parent; }
 
-    public static AiClientConfig create(Screen parent) {
-        AiClientConfig styled = RodelAiUiBridge.createConfigScreen(parent);
-        return styled != null ? styled : new AiClientConfig(parent);
-    }
+    public static boolean isManagedExternally() { return RodelAiUiBridge.isAvailable(); }
 
     private static Path path() { return Minecraft.getInstance().gameDirectory.toPath().resolve("config/rodel-ai-client.properties"); }
 

@@ -74,7 +74,7 @@ public class AiChatScreen extends Screen {
         int x = left + inset, right = left + panelWidth - inset, header = top + inset;
         int newWidth = buttonWidth("rai.new");
         var settings = addRenderableWidget(new AiButton(right - control * 2 - gap * 2 - newWidth, header, control, control, "rai.config.title", false,
-            () -> minecraft.gui.setScreen(AiClientConfig.create(this))).quiet());
+            () -> minecraft.gui.setScreen(new AiClientConfig(this))).quiet());
         settings.icon = "⚙";
         settings.setTooltip(Tooltip.create(settings.getMessage()));
         newChat = addRenderableWidget(new AiButton(right - control - gap - newWidth, header, newWidth, control, "rai.new", false, () -> {

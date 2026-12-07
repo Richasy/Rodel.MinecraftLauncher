@@ -3,7 +3,6 @@ package io.github.richasy.bettertools.client;
 import io.github.richasy.bettertools.CubeTooltip;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.item.ItemStack;
 
@@ -46,11 +45,5 @@ final class BetterToolsRodelBridge {
         GuiGraphicsExtractor graphics
     ) {
         io.github.richasy.bettertools.client.rodelui.RodelCubeTooltipRenderer.render(preview, items, font, x, y, graphics);
-    }
-
-    static CubeClientConfig createConfigScreen(Screen parent) {
-        return AVAILABLE
-            ? io.github.richasy.bettertools.client.rodelui.RodelCubeTooltipRenderer.createConfigScreen(parent)
-            : null;
     }
 }

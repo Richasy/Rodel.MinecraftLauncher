@@ -39,8 +39,4 @@ final class RodelAiUiBridge {
     static AiChatScreen createChatScreen(Screen parent, AiController controller) {
         return AVAILABLE ? RodelAiUiSupport.createChatScreen(parent, controller) : null;
     }
-
-    static AiClientConfig createConfigScreen(Screen parent) {
-        return AVAILABLE ? RodelAiUiSupport.createConfigScreen(parent) : null;
-    }
 }

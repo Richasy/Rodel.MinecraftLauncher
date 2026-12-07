@@ -98,14 +98,15 @@ public final class RodelRerollConfirmScreen extends RerollConfirmScreen {
                     .onClick(this::onClose)
             );
 
-        SurfacePanel panel = Ui.panel()
-            .id("wr-confirm-panel")
-            .acrylic(true)
-            .elevatedShadow(true)
-            .column()
-            .width(panelW)
+        SurfacePanel panel = RodelWorldRerollSupport.ornamentedPanel(
+            "wr-confirm-panel",
+            panelW,
+            accent,
+            RodelWorldRerollSupport::explorationAccentSecondary,
+            0.68f,
+            0.62f
+        )
             .children(
-                RodelWorldRerollSupport.crownBar(accent),
                 RodelWorldRerollSupport.headerRow(IconId.WARNING, getTitle().getString(), accent, null),
                 RodelWorldRerollSupport.hairline(),
                 bodyScroll,

@@ -32,8 +32,4 @@ final class RodelAiUiSupport {
     static AiChatScreen createChatScreen(Screen parent, AiController controller) {
         return new RodelAiChatScreen(parent, controller);
     }
-
-    static AiClientConfig createConfigScreen(Screen parent) {
-        return new RodelAiConfigScreen(parent);
-    }
 }

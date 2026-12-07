@@ -3,14 +3,13 @@ package io.github.richasy.bettertools.client.rodelui;
 import io.github.richasy.bettertools.CubeState;
 import io.github.richasy.bettertools.CubeTooltip;
 import io.github.richasy.bettertools.ToolKind;
-import io.github.richasy.bettertools.client.CubeClientConfig;
-import io.github.richasy.bettertools.client.CubeTooltipIcons;
 import io.github.richasy.bettertools.client.ToolOutlineTexture;
 import io.github.richasy.rodel.ui.core.scene.BevelStyle;
 import io.github.richasy.rodel.ui.core.scene.DrawCommand;
 import io.github.richasy.rodel.ui.core.scene.FontRole;
 import io.github.richasy.rodel.ui.core.scene.IconId;
 import io.github.richasy.rodel.ui.core.scene.Rect;
+import io.github.richasy.rodel.ui.core.scene.SurfaceOrnamentPayload;
 import io.github.richasy.rodel.ui.core.theme.ColorUtil;
 import io.github.richasy.rodel.ui.core.theme.InGamePalette;
 import io.github.richasy.rodel.ui.core.theme.RodelThemes;
@@ -19,13 +18,13 @@ import io.github.richasy.rodel.ui.mc.api.RodelScreenHost;
 import io.github.richasy.rodel.ui.mc.api.RodelUiExtensions;
 import io.github.richasy.rodel.ui.mc.font.RodelFontEngine;
 import io.github.richasy.rodel.ui.mc.render.RodelIcons;
+import io.github.richasy.rodel.ui.mc.render.RodelOrnamentRenderer;
 import io.github.richasy.rodel.ui.mc.render.ShadowSdfRenderState;
 import io.github.richasy.rodel.ui.mc.render.SurfaceSdfRenderState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
@@ -53,10 +52,6 @@ public final class RodelCubeTooltipRenderer {
     private static final int DETAIL_LINE_H = 10;
 
     private RodelCubeTooltipRenderer() {}
-
-    public static CubeClientConfig createConfigScreen(Screen parent) {
-        return new RodelCubeConfigScreen(parent);
-    }
 
     public static int getWidth(CubeTooltip preview, NonNullList<ItemStack> items, Font font) {
         String title = preview.title().getString();
@@ -102,8 +97,29 @@ public final class RodelCubeTooltipRenderer {
             ? theme.surface()
             : ColorUtil.withAlpha(theme.surfaceBottomSheen(), theme.isLight() ? 0.98f : 0.96f);
         int panelEdge = theme.isHighContrast() ? theme.focus() : theme.edge();
+        int accentPrimary = cubeAccentPrimary(theme);
+        int accentSecondary = cubeAccentSecondary(theme);
         emitSurface(graphics, cardRect, panelTop, panelBot, theme.isHighContrast() ? 1.5f : 1.0f, panelEdge, scissor);
-        emitSurface(graphics, new Rect(x, cardY, cardW, 2f), theme.primary(), theme.primary(), 0f, 0, scissor);
+        if (!theme.isHighContrast()) {
+            emitOrnamentLogical(
+                graphics,
+                x + 1,
+                cardY + 1,
+                cardW - 2,
+                cardH - 2,
+                SurfaceOrnamentPayload.of(
+                    SurfaceOrnamentPayload.MOTIF_ISOMETRIC_CUBE,
+                    SurfaceOrnamentPayload.ROLE_HERO,
+                    accentPrimary,
+                    accentSecondary,
+                    theme,
+                    0.66f,
+                    0.60f
+                ),
+                scissor
+            );
+        }
+        emitSurface(graphics, new Rect(x, cardY, cardW, 2f), accentPrimary, accentSecondary, 0f, 0, scissor);
 
         // Header horizontal divider rule
         String titleStr = preview.title().getString();
@@ -166,7 +182,7 @@ public final class RodelCubeTooltipRenderer {
         graphics.nextStratum();
 
         // Header icons & title
-        drawIcon(graphics, IconId.TOOLBOX, x + 8, cardY + 6, 11, theme.primary(), false);
+        drawIcon(graphics, IconId.TOOLBOX, x + 8, cardY + 6, 11, accentPrimary, false);
         drawText(graphics, font, titleStr, x + 22, cardY + 7, TITLE_SIZE, FontRole.UI_BOLD, theme.ink());
         drawIcon(graphics, IconId.INFO, x + cardW - 17, cardY + 6, 10, theme.muted(), false);
 
@@ -205,7 +221,7 @@ public final class RodelCubeTooltipRenderer {
         }
 
         // Footer controls foreground
-        CubeTooltipIcons.mouse(graphics, controlsX, controlsY - 1, theme.ink(), theme.primary());
+        drawIcon(graphics, IconId.CURSOR_CLICK, controlsX, controlsY - 1, 11, accentPrimary, false);
         drawText(graphics, font, opText, controlsX + 14, controlsY + 1, SUB_SIZE, FontRole.UI_REGULAR, theme.ink());
         if (!empty) {
             int tabW = measureGuiWidth("Tab", FontRole.UI_SEMIBOLD, SUB_SIZE, font);
@@ -248,9 +264,28 @@ public final class RodelCubeTooltipRenderer {
         int bgBot = theme.isHighContrast()
             ? theme.surface()
             : (theme.isLight() ? 0xFA14191F : 0xFA0E1318);
-        int border = theme.isHighContrast() ? theme.focus() : theme.primary();
+        int accentPrimary = cubeAccentPrimary(theme);
+        int accentSecondary = cubeAccentSecondary(theme);
+        int border = theme.isHighContrast() ? theme.focus() : accentPrimary;
         emitSurface(graphics, rect, bgTop, bgBot, theme.isHighContrast() ? 1.5f : 1.0f, border, scissor);
-        emitSurface(graphics, new Rect(left, y, bubbleW, 2f), theme.primary(), theme.primary(), 0f, 0, scissor);
+        if (!theme.isHighContrast()) {
+            emitOrnamentLogical(
+                graphics,
+                left + 1,
+                y + 1,
+                bubbleW - 2,
+                bubbleH - 2,
+                SurfaceOrnamentPayload.auraOnly(
+                    SurfaceOrnamentPayload.ROLE_HEADER,
+                    accentPrimary,
+                    accentSecondary,
+                    RodelThemes.DARK,
+                    0.50f
+                ),
+                scissor
+            );
+        }
+        emitSurface(graphics, new Rect(left, y, bubbleW, 2f), accentPrimary, accentSecondary, 0f, 0, scissor);
 
         graphics.nextStratum();
         int ink = theme.isHighContrast() ? theme.ink() : 0xFFF5F3EE;
@@ -416,6 +451,47 @@ public final class RodelCubeTooltipRenderer {
             out.add(current.toString().stripTrailing());
         }
         return out;
+    }
+
+    private static int cubeAccentPrimary(UiTheme theme) {
+        if (theme.isHighContrast()) {
+            return theme.primary();
+        }
+        return theme.isLight() ? 0xFFB87616 : 0xFFE6A84C;
+    }
+
+    private static int cubeAccentSecondary(UiTheme theme) {
+        if (theme.isHighContrast()) {
+            return theme.focus();
+        }
+        return theme.isLight() ? 0xFF286C99 : 0xFF5BA8D8;
+    }
+
+    private static void emitOrnamentLogical(
+        GuiGraphicsExtractor graphics,
+        int guiX,
+        int guiY,
+        int guiW,
+        int guiH,
+        SurfaceOrnamentPayload payload,
+        ScreenRectangle scissor
+    ) {
+        if (guiW <= 0 || guiH <= 0) {
+            return;
+        }
+        graphics.pose().pushMatrix();
+        graphics.pose().scale(DESIGN_SCALE);
+        try {
+            Rect logicalRect = new Rect(
+                guiX / DESIGN_SCALE,
+                guiY / DESIGN_SCALE,
+                guiW / DESIGN_SCALE,
+                guiH / DESIGN_SCALE
+            );
+            RodelOrnamentRenderer.emit(graphics, logicalRect, payload, 1f, scissor);
+        } finally {
+            graphics.pose().popMatrix();
+        }
     }
 
     private static void emitShadow(

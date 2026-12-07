@@ -22,10 +22,7 @@ public class RerollClientConfig extends Screen {
     /** Opens a local draft; cancelling leaves the persisted palette unchanged. */
     public RerollClientConfig(Screen parent) { super(Component.translatable("worldreroll.config.title")); this.parent = parent; }
 
-    public static RerollClientConfig create(Screen parent) {
-        RerollClientConfig styled = WorldRerollRodelBridge.createConfigScreen(parent);
-        return styled != null ? styled : new RerollClientConfig(parent);
-    }
+    public static boolean isManagedExternally() { return WorldRerollRodelBridge.isAvailable(); }
 
     private static Path path() { return Minecraft.getInstance().gameDirectory.toPath().resolve("config/worldreroll-client.properties"); }
 

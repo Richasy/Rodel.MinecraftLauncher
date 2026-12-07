@@ -17,5 +17,4 @@ final class WorldRerollRodelBridge {
     ) { return null; }
     static RerollFailureScreen createFailureScreen(Screen parent, Runnable retry, Runnable back, Runnable abandon) { return null; }
     static VillageProgressScreen createProgressScreen(Component message, Runnable cancel) { return null; }
-    static RerollClientConfig createConfigScreen(Screen parent) { return null; }
 }

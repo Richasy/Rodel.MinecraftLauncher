@@ -23,13 +23,11 @@ public class CubeClientConfig extends Screen {
     /** Opens a local draft; cancelling leaves the persisted palette unchanged. */
     public CubeClientConfig(Screen parent) { super(Component.translatable("bettertools.config.title")); this.parent = parent; }
 
-    public static CubeClientConfig create(Screen parent) {
-        CubeClientConfig styled = BetterToolsRodelBridge.createConfigScreen(parent);
-        return styled != null ? styled : new CubeClientConfig(parent);
-    }
+    public static boolean isManagedExternally() { return BetterToolsRodelBridge.isAvailable(); }
 
     /** Opens the same native configuration screen without requiring a mod-list mod or sending a server command. */
     public static <S> void register(com.mojang.brigadier.CommandDispatcher<S> dispatcher) {
+        if (BetterToolsRodelBridge.isAvailable()) return;
         dispatcher.register(com.mojang.brigadier.builder.LiteralArgumentBuilder.<S>literal("bettertools")
             .then(com.mojang.brigadier.builder.LiteralArgumentBuilder.<S>literal("config").executes(command -> {
                 openRequested = true; return 1;
@@ -38,9 +36,9 @@ public class CubeClientConfig extends Screen {
 
     /** Opens only after the native chat submission has finished closing its own screen. */
     public static void openPendingScreen() {
-        if (!openRequested) return;
+        if (!openRequested || BetterToolsRodelBridge.isAvailable()) return;
         openRequested = false;
-        var client = Minecraft.getInstance(); client.gui.setScreen(create(client.gui.screen()));
+        var client = Minecraft.getInstance(); client.gui.setScreen(new CubeClientConfig(client.gui.screen()));
     }
 
     private static Path path() { return Minecraft.getInstance().gameDirectory.toPath().resolve("config/bettertools-client.properties"); }
