@@ -36,6 +36,7 @@ tasks.register('prepareCommonSources', Sync) {
     }
 }
 sourceSets.main.java.srcDir generatedSources
+sourceSets.main.java.srcDir '../src/rodeluiStub/java'
 compileJava.dependsOn tasks.named('prepareCommonSources')
 tasks.withType(JavaCompile).configureEach { options.release = 17; options.encoding = 'UTF-8' }
 sourceSets.main.resources.srcDir('../src/main/resources')

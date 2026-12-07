@@ -26,6 +26,10 @@ final class AiChatScreen extends Screen {
         super(Component.translatable("rai.title")); this.parent = parent; this.controller = controller;
     }
 
+    static AiChatScreen create(Screen parent, AiController controller) {
+        return new AiChatScreen(parent, controller);
+    }
+
     @Override
     protected void init() {
         options.clear();
