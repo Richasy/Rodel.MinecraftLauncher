@@ -541,33 +541,43 @@ LauncherAppearance.Capture(),            Page,
 internal readonly partial record struct InstancesPageHost(Features.Instances.InstancesPage Page, bool Active, float Width, float Height, Thickness Margin)
 {
     /// <summary>Mounts the instances page after its first visit while preserving its state when hidden.</summary>
-    public Ui Body => Page.Width(Width).Height(Height).Margin(Margin).HAlign(HorizontalAlignment.Left).VAlign(VerticalAlignment.Top).Visible(Active);
+    public Ui Body => Overlay([
+        Page.Width(Width).Height(Height).Margin(Margin).HAlign(HorizontalAlignment.Left).VAlign(VerticalAlignment.Top).Visible(Active),
+    ]);
 }
 
 [View]
 internal readonly partial record struct ContentPageHost(Features.Content.ContentPage Page, bool Active, float Width, float Height, Thickness Margin)
 {
     /// <summary>Mounts the content page after its first visit while preserving its state when hidden.</summary>
-    public Ui Body => Page.Width(Width).Height(Height).Margin(Margin).HAlign(HorizontalAlignment.Left).VAlign(VerticalAlignment.Top).Visible(Active);
+    public Ui Body => Overlay([
+        Page.Width(Width).Height(Height).Margin(Margin).HAlign(HorizontalAlignment.Left).VAlign(VerticalAlignment.Top).Visible(Active),
+    ]);
 }
 
 [View]
 internal readonly partial record struct SettingsPageHost(Features.Settings.SettingsPage Page, bool Active, float Width, float Height, Thickness Margin)
 {
     /// <summary>Mounts the settings page after its first visit while preserving its state when hidden.</summary>
-    public Ui Body => Page.Width(Width).Height(Height).Margin(Margin).HAlign(HorizontalAlignment.Left).VAlign(VerticalAlignment.Top).Visible(Active);
+    public Ui Body => Overlay([
+        Page.Width(Width).Height(Height).Margin(Margin).HAlign(HorizontalAlignment.Left).VAlign(VerticalAlignment.Top).Visible(Active),
+    ]);
 }
 
 [View]
 internal readonly partial record struct MultiplayerPageHost(Features.Multiplayer.MultiplayerPage Page, bool Active, float Width, float Height, Thickness Margin)
 {
     /// <summary>Mounts the multiplayer page after its first visit while preserving its state when hidden.</summary>
-    public Ui Body => Page.Width(Width).Height(Height).Margin(Margin).HAlign(HorizontalAlignment.Left).VAlign(VerticalAlignment.Top).Visible(Active);
+    public Ui Body => Overlay([
+        Page.Width(Width).Height(Height).Margin(Margin).HAlign(HorizontalAlignment.Left).VAlign(VerticalAlignment.Top).Visible(Active),
+    ]);
 }
 
 [View]
 internal readonly partial record struct AiPageHost(Features.Ai.AiPage Page, bool Active, float Width, float Height, Thickness Margin)
 {
     /// <summary>Mounts the assistant page after its first visit while preserving its state when hidden.</summary>
-    public Ui Body => Page.Width(Width).Height(Height).Margin(Margin).HAlign(HorizontalAlignment.Left).VAlign(VerticalAlignment.Top).Visible(Active);
+    public Ui Body => Overlay([
+        Page.Width(Width).Height(Height).Margin(Margin).HAlign(HorizontalAlignment.Left).VAlign(VerticalAlignment.Top).Visible(Active),
+    ]);
 }
