@@ -2219,13 +2219,13 @@ Health: {4:0.0} · Time: {5} ticks</value></data>
   <data name="AiEffectsUnknownWarning" xml:space="preserve"><value>Some operation outcomes could not be confirmed.</value></data>
   <data name="AiEffectsVerificationWarning" xml:space="preserve"><value>Operation outcomes could not be checked.</value></data>
   <data name="ContentBundledAi" xml:space="preserve"><value>Chat with AI from the pause menu or ask with /rai, using your launcher model settings.</value></data>
-  <data name="ContentBundledDependencies" xml:space="preserve"><value>Matching mods and dependencies are selected for the game version and loader of this instance.</value></data>
-  <data name="ContentBundledIncompatible" xml:space="preserve"><value>No built-in package matches this instance. Available: {0}.</value></data>
+  <data name="ContentBundledDependencies" xml:space="preserve"><value>Select mods or resource packs to install; matching dependencies are included automatically.</value></data>
+  <data name="ContentBundledIncompatible" xml:space="preserve"><value>No catalog package matches this instance. Available: {0}.</value></data>
   <data name="ContentBundledInstall" xml:space="preserve"><value>Install selected</value></data>
   <data name="ContentBundledInstalled" xml:space="preserve"><value>Installed</value></data>
-  <data name="ContentBundledLoading" xml:space="preserve"><value>Reading built-in mods…</value></data>
-  <data name="ContentBundledMods" xml:space="preserve"><value>Built-in mods</value></data>
-  <data name="ContentBundledReadFailed" xml:space="preserve"><value>Could not read built-in mods: {0}</value></data>
+  <data name="ContentBundledLoading" xml:space="preserve"><value>Loading open-source catalog…</value></data>
+  <data name="ContentBundledMods" xml:space="preserve"><value>Open-source catalog</value></data>
+  <data name="ContentBundledReadFailed" xml:space="preserve"><value>Could not load open-source catalog: {0}</value></data>
   <data name="ContentBundledReplace" xml:space="preserve"><value>{0} → {1}</value></data>
   <data name="ContentBundledReroll" xml:space="preserve"><value>Keep world settings and start again with a new seed, village spawn and bonus chest options.</value></data>
   <data name="LanguageChineseTraditional" xml:space="preserve"><value>繁體中文</value></data>
@@ -2792,4 +2792,12 @@ Details: {1}</value></data>
   <data name="LinkNoVersions" xml:space="preserve"><value>No local versions found. Select the .minecraft folder containing versions.</value></data>
   <data name="LinkEmptyTitle" xml:space="preserve"><value>Choose an existing game folder</value></data>
   <data name="LinkEmptyDescription" xml:space="preserve"><value>Use the folder button above, or paste the path to your .minecraft folder.</value></data>
+  <data name="ContentCatalogBack" xml:space="preserve"><value>Back</value></data>
+  <data name="ContentCatalogNotInstalled" xml:space="preserve"><value>Not installed</value></data>
+  <data name="ContentCatalogUpdateAvailable" xml:space="preserve"><value>Update available</value></data>
+  <data name="ContentCatalogAutoDependencies" xml:space="preserve"><value>Auto-included dependencies: {0}</value></data>
+  <data name="ContentCatalogRequires" xml:space="preserve"><value>Requires: {0}</value></data>
+  <data name="ContentCatalogSelectedSummary" xml:space="preserve"><value>{0} selected · {1}</value></data>
+  <data name="ContentCatalogEmptyFilter" xml:space="preserve"><value>No items in this category match this instance.</value></data>
+  <data name="ContentCatalogRetry" xml:space="preserve"><value>Retry</value></data>
 </root>

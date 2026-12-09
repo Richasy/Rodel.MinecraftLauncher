@@ -6,7 +6,6 @@ param(
     [switch]$IncludeValidationAssets,
     [string]$OutputDirectory = 'artifacts\release',
     [string]$JavaHome,
-    [string]$LegacyJavaHome,
     [string]$ObservationJavaHome,
     [string]$NuGetSource = 'https://www.nuget.org/api/v2/'
 )
@@ -27,11 +26,11 @@ $output = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPat
 $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
 
 . (Join-Path $PSScriptRoot 'resolve-build-jdk.ps1')
-$env:BundledModsJavaHome = Resolve-BuildJdk $JavaHome 25 'BundledModsJavaHome'
-$env:BundledModsLegacyJavaHome = Resolve-BuildJdk $LegacyJavaHome 21 'BundledModsLegacyJavaHome' 24
+$modernJdk = Resolve-BuildJdk $JavaHome 25 'SeedExplorerJavaHome'
+$env:SeedExplorerJavaHome = $modernJdk
+$env:GameBridgeJavaHome = $modernJdk
 $env:GameObservationJavaHome = Resolve-BuildJdk $ObservationJavaHome 8 'GameObservationJavaHome' 8
 $env:EnableLocalInference = 'false'
-$env:CleanBundledMods = 'true'
 $env:NuGetAudit = 'false'
 $env:RestoreSources = "$NuGetSource;https://pkgs.dev.azure.com/zrichasy/_packaging/sprout/nuget/v3/index.json"
 $env:PATH = (Split-Path -Parent $vswhere) + ';' + $env:PATH
@@ -61,7 +60,7 @@ foreach ($architecture in ($Architectures | Select-Object -Unique)) {
         $validation = Join-Path $output "$Version\$rid\validation"
         $cli = Join-Path $repository 'src\Rodel.MinecraftLauncher.Cli\Rodel.MinecraftLauncher.Cli.csproj'
         $tests = Join-Path $repository 'test\Rodel.MinecraftLauncher.Assistant.Tests\Rodel.MinecraftLauncher.Assistant.Tests.csproj'
-        $command = "call `"$vcvars`" $vcArchitecture >nul && dotnet publish `"$cli`" -c Release -r $rid -o `"$validation\cli`" -p:EnableLocalInference=false -p:CleanBundledMods=false && dotnet publish `"$tests`" -c Release -r $rid --self-contained false -o `"$validation\tests`" -p:EnableLocalInference=false -p:CleanBundledMods=false"
+        $command = "call `"$vcvars`" $vcArchitecture >nul && dotnet publish `"$cli`" -c Release -r $rid -o `"$validation\cli`" -p:EnableLocalInference=false && dotnet publish `"$tests`" -c Release -r $rid --self-contained false -o `"$validation\tests`" -p:EnableLocalInference=false"
         & $env:ComSpec /d /c $command
         if ($LASTEXITCODE -ne 0) { throw "Runtime validation asset build failed for $rid ($LASTEXITCODE)." }
     }

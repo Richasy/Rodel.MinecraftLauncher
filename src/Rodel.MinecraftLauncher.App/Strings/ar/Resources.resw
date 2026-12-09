@@ -2684,13 +2684,13 @@ Minecraft {2} · {3}</value></data>
   <data name="AiEffectsUnknownWarning" xml:space="preserve"><value>تعذر تأكيد نتائج بعض العمليات.</value></data>
   <data name="AiEffectsVerificationWarning" xml:space="preserve"><value>تعذر التحقق من نتائج العمليات.</value></data>
   <data name="ContentBundledAi" xml:space="preserve"><value>تحدث مع الذكاء الاصطناعي من قائمة الإيقاف أو اسأل عبر /rai باستخدام إعدادات نماذج المشغّل.</value></data>
-  <data name="ContentBundledDependencies" xml:space="preserve"><value>تُختار التعديلات والاعتماديات المطلوبة وفق إصدار اللعبة ومحمّل النسخة.</value></data>
-  <data name="ContentBundledIncompatible" xml:space="preserve"><value>لا توجد حزمة مدمجة تطابق هذه النسخة. المتاح: {0}.</value></data>
+  <data name="ContentBundledDependencies" xml:space="preserve"><value>اختر التعديلات أو حزم الموارد لتثبيتها؛ تُضاف الاعتماديات المطلوبة تلقائيًا.</value></data>
+  <data name="ContentBundledIncompatible" xml:space="preserve"><value>لا توجد حزمة في الدليل تطابق هذه النسخة. المتاح: {0}.</value></data>
   <data name="ContentBundledInstall" xml:space="preserve"><value>تثبيت المحدد</value></data>
   <data name="ContentBundledInstalled" xml:space="preserve"><value>مثبّت</value></data>
-  <data name="ContentBundledLoading" xml:space="preserve"><value>جارٍ قراءة التعديلات المضمنة…</value></data>
-  <data name="ContentBundledMods" xml:space="preserve"><value>التعديلات المضمنة</value></data>
-  <data name="ContentBundledReadFailed" xml:space="preserve"><value>تعذرت قراءة التعديلات المضمنة: {0}</value></data>
+  <data name="ContentBundledLoading" xml:space="preserve"><value>جارٍ تحميل الدليل مفتوح المصدر…</value></data>
+  <data name="ContentBundledMods" xml:space="preserve"><value>الدليل مفتوح المصدر</value></data>
+  <data name="ContentBundledReadFailed" xml:space="preserve"><value>تعذر تحميل الدليل مفتوح المصدر: {0}</value></data>
   <data name="ContentBundledReplace" xml:space="preserve"><value>{0} → {1}</value></data>
   <data name="ContentBundledReroll" xml:space="preserve"><value>احتفظ بإعدادات العالم وابدأ ببذرة جديدة، مع خيارات الظهور قرب قرية وصندوق المكافآت.</value></data>
   <data name="LanguageChineseTraditional" xml:space="preserve"><value>繁體中文</value></data>
@@ -3257,4 +3257,12 @@ Minecraft {2} · {3}</value></data>
   <data name="LinkNoVersions" xml:space="preserve"><value>لم توجد إصدارات محلية. اختر مجلد .minecraft الذي يحتوي على versions.</value></data>
   <data name="LinkEmptyTitle" xml:space="preserve"><value>اختر مجلد لعبة موجوداً</value></data>
   <data name="LinkEmptyDescription" xml:space="preserve"><value>استخدم زر المجلد أعلاه، أو الصق مسار مجلد .minecraft.</value></data>
+  <data name="ContentCatalogBack" xml:space="preserve"><value>رجوع</value></data>
+  <data name="ContentCatalogNotInstalled" xml:space="preserve"><value>غير مثبّت</value></data>
+  <data name="ContentCatalogUpdateAvailable" xml:space="preserve"><value>يتوفر تحديث</value></data>
+  <data name="ContentCatalogAutoDependencies" xml:space="preserve"><value>اعتماديات مضافة تلقائيًا: {0}</value></data>
+  <data name="ContentCatalogRequires" xml:space="preserve"><value>يتطلب: {0}</value></data>
+  <data name="ContentCatalogSelectedSummary" xml:space="preserve"><value>تم تحديد {0} · {1}</value></data>
+  <data name="ContentCatalogEmptyFilter" xml:space="preserve"><value>لا توجد عناصر في هذه الفئة تطابق هذه النسخة.</value></data>
+  <data name="ContentCatalogRetry" xml:space="preserve"><value>إعادة المحاولة</value></data>
 </root>

@@ -19,6 +19,8 @@ public sealed partial class ContentService
         return Convert.ToHexStringLower(await SHA256.HashDataAsync(input, ct).ConfigureAwait(false));
     }
 
+    private static string StripDisabledExtension(string fileName) => fileName.EndsWith(".disabled", StringComparison.OrdinalIgnoreCase) ? fileName[..^9] : fileName;
+
     /// <summary>Changes only the selected package's pin or update-channel policy, retaining its source metadata.</summary>
     public async Task<ContentEntry> SetPolicyAsync(string game, string kind, string fileName, bool? pinned = null, string? channel = null, string? world = null, CancellationToken ct = default)
     {
@@ -140,7 +142,9 @@ public sealed partial class ContentService
                 var platform = candidate.Platform;
                 if (!IsContentFileName(kind, candidate.FileName))
                     throw new LauncherOperationException("CONTENT_NOT_CONTENT", "The reviewed candidate is not a content package; existing files were retained.");
-                var previous = files.OfType<JsonObject>().Where(x => x["projectId"]?.GetValue<string>() == project && x["platform"]?.GetValue<string>() == platform && x["kind"]?.GetValue<string>() == kind && Path.GetDirectoryName(ResolveStoredPath(game, x["path"]!.GetValue<string>())) == root
+                var previous = files.OfType<JsonObject>().Where(x => x["projectId"]?.GetValue<string>() == project
+                    && (x["platform"]?.GetValue<string>() == platform || (platform == "rodel-catalog" && x["platform"]?.GetValue<string>() == "builtin"))
+                    && x["kind"]?.GetValue<string>() == kind && Path.GetDirectoryName(ResolveStoredPath(game, x["path"]!.GetValue<string>())) == root
                     && x["directory"]?.GetValue<bool>() != true && IsContentFileName(kind, Path.GetFileName(x["path"]!.ToString()))).ToArray();
                 var reused = candidate.ReuseLocal;
                 if (candidate.LocalReplacement is { } identified)
@@ -182,11 +186,17 @@ public sealed partial class ContentService
                     }
                 }
 
-                if (localReplacements is not null && platform is "builtin" or "local")
+                if (localReplacements is not null && platform is "builtin" or "rodel-catalog" or "local")
                 {
                     var declared = GetModIdentities(candidate.Upstream);
-                    var replacements = localReplacements.Where(entry => platform == "builtin"
-                        ? GetModIdentity(entry.Metadata) == project : declared.Overlaps(GetModIdentities(entry.Metadata))).ToArray();
+                    var replacements = localReplacements.Where(entry => platform is "builtin" or "rodel-catalog"
+                        ? kind == "mods"
+                            ? entry.Kind == "mods" && GetModIdentity(entry.Metadata) == project
+                            : entry.Kind == kind && !entry.Directory && (
+                                string.Equals(entry.Tracking?["projectId"]?.ToString(), project, StringComparison.Ordinal)
+                                || (string.Equals(StripDisabledExtension(entry.FileName), StripDisabledExtension(candidate.FileName), StringComparison.OrdinalIgnoreCase)
+                                    && string.Equals(entry.Sha1, candidate.Sha1, StringComparison.OrdinalIgnoreCase)))
+                        : declared.Overlaps(GetModIdentities(entry.Metadata))).ToArray();
                     if (platform == "local")
                     {
                         var current = replacementInventory!.Where(entry => declared.Overlaps(GetModIdentities(entry.Metadata))).ToArray();
@@ -198,7 +208,7 @@ public sealed partial class ContentService
                     {
                         var localPath = ResolveStoredPath(game, local.Path);
                         if (!string.Equals(Path.GetDirectoryName(localPath), root, StringComparison.OrdinalIgnoreCase) || local.Directory)
-                            throw new IOException("A reviewed mod replacement must be a file in the instance mods directory.");
+                            throw new IOException("A reviewed content replacement must be a file in the instance content directory.");
                         if (platform == "local" && local.Tracking is { } tracking) MergeTrackingFields(local, tracking);
                         if (!previous.Any(entry => entry["path"]?.ToString() == local.Path))
                         {

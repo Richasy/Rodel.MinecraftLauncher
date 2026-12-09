@@ -117,20 +117,9 @@ try {
         }
     }
 
-    [xml]$targets = Get-Content -LiteralPath (Join-Path $repository 'mods\bundled-targets.props') -Raw
-    $expectedMods = @($targets.Project.ItemGroup.BundledModAsset | ForEach-Object { $_.Include.Split(';') } |
-        ForEach-Object { 'Assets/BuiltInMods/' + $_ })
     $actualMods = @($names | Where-Object { $_ -like 'Assets/BuiltInMods/*' -and -not $_.EndsWith('/') })
-    if (@(Compare-Object ($expectedMods + 'Assets/BuiltInMods/catalog.json') $actualMods).Count) {
-        throw 'Bundled payload does not match the registered JAR matrix plus catalog.json.'
-    }
-    $catalog = Read-PackageText 'Assets/BuiltInMods/catalog.json' | ConvertFrom-Json
-    foreach ($target in $catalog.targets) {
-        foreach ($module in $target.modules) {
-            if ("Assets/BuiltInMods/$($target.minecraftVersion)/$($target.loader)/$module.jar" -notin $expectedMods) {
-                throw 'Bundled catalog contains an unregistered artifact.'
-            }
-        }
+    if ($actualMods.Count) {
+        throw "Unexpected offline bundled mod payload (mods now install from the online open-source catalog): $($actualMods -join ', ')"
     }
     $componentDefinition = Get-Content -LiteralPath (Join-Path $repository "src\Rodel.MinecraftLauncher.Core\Application\AI\ManagedMcp\components.win-$Architecture.json") -Raw | ConvertFrom-Json
     $runtime = Read-PackageText 'Assets/AiMcp/runtime.json' | ConvertFrom-Json
@@ -171,13 +160,12 @@ try {
         displayName = [string]$manifest.Package.Properties.DisplayName
         signed = [bool]$signature
         languages = $actualLanguages
-        bundledMods = @($expectedMods | ForEach-Object { @{ path = $_; sha256 = Get-PackageHash $_ } })
         managedMcpComponents = @($runtime.components.id)
         localInference = $false
         microsoftLoginConfigured = $microsoftLoginConfigured
         files = @($names | Sort-Object)
     }
     $receipt | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath ($Package + '.audit.json') -Encoding utf8NoBOM
-    Write-Output "Verified $($receipt.package): $($expectedMods.Count) JARs, $($runtime.components.Count) fixed MCP components, $($actualLanguages.Count) languages; no local inference or development payload."
+    Write-Output "Verified $($receipt.package): $($runtime.components.Count) fixed MCP components, $($actualLanguages.Count) languages; no offline bundled mods, local inference or development payload."
 }
 finally { $archive.Dispose() }

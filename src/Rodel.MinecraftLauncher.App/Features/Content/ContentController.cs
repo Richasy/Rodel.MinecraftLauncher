@@ -13,8 +13,10 @@ internal sealed class ContentController(LauncherClient client, HomeController ho
     private readonly ContentIconReader _icons = new();
     private readonly Dictionary<string, string> _rowKeys = [with(StringComparer.Ordinal)];
     private CancellationTokenSource? _read;
+    private CancellationTokenSource? _catalogRead;
     private CancellationTokenSource? _operation;
     private long _revision;
+    private long _catalogRevision;
     internal ContentState State { get; private set; } = new();
     internal event Action<ContentState>? Changed;
 
@@ -28,14 +30,23 @@ internal sealed class ContentController(LauncherClient client, HomeController ho
     {
         if (id == State.InstanceId && kind == State.Kind)
             return Task.CompletedTask;
+        var sameInstance = id == State.InstanceId;
+        if (!sameInstance)
+        {
+            _catalogRead?.Cancel();
+            _catalogRead?.Dispose();
+            _catalogRead = null;
+        }
+
         _rowKeys.Clear();
         Publish(State with
         {
             InstanceId = id,
             Kind = kind,
             Items = [],
-            BundledMods = null,
-            BundledModsError = string.Empty,
+            CatalogLoading = sameInstance && State.CatalogLoading,
+            BundledMods = sameInstance ? State.BundledMods : null,
+            BundledModsError = sameInstance ? State.BundledModsError : string.Empty,
             ReadError = string.Empty,
             SelectionError = string.Empty,
             ResourceSelection = null,
@@ -74,7 +85,7 @@ internal sealed class ContentController(LauncherClient client, HomeController ho
             return;
         try
         {
-            var (Rows, Resources, Shaders, SelectionError, Bundled, BundledError) = await Task.Run(async () =>
+            var (Rows, Resources, Shaders, SelectionError) = await Task.Run(async () =>
                 {
                     ResourcePackSelectionSummary? resources = null;
                     ShaderPackSelectionSummary? shaders = null;
@@ -128,21 +139,7 @@ internal sealed class ContentController(LauncherClient client, HomeController ho
                         };
                     }
 
-                    BundledModCatalog? bundled = null;
-                    var bundledError = string.Empty;
-                    if (kind == ContentKind.Mods)
-                    {
-                        try
-                        {
-                            bundled = await client.GetBundledModsAsync(id, result, ct);
-                        }
-                        catch (Exception error) when (error is not OperationCanceledException)
-                        {
-                            bundledError = error.Message;
-                        }
-                    }
-
-                    return (Rows: rows, Resources: resources, Shaders: shaders, SelectionError: selectionError, Bundled: bundled, BundledError: bundledError);
+                    return (Rows: rows, Resources: resources, Shaders: shaders, SelectionError: selectionError);
                 }, ct);
             if (!ct.IsCancellationRequested && revision == _revision)
             {
@@ -166,8 +163,6 @@ internal sealed class ContentController(LauncherClient client, HomeController ho
                     ResourceSelection = Resources,
                     ShaderSelection = Shaders,
                     SelectionError = SelectionError,
-                    BundledMods = Bundled,
-                    BundledModsError = BundledError,
                 });
             }
         }
@@ -182,6 +177,60 @@ internal sealed class ContentController(LauncherClient client, HomeController ho
                 {
                     Loading = false,
                     ReadError = exception.Message
+                });
+            }
+        }
+    }
+
+    internal async Task LoadCatalogAsync(string id, bool forceRefresh = false)
+    {
+        var revision = ++_catalogRevision;
+        _catalogRead?.Cancel();
+        _catalogRead?.Dispose();
+        _catalogRead = CancellationTokenSource.CreateLinkedTokenSource(_lifetime.Token);
+        var ct = _catalogRead.Token;
+        if (string.IsNullOrWhiteSpace(id))
+        {
+            Publish(State with
+            {
+                CatalogLoading = false,
+                BundledMods = null,
+                BundledModsError = string.Empty,
+            });
+            return;
+        }
+
+        Publish(State with
+        {
+            CatalogLoading = true,
+            BundledModsError = string.Empty,
+            BundledMods = State.BundledMods?.InstanceId == id ? State.BundledMods : null,
+        });
+        try
+        {
+            var catalog = await Task.Run(() => client.GetBundledModsAsync(id, null, ct, forceRefresh), ct);
+            if (!ct.IsCancellationRequested && revision == _catalogRevision && (State.InstanceId == id || State.InstanceId.Length == 0))
+            {
+                Publish(State with
+                {
+                    CatalogLoading = false,
+                    BundledMods = catalog,
+                    BundledModsError = string.Empty,
+                });
+            }
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+        }
+        catch (Exception error)
+        {
+            if (!ct.IsCancellationRequested && revision == _catalogRevision && (State.InstanceId == id || State.InstanceId.Length == 0))
+            {
+                Publish(State with
+                {
+                    CatalogLoading = false,
+                    BundledMods = State.BundledMods?.InstanceId == id ? State.BundledMods : null,
+                    BundledModsError = error.Message,
                 });
             }
         }
@@ -229,7 +278,7 @@ internal sealed class ContentController(LauncherClient client, HomeController ho
 
     internal Task ApplyReviewAsync(string id, ContentKind operationKind, string reviewId) => ChangeAsync(id, operationKind, ContentAction.ApplyReview, [reviewId]);
 
-    internal Task InstallBundledModsAsync(string id, IReadOnlyList<string> modIds) => ChangeAsync(id, ContentKind.Mods, ContentAction.BundledMods, modIds);
+    internal Task InstallBundledModsAsync(string id, IReadOnlyList<string> modIds) => ChangeAsync(id, State.Kind, ContentAction.BundledMods, modIds);
 
     internal Task ManageWorldAsync(ManageWorldTask request) => ChangeAsync(
         request.InstanceId,
@@ -286,6 +335,7 @@ internal sealed class ContentController(LauncherClient client, HomeController ho
             Job = null,
             OperationKind = kind,
             WorldOperation = worldTask is not null,
+            CatalogOperation = action == ContentAction.BundledMods,
             OperationInstance = home.State.Instances.FirstOrDefault(instance => instance.Id == id)?.Name ?? id,
         });
         home.SetManagementBusy(id, true);
@@ -429,33 +479,8 @@ internal sealed class ContentController(LauncherClient client, HomeController ho
                 if (ContentIconReader.CanReadLocal(iconItem, kind))
                     updated = updated with { ReadIcon = token => _icons.ReadLocalAsync(game, iconItem, kind, token) };
                 Publish(State with { Items = [.. State.Items.Select(item => item.Key == previous.Key ? updated : item)] });
-                // The package bytes are process-constant; only the actual instance installation state is refreshed.
-                if (kind == ContentKind.Mods)
-                {
-                    try
-                    {
-                        var catalog = await Task.Run(() => client.GetBundledModsAsync(id, _lifetime.Token), _lifetime.Token);
-                        if (State.InstanceId == id && State.Kind == kind)
-                        {
-                            Publish(State with
-                            {
-                                BundledMods = catalog,
-                                BundledModsError = string.Empty
-                            });
-                        }
-                    }
-                    catch (Exception error) when (error is not OperationCanceledException)
-                    {
-                        if (State.InstanceId == id && State.Kind == kind)
-                        {
-                            Publish(State with
-                            {
-                                BundledMods = null,
-                                BundledModsError = error.Message
-                            });
-                        }
-                    }
-                }
+                if (State.BundledMods?.InstanceId == id)
+                    _ = LoadCatalogAsync(id, forceRefresh: false);
 
                 appliedEntry = true;
             }
@@ -490,6 +515,8 @@ internal sealed class ContentController(LauncherClient client, HomeController ho
                 });
                 if (!appliedEntry)
                     await RefreshAsync();
+                if (action == ContentAction.BundledMods || State.BundledMods?.InstanceId == id)
+                    await LoadCatalogAsync(id, forceRefresh: false);
                 await home.RefreshAsync();
             }
         }
@@ -576,6 +603,8 @@ internal sealed class ContentController(LauncherClient client, HomeController ho
         _lifetime.Cancel();
         _read?.Cancel();
         _read?.Dispose();
+        _catalogRead?.Cancel();
+        _catalogRead?.Dispose();
         _operation?.Dispose();
         _icons.Dispose();
         _lifetime.Dispose();

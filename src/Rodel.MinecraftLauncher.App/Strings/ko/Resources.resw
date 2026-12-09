@@ -5625,10 +5625,10 @@ Minecraft {2} · {3}</value>
     <value>일시 정지 메뉴나 /rai로 AI에게 질문하고 런처의 모델 설정을 공유합니다.</value>
   </data>
   <data name="ContentBundledDependencies" xml:space="preserve">
-    <value>인스턴스의 게임 버전과 로더에 맞는 모드 및 필수 종속성을 선택합니다.</value>
+    <value>설치할 모드나 리소스 팩을 선택하세요. 필요한 의존성은 자동으로 포함됩니다.</value>
   </data>
   <data name="ContentBundledIncompatible" xml:space="preserve">
-    <value>이 인스턴스에 맞는 내장 패키지가 없습니다. 지원 환경: {0}.</value>
+    <value>이 인스턴스에 맞는 카탈로그 패키지가 없습니다. 지원 대상: {0}.</value>
   </data>
   <data name="ContentBundledInstall" xml:space="preserve">
     <value>설치 선택됨</value>
@@ -5637,13 +5637,13 @@ Minecraft {2} · {3}</value>
     <value>설치됨</value>
   </data>
   <data name="ContentBundledLoading" xml:space="preserve">
-    <value>내장 모드 읽기…</value>
+    <value>오픈소스 카탈로그를 불러오는 중…</value>
   </data>
   <data name="ContentBundledMods" xml:space="preserve">
-    <value>내장 모드</value>
+    <value>오픈소스 카탈로그</value>
   </data>
   <data name="ContentBundledReadFailed" xml:space="preserve">
-    <value>내장 모드를 읽을 수 없습니다: {0}</value>
+    <value>오픈소스 카탈로그를 불러오지 못했습니다: {0}</value>
   </data>
   <data name="ContentBundledReplace" xml:space="preserve">
     <value>{0} → {1}</value>
@@ -6239,4 +6239,12 @@ Minecraft {2} · {3}</value>
   <data name="LinkNoVersions" xml:space="preserve"><value>로컬 버전이 없습니다. versions가 포함된 .minecraft 폴더를 선택하세요.</value></data>
   <data name="LinkEmptyTitle" xml:space="preserve"><value>기존 게임 폴더 선택</value></data>
   <data name="LinkEmptyDescription" xml:space="preserve"><value>위의 폴더 버튼을 사용하거나 .minecraft 폴더 경로를 붙여넣으세요.</value></data>
+  <data name="ContentCatalogBack" xml:space="preserve"><value>뒤로</value></data>
+  <data name="ContentCatalogNotInstalled" xml:space="preserve"><value>미설치</value></data>
+  <data name="ContentCatalogUpdateAvailable" xml:space="preserve"><value>업데이트 가능</value></data>
+  <data name="ContentCatalogAutoDependencies" xml:space="preserve"><value>자동 포함 의존성: {0}</value></data>
+  <data name="ContentCatalogRequires" xml:space="preserve"><value>필수: {0}</value></data>
+  <data name="ContentCatalogSelectedSummary" xml:space="preserve"><value>{0}개 선택됨 · {1}</value></data>
+  <data name="ContentCatalogEmptyFilter" xml:space="preserve"><value>이 분류에서 인스턴스에 맞는 항목이 없습니다.</value></data>
+  <data name="ContentCatalogRetry" xml:space="preserve"><value>다시 시도</value></data>
 </root>

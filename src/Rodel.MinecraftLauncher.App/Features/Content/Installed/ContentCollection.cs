@@ -71,6 +71,7 @@ internal sealed partial class ContentCollection : Control
     private readonly ScrollView _emptyScroll;
     private readonly WorldsPanel _worlds;
     private readonly ScreenshotPanel _screenshots;
+    private readonly RodelCatalogPanel _catalog;
 
     internal ContentCollection(ContentPage page)
     {
@@ -80,6 +81,7 @@ internal sealed partial class ContentCollection : Control
         _emptyTip = new(page);
         _worlds = page.Worlds;
         _screenshots = page.Screenshots;
+        _catalog = page.Catalog;
         _emptyScroll = new(_emptyTip);
     }
 
@@ -249,20 +251,21 @@ internal sealed partial class ContentCollection : Control
                                         .Visible(!_page.Compact)
                                         .VAlign(VerticalAlignment.Center)
                                         .Cell(2, 0),
-                                    DropDownButton(Resources.ContentBundledMods, _page.BundledModsFlyout.LauncherStyle(popupAppearance=>popupAppearance.Menus.ErrorPopup.Background(popupAppearance.Materials.Acrylic)
-                                                .Border(popupAppearance.Edge)
-                                                .Padding(0f, 16f, 0f, 16f)))
-                                        .Style(default(DropDownButtonStyle).Button(LauncherButtons.OutlineButton)
-                                            .Padding(12f, 8f)
-                                            .CornerRadius(0f))
+                                    LauncherControls.OutlineCommand(
+                                        Row([
+                                            LauncherIcons.Line("download", 16f),
+                                            Text(Resources.ContentBundledMods)
+                                        ])
+                                            .Spacing(8f),
+                                        _page.ChooseCatalog)
                                         .MinHeight(40f)
-                                        .Enabled(_page.CanChange)
-                                        .Visible(_page.InstalledMode && _page.Kind == ContentKind.Mods)
+                                        .Enabled(_page.HasTarget && !_page.State.Active && !_page.Screenshots.Busy)
+                                        .Visible(!_page.CatalogMode && !_page.ScreenshotMode)
                                         .VAlign(VerticalAlignment.Center)
                                         .Automation(new()
                                         {
                                             Name = Resources.ContentBundledMods,
-                                            AutomationId = "content.bundled.open"
+                                            AutomationId = "content.catalog.open"
                                         })
                                         .Cell(3, 0),
                                 ])
@@ -275,6 +278,7 @@ internal sealed partial class ContentCollection : Control
                             new ContentKindSegments(_page, LauncherMaterials.SegmentedMaterial, Search: false),
                         ])
                             .Padding(20f, _page.Compact ? 8f : 12f)
+                            .Visible(!_page.CatalogMode)
                             .Cell(0, 1),
                         Border(Column([
                                 InfoBar(message: _page.ChangeBlocked)
@@ -380,6 +384,7 @@ LauncherAppearance.Capture(),                                        _page,
                                 .Visible(_page.InstalledMode && Empty),
                             _worlds.Visible(_page.WorldMode),
                             _screenshots.Visible(_page.ScreenshotMode),
+                            _catalog.Visible(_page.CatalogMode),
                         ])
                             .Cell(0, 4),
                         Border(Text(string.Format(Resources.ContentCountByKind, _page.State.Items.Count, _page.Kind.Title()))

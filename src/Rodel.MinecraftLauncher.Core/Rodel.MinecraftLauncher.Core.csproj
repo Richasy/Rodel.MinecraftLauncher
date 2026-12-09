@@ -1,5 +1,4 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <Import Project="../../mods/bundled-targets.props" />
   <PropertyGroup>
     <IsAotCompatible>true</IsAotCompatible>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
@@ -50,28 +49,5 @@
   </ItemGroup>
   <Target Name="BuildTerracotta" BeforeTargets="PrepareResources" Inputs="../../scripts/build-terracotta.ps1;../../licenses/Terracotta.LICENSE" Outputs="$(IntermediateOutputPath)Terracotta/$(TerracottaArchitecture)/terracotta.exe;$(IntermediateOutputPath)Terracotta/$(TerracottaArchitecture)/VCRUNTIME140.DLL;$(IntermediateOutputPath)Terracotta/$(TerracottaArchitecture)/NOTICE.txt;$(IntermediateOutputPath)Terracotta/$(TerracottaArchitecture)/LICENSE.txt" Condition="'$(DesignTimeBuild)' != 'true'">
     <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)/../../scripts/build-terracotta.ps1&quot; -OutputDirectory &quot;$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)', 'Terracotta', '$(TerracottaArchitecture)'))&quot; -Architecture $(TerracottaArchitecture)" />
-  </Target>
-  <ItemGroup>
-    <BundledModInput Include="../../mods/*/src/**/*;../../mods/*/*.gradle;../../mods/*/gradle.properties;../../mods/gradle.properties;../../mods/bundled-targets.props;../../mods/gradle/*.gradle;../../mods/*/gradle/*.gradle;../../mods/targets/*.properties;../../mods/*/gradle/wrapper/*;../../mods/loader-build/**/*.gradle;../../mods/loader-build/src/**/*.java;../../mods/rodel-ai/forge/src/**/*;../../mods/rodel-ai/forge/*.gradle;../../mods/rodel-ai/forge/*.properties;../../scripts/build-bundled-mods.ps1;../../scripts/resolve-build-jdk.ps1" Exclude="../../mods/rodel-ui/**/*;../../mods/loader-build/src/**/io/github/richasy/rodel/ui/**/*;../../mods/loader-build/**/build/**/*;../../mods/loader-build/**/.gradle/**/*" />
-    <BundledModAsset Include="catalog.json" />
-    <BundledModAsset Update="@(BundledModAsset)"><Link>Assets/BuiltInMods/%(Identity)</Link></BundledModAsset>
-    <Content Include="@(BundledModAsset->'$(IntermediateOutputPath)BuiltInMods/%(Identity)')"
-             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-  </ItemGroup>
-  <!-- Resolve the Seeds project first; concurrent Gradle setup can race on the shared Loom Minecraft cache. -->
-  <Target Name="BuildBundledMods" BeforeTargets="PrepareResources" Condition="'$(DesignTimeBuild)' != 'true'">
-    <CallTarget Targets="_BuildBundledModsIncrementally" Condition="'$(CleanBundledMods)' != 'true'" />
-    <CallTarget Targets="_BuildBundledMods" Condition="'$(CleanBundledMods)' == 'true'" />
-  </Target>
-  <Target Name="_BuildBundledModsIncrementally" Inputs="@(BundledModInput)" Outputs="@(BundledModAsset->'$(IntermediateOutputPath)BuiltInMods/%(Identity)')">
-    <CallTarget Targets="_BuildBundledMods" />
-  </Target>
-  <Target Name="_BuildBundledMods">
-    <PropertyGroup>
-      <BundledModsJavaArgument Condition="'$(BundledModsJavaHome)' != ''">-JavaHome &quot;$(BundledModsJavaHome)&quot;</BundledModsJavaArgument>
-      <BundledModsLegacyJavaArgument Condition="'$(BundledModsLegacyJavaHome)' != ''">-LegacyJavaHome &quot;$(BundledModsLegacyJavaHome)&quot;</BundledModsLegacyJavaArgument>
-      <BundledModsCleanArgument Condition="'$(CleanBundledMods)' == 'true'">-Clean</BundledModsCleanArgument>
-    </PropertyGroup>
-    <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)/../../scripts/build-bundled-mods.ps1&quot; -OutputDirectory &quot;$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)', 'BuiltInMods'))&quot; $(BundledModsJavaArgument) $(BundledModsLegacyJavaArgument) $(BundledModsCleanArgument)" />
   </Target>
 </Project>

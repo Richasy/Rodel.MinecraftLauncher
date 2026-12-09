@@ -162,6 +162,8 @@ public sealed record ContentPlanNode
     public string? DownloadUrl { get; init; }
     /// <summary>Gets the expected SHA-1 digest.</summary>
     public string? Sha1 { get; init; }
+    /// <summary>Gets the expected SHA-256 digest.</summary>
+    public string? Sha256 { get; init; }
     /// <summary>Gets the expected SHA-512 digest.</summary>
     public string? Sha512 { get; init; }
     /// <summary>Gets the expected download length.</summary>
