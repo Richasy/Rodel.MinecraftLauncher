@@ -2,14 +2,13 @@
 
 与启动器同仓库管理的独立 Java 模组，不加入 .NET 解决方案。Rodel AI、World Reroll 和 BetterTools 由启动器内部持有，随正常 CLI／App 构建打包；玩家通过“内容 → 模组 → 内置模组”安装，无需 JDK、Gradle、源码目录或社区下载。所需 Fabric API 一同提供。
 
-**Rodel UI 已撤出内置列表与正常打包。** 源码保留为独立实验模块，不自动卸载或禁用玩家已有安装。其它模组不得依赖它的类、元数据、反射接口、字体或主题；启动器不再传 UI 主题参数。
+**Rodel UI 已撤出内置列表并从本仓库归档移除。** 启动器不自动卸载或禁用玩家已有安装。其它模组不得依赖它的类、元数据、反射接口、字体或主题，启动器也不再传 UI 主题参数。
 
 | 项目 | 职责 | 主题设置 |
 | --- | --- | --- |
 | [Rodel AI](rodel-ai/README.md) | `/rai` 和暂停菜单共用本次游戏进程内的连续会话，复用启动器 Core AI | 模组配置；侧栏设置按钮也可进入 |
 | [World Reroll · 世界重开](world-reroll/README.zh-CN.md) | 保留设置换种子重开，新世界就绪后才删除精确来源 | 模组配置；重开选项页也可进入 |
 | [BetterTools · 工具魔方](bettertools/README.md) | 存储并切换真实装备，保留组件、附魔与独立耐久 | 模组配置；`/bettertools config` 也可进入 |
-| [Rodel UI](rodel-ui/README.md) | 菜单与工作站视觉实验 | 独立开发，不随启动器分发 |
 
 三个内置模组使用自己的 `config/*-client.properties` 保存明暗主题，默认浅色，完成时保存，取消不改动。Fabric／Quilt 的模组配置入口由可选 Mod Menu 提供，Forge／NeoForge 使用原生模组列表。
 

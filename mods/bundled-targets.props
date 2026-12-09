@@ -1,6 +1,7 @@
 <Project>
   <!-- Register only source-built combinations verified in isolated clients; a row may ship a subset of modules. -->
   <ItemGroup>
+    <BundledModAsset Include="26.4/fabric/rodel-ai.jar;26.4/fabric/world-reroll.jar;26.4/fabric/bettertools.jar;26.4/fabric/fabric-api.jar" />
     <BundledModAsset Include="26.3/fabric/rodel-ai.jar;26.3/fabric/world-reroll.jar;26.3/fabric/bettertools.jar;26.3/fabric/fabric-api.jar" />
     <BundledModAsset Include="26.2/fabric/rodel-ai.jar;26.2/fabric/world-reroll.jar;26.2/fabric/bettertools.jar;26.2/fabric/fabric-api.jar" />
     <BundledModAsset Include="26.1.2/fabric/rodel-ai.jar;26.1.2/fabric/world-reroll.jar;26.1.2/fabric/bettertools.jar;26.1.2/fabric/fabric-api.jar" />

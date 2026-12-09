@@ -48,6 +48,9 @@ public sealed class BundledModTests
     /// the installed file and catalog agree with each other on an old version.
     /// </summary>
     [TestMethod]
+    [DataRow("26.4", "fabric", "rodel_ai,fabric-api", "rodel_ai")]
+    [DataRow("26.4", "fabric", "worldreroll,fabric-api", "worldreroll")]
+    [DataRow("26.4", "fabric", "bettertools,fabric-api", "bettertools")]
     [DataRow("26.3", "fabric", "rodel_ai,fabric-api", "rodel_ai")]
     [DataRow("26.2", "fabric", "rodel_ai,fabric-api", "rodel_ai")]
     [DataRow("26.1.2", "fabric", "rodel_ai,fabric-api", "rodel_ai")]

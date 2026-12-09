@@ -3,6 +3,96 @@ if (minecraft_version == '1.21.1') {
     apply from: '../gradle/1.21.1-target.gradle'
     return
 }
+if (minecraft_version == '26.4') {
+    sourceSets.each { sourceSet ->
+        def originalDirectories = sourceSet.java.srcDirs.toList()
+        def generatedDirectory = layout.buildDirectory.dir("generated/game-target/${sourceSet.name}").get().asFile
+        def overrides = file("src/targets/26.4/${sourceSet.name}/java")
+        def prepare = tasks.register("prepare${sourceSet.name.capitalize()}TargetSources", Sync) {
+            from(originalDirectories)
+            into(generatedDirectory)
+            inputs.property('minecraftTarget', minecraft_version)
+            inputs.files(fileTree(overrides))
+            doLast {
+                generatedDirectory.eachFileRecurse { source ->
+                    if (!source.isFile() || !source.name.endsWith('.java')) return
+                    def text = source.getText('UTF-8')
+                    text = text
+                        .replace('import net.minecraft.client.renderer.RenderPipelines;', 'import net.minecraft.client.gui.GuiPipeline;')
+                        .replace('RenderPipelines.GUI_TEXTURED', 'GuiPipeline.TEXTURED')
+                        .replace('public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float tick) {', 'public void extractRenderState(GuiGraphicsExtractor graphics) { int mouseX = graphics.mouseX(), mouseY = graphics.mouseY();')
+                        .replace('public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {', 'public void extractRenderState(GuiGraphicsExtractor graphics) { int mouseX = graphics.mouseX(), mouseY = graphics.mouseY();')
+                        .replace('super.extractRenderState(graphics, mouseX, mouseY, tick);', 'super.extractRenderState(graphics);')
+                        .replace('super.extractRenderState(graphics, mouseX, mouseY, delta);', 'super.extractRenderState(graphics);')
+                        .replace('public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {', 'public void extractBackground(GuiGraphicsExtractor graphics) {')
+                        .replace('super.extractBackground(graphics, mouseX, mouseY, partialTick);', 'super.extractBackground(graphics);')
+                        .replace('protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float tick) {', 'protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {')
+                        .replace('editor.extractRenderState(graphics, mouseX, mouseY, tick);', 'editor.extractRenderState(graphics);')
+                        .replace('protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float tick) {', 'protected void extractContents(GuiGraphicsExtractor graphics) { int mouseX = graphics.mouseX(), mouseY = graphics.mouseY();')
+                        .replace('minecraft.mouseHandler.isLeftPressed()', '((org.lwjgl.sdl.SDLMouse.SDL_GetMouseState((java.nio.FloatBuffer) null, (java.nio.FloatBuffer) null) & org.lwjgl.sdl.SDLMouse.SDL_BUTTON_LMASK) != 0)')
+                        .replace('client.mouseHandler.isLeftPressed()', '((org.lwjgl.sdl.SDLMouse.SDL_GetMouseState((java.nio.FloatBuffer) null, (java.nio.FloatBuffer) null) & org.lwjgl.sdl.SDLMouse.SDL_BUTTON_LMASK) != 0)')
+                        .replace('!start.isValid()', 'start.getPieces().isEmpty()')
+                        .replaceAll('new (net\\.minecraft\\.client\\.input\\.)?KeyEvent\\(([^,]+),\\s*0,\\s*0\\)', 'new $1KeyEvent($2, 0, 0, false)')
+                    if (source.name == 'CubeStorageChecks.java') {
+                        text = text.replace('new net.minecraft.world.inventory.Slot(new net.minecraft.world.SimpleContainer(1), 0, 0, 0)',
+                            'new net.minecraft.world.inventory.Slot(new net.minecraft.world.SimpleContainer(1), 0, 0, 0, net.minecraft.world.inventory.Slot.Section.CONTAINER)')
+                    }
+                    if (source.name == 'BetterToolsGameTest.java') {
+                        text = text.replace('.mouseScrolled(0, 0, 0, -1)',
+                            '.mouseScrolled((m.gui.screen().width - 176) / 2.0 + m.player.containerMenu.getSlot(36).x + 8, (m.gui.screen().height - 166) / 2.0 + m.player.containerMenu.getSlot(36).y + 8, 0, -1)')
+                        text = text.replace('ItemStack.isSameItemSameComponents(persisted[0], held)',
+                            'net.minecraft.world.item.ItemStackTemplate.fromStack(persisted[0]).equals(net.minecraft.world.item.ItemStackTemplate.fromStack(held))')
+                    }
+                    if (source.name == 'CubeTooltipLook.java') {
+                        text = text.replace('message.visit((style, value) -> {', 'message.visitWithoutResult((style, value) -> {')
+                    }
+                    if (source.name == 'AiText.java') {
+                        text = text.replace('.visit((style, value) -> {', '.visitWithoutResult((style, value) -> {')
+                    }
+                    if (source.name == 'AiChatScreen.java') {
+                        text = text
+                            .replace('latest.visible = false;', 'latest.setVisible(false);')
+                            .replace('!send.visible', '!send.isVisible()')
+                            .replace('send.visible = !running;', 'send.setVisible(!running);')
+                            .replace('stop.visible = waiting != null;', 'stop.setVisible(waiting != null);')
+                            .replace('approve.visible = reject.visible = details.visible = confirmation;', 'approve.setVisible(confirmation); reject.setVisible(confirmation); details.setVisible(confirmation);')
+                            .replace('skip.visible = question && controller.error() == null;', 'skip.setVisible(question && controller.error() == null);')
+                            .replace('retry.visible = controller.error() != null;', 'retry.setVisible(controller.error() != null);')
+                            .replace('older.visible = controller.hasOlder() && scroll < 1;', 'older.setVisible(controller.hasOlder() && scroll < 1);')
+                            .replace('latest.visible = !followTail && contentHeight > bodyBottom - bodyTop;', 'latest.setVisible(!followTail && contentHeight > bodyBottom - bodyTop);')
+                            .replace('if (latest.visible)', 'if (latest.isVisible())')
+                            .replace('!widget.visible', '!widget.isVisible()')
+                            .replace('!retry.visible && !skip.visible', '!retry.isVisible() && !skip.isVisible()')
+                            .replace('button -> button.visible = false', 'button -> button.setVisible(false)')
+                            .replace('button.visible = button.getY() >= bodyTop && button.getBottom() <= bodyBottom;', 'button.setVisible(button.getY() >= bodyTop && button.getBottom() <= bodyBottom);')
+                    }
+                    if (source.name == 'RerollSettingsScreen.java') {
+                        text = text.replace('button.visible = button.getY() >= bodyTop && button.getBottom() <= bodyBottom;', 'button.setVisible(button.getY() >= bodyTop && button.getBottom() <= bodyBottom);')
+                    }
+                    if (source.name in ['NativeTestButtons.java', 'RerollPresentationGameTest.java']) {
+                        text = text.replace('.visible', '.isVisible()')
+                    }
+                    if (source.name in ['RerollGameTest.java', 'CreationGameTest.java']) {
+                        text = text
+                            .replace('setWindowed(1920, 1080)', 'setWindowed(1280, 960)')
+                            .replace('getWidth() == 1920 && m.getWindow().getHeight() == 1080', 'getWidth() == 1280 && m.getWindow().getHeight() == 960')
+                    }
+                    source.setText(text, 'UTF-8')
+                }
+                if (overrides.isDirectory()) overrides.eachFileRecurse { input ->
+                    if (input.isFile()) {
+                        def target = new File(generatedDirectory, overrides.toPath().relativize(input.toPath()).toString())
+                        target.parentFile.mkdirs()
+                        target.bytes = input.bytes
+                    }
+                }
+            }
+        }
+        sourceSet.java.setSrcDirs([generatedDirectory])
+        tasks.named(sourceSet.compileJavaTaskName) { dependsOn(prepare) }
+        tasks.matching { it.name == 'sourcesJar' }.configureEach { dependsOn(prepare) }
+    }
+}
 def nativeUiModule = project.name == 'rodel-ui'
 if (minecraft_version in ['26.2', '26.1.2', '1.21.11']) {
     def gameTarget = minecraft_version

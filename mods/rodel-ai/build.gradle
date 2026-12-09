@@ -1,6 +1,6 @@
 plugins {
-    id 'net.fabricmc.fabric-loom' version '1.18.2' apply false
-    id 'net.fabricmc.fabric-loom-remap' version '1.18.2' apply false
+    id 'net.fabricmc.fabric-loom' version '1.19.7' apply false
+    id 'net.fabricmc.fabric-loom-remap' version '1.19.7' apply false
 }
 apply from: '../gradle/game-target.gradle'
 apply plugin: legacy_minecraft ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
@@ -18,7 +18,7 @@ dependencies {
     }
     minecraft "com.mojang:minecraft:${minecraft_version}"
     if (legacy_minecraft) mappings loom.officialMojangMappings()
-    add(legacy_minecraft ? 'modImplementation' : 'implementation', 'net.fabricmc:fabric-loader:0.19.5')
+    add(legacy_minecraft ? 'modImplementation' : 'implementation', "net.fabricmc:fabric-loader:${loader_version}")
     add(legacy_minecraft ? 'modImplementation' : 'implementation', "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}")
 }
 java {
@@ -30,7 +30,7 @@ tasks.withType(JavaCompile).configureEach {
     options.release = Integer.parseInt(bytecode_version)
     options.encoding = 'UTF-8'
 }
-def resourceTokens = [version: project.version.toString(), minecraft_version: project.minecraft_version,
+def resourceTokens = [version: project.version.toString(), minecraft_version: project.minecraft_version, loader_version: project.loader_version,
     fabric_api_version: project.fabric_api_version, java_version: project.java_version]
 processResources {
     inputs.properties(resourceTokens)

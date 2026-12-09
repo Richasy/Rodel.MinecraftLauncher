@@ -26,7 +26,7 @@
   ],
   "accessWidener": "bettertools.accesswidener",
   "depends": {
-    "fabricloader": ">=0.19.5",
+    "fabricloader": ">=${loader_version}",
     "fabric-api": "*",
     "minecraft": "${minecraft_version}",
     "java": ">=${java_version}"

@@ -1,4 +1,15 @@
 // Audited tooltip overload and legacy API names only. Inventory behavior remains in the common sources.
+if (minecraft_version == '26.4') {
+    def mixinConfig = layout.buildDirectory.file('resources/main/bettertools.mixins.json').get().asFile
+    tasks.named('processResources') {
+        inputs.property('slotWidgetMixin', true)
+        doLast {
+            def config = new groovy.json.JsonSlurper().parse(mixinConfig)
+            if (!config.client.contains('CubeSlotWidgetMixin')) config.client.add('CubeSlotWidgetMixin')
+            mixinConfig.setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(config)), 'UTF-8')
+        }
+    }
+}
 if (minecraft_version in ['26.2', '26.1.2', '1.21.11']) {
     def appearanceSource = new File(layout.buildDirectory.dir('generated/game-target/main').get().asFile,
         'io/github/richasy/bettertools/mixin/CubeTooltipAppearanceMixin.java')

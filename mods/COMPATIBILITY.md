@@ -1,9 +1,10 @@
 # 内置模组兼容范围
 
-当前内置模组为 Rodel AI、World Reroll 和 BetterTools，统一版本 `0.0.2`；无大改时递增末位补丁号。Rodel UI 已撤下，源码保留为独立实验模块；原有 UI 单独支持的组合不再构成启动器分发目标。其它模组没有编译、运行时或反射 UI 依赖，主题选择归各自配置。
+当前内置模组为 Rodel AI、World Reroll 和 BetterTools，统一版本 `0.0.2`；无大改时递增末位补丁号。Rodel UI 已撤下并从本仓库归档移除，原有 UI 单独支持的组合不再构成启动器分发目标。其它模组没有编译、运行时或反射 UI 依赖，主题选择归各自配置。
 
 | Minecraft | 加载器 | Java | 登记的随包模块 |
 | --- | --- | --- | --- |
+| 26.4 | Fabric 0.20.1 | 25 | AI、World Reroll、BetterTools、Fabric API 0.169.2+26.4 |
 | 26.3 | Fabric | 25 | AI、World Reroll、BetterTools、Fabric API |
 | 26.2、26.1.2 | Fabric | 25 | AI、World Reroll、BetterTools、匹配 Fabric API |
 | 26.3 | Quilt 0.31.0-beta.4 | 25 | AI、World Reroll、BetterTools、Fabric API 兼容包 |
@@ -13,7 +14,9 @@
 | 1.21.1 | Fabric 0.19.5 | 21 | AI、World Reroll、BetterTools、Fabric API 0.116.17+1.21.1 |
 | 1.20.1 | Forge 47.3.33、47.4.10 | 17 | AI 原生包 |
 
-除下述新验证的 1.21.1 外，其余登记继承既有业务兼容范围，不表示 `0.0.2` 的新主题设置和无 UI 组合均已实机复验。未列出的组合不推断为支持，不缩窄第三方模组或手工实例能力。
+26.4 Fabric 的三个内置模组均已完成 Java 25 构建与客户端 GameTest 验收。BetterTools 通过全部 4 组实机测试（`BetterToolsGameTest`、`CombatGameTest`、`FarmingGameTest`、`MiningGameTest`），覆盖明暗主题工具提示、槽位悬停与滚轮切换、真实耐久与保存重进。World Reroll 通过全部 5 组实机测试（`VillageSpawnGameTest`、`FirstPartyMenusGameTest`、`CreationGameTest`、`RerollGameTest`、`RerollPresentationGameTest`），涵盖世界重开与删除旧世界、雪地村庄定位，以及包含 Rodel AI 侧栏与控制台校验在内的一方菜单测试。
+
+除上述 26.4 Fabric 与下述新验证的 1.21.1 外，其余登记继承既有业务兼容范围，不表示 `0.0.2` 的新主题设置和无 UI 组合均已实机复验。未列出的组合不推断为支持，不缩窄第三方模组或手工实例能力。
 
 1.21.1 的三个 `0.0.2` 正常 JAR 已在独立 Java 21 客户端验证：原生多行编辑、AI 命令后保留聊天及 Esc；真实装备组件／耐久、耗尽回退、副手守恒、原物品栏浮层／滚轮／Tab／右键及原生合成配方；村庄准备／原生出生点，以及新世界就绪后删除精确来源、保留原生规则与额外数据包文件。测试入口独立于产品 JAR，见 [World Reroll 验证](world-reroll/docs/VALIDATION.md)。
 

@@ -1,6 +1,6 @@
 plugins {
-    id 'net.fabricmc.fabric-loom' version '1.18.2' apply false
-    id 'net.fabricmc.fabric-loom-remap' version '1.18.2' apply false
+    id 'net.fabricmc.fabric-loom' version '1.19.7' apply false
+    id 'net.fabricmc.fabric-loom-remap' version '1.19.7' apply false
 }
 apply from: '../gradle/game-target.gradle'
 apply plugin: legacy_minecraft ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
@@ -20,7 +20,7 @@ dependencies {
     }
     minecraft "com.mojang:minecraft:${minecraft_version}"
     if (legacy_minecraft) mappings loom.officialMojangMappings()
-    add(legacy_minecraft ? 'modImplementation' : 'implementation', 'net.fabricmc:fabric-loader:0.19.5')
+    add(legacy_minecraft ? 'modImplementation' : 'implementation', "net.fabricmc:fabric-loader:${loader_version}")
     add(legacy_minecraft ? 'modImplementation' : 'implementation', "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}")
 }
 // Legacy Loom exposes remapped artifacts on runtimeClasspath. Ship the original API jar, with its nested modules intact.
@@ -43,8 +43,9 @@ if (client_tests_supported) tasks.named('runClientGameTest') {
 }
 if (client_tests_supported) loom.runConfigs.named('clientGameTest') {
     runDirectory = layout.buildDirectory.dir('run/clientGameTest').get().asFile
+    if (minecraft_version == '26.4') programArgs '--width', '1280', '--height', '800'
 }
-def tokens = [version: version.toString(), minecraft_version: minecraft_version, java_version: java_version,
+def tokens = [version: version.toString(), minecraft_version: minecraft_version, loader_version: loader_version, java_version: java_version,
         mixin_compatibility: "JAVA_${bytecode_version}".toString()]
 def recipeVersion = minecraft_version.tokenize('.').collect { it.toInteger() }
 def cubeCopperIngredient = recipeVersion[0] == 1 && recipeVersion[1] < 17 ? 'minecraft:smooth_stone' : 'minecraft:copper_ingot'

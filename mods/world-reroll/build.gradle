@@ -69,8 +69,9 @@ if (client_tests_supported) tasks.named('runClientGameTest') {
 }
 if (client_tests_supported) loom.runConfigs.named('clientGameTest') {
     runDirectory = layout.buildDirectory.dir('run/clientGameTest').get().asFile
+    if (minecraft_version == '26.4') programArgs '--width', '1280', '--height', '960'
 }
-def resourceTokens = [version: project.version.toString(), minecraft_version: project.minecraft_version, java_version: project.java_version]
+def resourceTokens = [version: project.version.toString(), minecraft_version: project.minecraft_version, loader_version: project.loader_version, java_version: project.java_version]
 processResources {
     inputs.properties(resourceTokens)
     filesMatching('fabric.mod.json') { expand(resourceTokens) }
