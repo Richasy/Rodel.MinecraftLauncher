@@ -7,7 +7,6 @@ param(
     [string]$Compiler,
     [ValidatePattern('^\d+\.\d+\.\d+\.\d+$')][string]$WindowsSdkVersion,
     [string]$JavaHome,
-    [string]$LegacyJavaHome,
     [string]$ObservationJavaHome,
     [string]$NuGetSource = 'https://www.nuget.org/api/v2/'
 )
@@ -45,8 +44,9 @@ $output = Join-Path ($ExecutionContext.SessionState.Path.GetUnresolvedProviderPa
 # A unique payload cannot pick up stale DLLs, packages or development files from an earlier publish.
 $payload = Join-Path $output ('payload-' + [guid]::NewGuid().ToString('N'))
 . (Join-Path $PSScriptRoot 'resolve-build-jdk.ps1')
-$env:BundledModsJavaHome = Resolve-BuildJdk $JavaHome 25 'BundledModsJavaHome'
-$env:BundledModsLegacyJavaHome = Resolve-BuildJdk $LegacyJavaHome 21 'BundledModsLegacyJavaHome' 24
+$modernJdk = Resolve-BuildJdk $JavaHome 25 'SeedExplorerJavaHome'
+$env:SeedExplorerJavaHome = $modernJdk
+$env:GameBridgeJavaHome = $modernJdk
 $env:GameObservationJavaHome = Resolve-BuildJdk $ObservationJavaHome 8 'GameObservationJavaHome' 8
 $env:RodelMicrosoftClientId = $clientId.ToString()
 $env:RestoreSources = "$NuGetSource;https://pkgs.dev.azure.com/zrichasy/_packaging/sprout/nuget/v3/index.json"
@@ -62,7 +62,7 @@ $metadataArgument = if ($WindowsSdkVersion) { " -p:CsWinRTWindowsMetadata=$Windo
 $command = "call `"$vcvars`" $vcArchitecture >nul && dotnet publish `"$project`" -c Release -r win-$Architecture -o `"$payload`" -p:Platform=AnyCPU -p:SproutPackageFormat=None -p:WindowsPackageType=None -p:SproutAppxVersion=$Version -p:EnableLocalInference=false -p:CopyOutputSymbolsToPublishDirectory=false$metadataArgument"
 & $env:ComSpec /d /c $command
 if ($LASTEXITCODE -ne 0) { throw "Unpackaged NativeAOT publish failed ($LASTEXITCODE)." }
-foreach ($required in @('Rodel.MinecraftLauncher.App.exe', 'Assets\Backgrounds', 'Assets\BuiltInMods', 'Assets\AiMcp', 'Assets\Updates\install-update.ps1', 'Microsoft.WindowsAppRuntime.dll')) {
+foreach ($required in @('Rodel.MinecraftLauncher.App.exe', 'Assets\Backgrounds', 'Assets\AiMcp', 'Assets\Updates\install-update.ps1', 'Microsoft.WindowsAppRuntime.dll')) {
     if (-not (Test-Path -LiteralPath (Join-Path $payload $required))) { throw "Missing installer payload: $required" }
 }
 # Referenced projects can still copy their symbols even when the entry point's symbols are excluded.

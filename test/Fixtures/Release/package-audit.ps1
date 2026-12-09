@@ -4,7 +4,7 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $architecture = if ($Scenario -eq 'audit-x64') { 'x64' } else { 'arm64' }
 $root = Join-Path $Directory 'audit-source'
-foreach ($path in @('scripts', 'mods', 'src\Rodel.MinecraftLauncher.App\Strings\en',
+foreach ($path in @('scripts', 'src\Rodel.MinecraftLauncher.App\Strings\en',
         'src\Rodel.MinecraftLauncher.App\Assets\Backgrounds', 'src\Rodel.MinecraftLauncher.Core\Application\AI\ManagedMcp')) {
     $null = [IO.Directory]::CreateDirectory((Join-Path $root $path))
 }
@@ -14,8 +14,6 @@ foreach ($script in @('verify-release-package.ps1', 'build-filesystem-mcp.ps1'))
 $definitionPath = "src\Rodel.MinecraftLauncher.Core\Application\AI\ManagedMcp\components.win-$architecture.json"
 Copy-Item -LiteralPath (Join-Path $Repository $definitionPath) -Destination (Join-Path $root $definitionPath)
 $definition = Get-Content -LiteralPath (Join-Path $root $definitionPath) -Raw | ConvertFrom-Json -AsHashtable
-[IO.File]::WriteAllText((Join-Path $root 'mods\bundled-targets.props'),
-    '<Project><ItemGroup><BundledModAsset Include="26.3/fabric/rodel-ai.jar" /></ItemGroup></Project>')
 $wallpaper = [Text.Encoding]::UTF8.GetBytes('synthetic-wallpaper')
 [IO.File]::WriteAllBytes((Join-Path $root 'src\Rodel.MinecraftLauncher.App\Assets\Backgrounds\sample.jpg'), $wallpaper)
 $image = [byte[]]::new(128)
@@ -45,8 +43,6 @@ try {
     Add-Entry 'Rodel.MinecraftLauncher.App.exe' $image
     Add-Text 'resources.pri' 'synthetic-resources'
     Add-Entry 'Assets/Backgrounds/sample.jpg' $wallpaper
-    Add-Text 'Assets/BuiltInMods/26.3/fabric/rodel-ai.jar' 'synthetic-jar'
-    Add-Text 'Assets/BuiltInMods/catalog.json' '{"targets":[{"minecraftVersion":"26.3","loader":"fabric","modules":["rodel-ai"]}]}'
     $runtime = @{ schemaVersion = 1; platform = "win-$architecture"; components = @() }
     foreach ($component in $definition.components) {
         $record = [ordered]@{

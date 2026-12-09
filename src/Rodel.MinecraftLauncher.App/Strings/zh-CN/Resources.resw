@@ -2218,13 +2218,13 @@ Minecraft {2} · {3}</value></data>
   <data name="AiEffectsUnknownWarning" xml:space="preserve"><value>部分操作的结果无法确认。</value></data>
   <data name="AiEffectsVerificationWarning" xml:space="preserve"><value>无法核验操作结果。</value></data>
   <data name="ContentBundledAi" xml:space="preserve"><value>在暂停菜单与 AI 对话，或用 /rai 快速提问，共用启动器的模型配置。</value></data>
-  <data name="ContentBundledDependencies" xml:space="preserve"><value>按实例版本和加载器安装匹配的模组及所需依赖。</value></data>
-  <data name="ContentBundledIncompatible" xml:space="preserve"><value>当前实例没有匹配的内置模组包。已提供：{0}。</value></data>
+  <data name="ContentBundledDependencies" xml:space="preserve"><value>勾选要安装的模组或资源包，所需依赖将按实例版本与加载器自动补齐。</value></data>
+  <data name="ContentBundledIncompatible" xml:space="preserve"><value>当前实例没有匹配的开源目录包。已提供：{0}。</value></data>
   <data name="ContentBundledInstall" xml:space="preserve"><value>安装所选</value></data>
   <data name="ContentBundledInstalled" xml:space="preserve"><value>已安装</value></data>
-  <data name="ContentBundledLoading" xml:space="preserve"><value>正在读取内置模组…</value></data>
-  <data name="ContentBundledMods" xml:space="preserve"><value>内置模组</value></data>
-  <data name="ContentBundledReadFailed" xml:space="preserve"><value>无法读取内置模组：{0}</value></data>
+  <data name="ContentBundledLoading" xml:space="preserve"><value>正在加载开源目录…</value></data>
+  <data name="ContentBundledMods" xml:space="preserve"><value>开源目录</value></data>
+  <data name="ContentBundledReadFailed" xml:space="preserve"><value>无法加载开源目录：{0}</value></data>
   <data name="ContentBundledReplace" xml:space="preserve"><value>{0} → {1}</value></data>
   <data name="ContentBundledReroll" xml:space="preserve"><value>保留世界设置，用新种子重新开局；支持村庄出生与奖励箱。</value></data>
   <data name="LanguageChineseTraditional" xml:space="preserve"><value>繁體中文</value></data>
@@ -2791,4 +2791,12 @@ Minecraft {2} · {3}</value></data>
   <data name="LinkNoVersions" xml:space="preserve"><value>未找到本地版本，请选择包含 versions 的 .minecraft 目录。</value></data>
   <data name="LinkEmptyTitle" xml:space="preserve"><value>选择已有游戏目录</value></data>
   <data name="LinkEmptyDescription" xml:space="preserve"><value>使用上方的文件夹按钮，或粘贴 .minecraft 目录路径。</value></data>
+  <data name="ContentCatalogBack" xml:space="preserve"><value>返回</value></data>
+  <data name="ContentCatalogNotInstalled" xml:space="preserve"><value>未安装</value></data>
+  <data name="ContentCatalogUpdateAvailable" xml:space="preserve"><value>可更新</value></data>
+  <data name="ContentCatalogAutoDependencies" xml:space="preserve"><value>自动包含依赖：{0}</value></data>
+  <data name="ContentCatalogRequires" xml:space="preserve"><value>需要依赖：{0}</value></data>
+  <data name="ContentCatalogSelectedSummary" xml:space="preserve"><value>已选 {0} 项 · {1}</value></data>
+  <data name="ContentCatalogEmptyFilter" xml:space="preserve"><value>当前分类下没有适配此实例的项目。</value></data>
+  <data name="ContentCatalogRetry" xml:space="preserve"><value>重试</value></data>
 </root>

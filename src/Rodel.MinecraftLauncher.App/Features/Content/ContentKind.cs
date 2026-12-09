@@ -13,7 +13,8 @@ internal enum ContentViewMode
 {
     Installed,
     Worlds,
-    Screenshots
+    Screenshots,
+    Catalog
 }
 
 internal static class ContentKinds

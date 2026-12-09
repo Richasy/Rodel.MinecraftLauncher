@@ -36,6 +36,7 @@ internal sealed partial class ContentPage : Control
     private readonly ScrollView _onboardingScroll;
     internal WorldsPanel Worlds { get; }
     internal ScreenshotPanel Screenshots { get; }
+    internal RodelCatalogPanel Catalog { get; }
     private readonly Action _manageInstances;
     private readonly Action _create;
     private readonly Action _import;
@@ -49,7 +50,6 @@ internal sealed partial class ContentPage : Control
     private MenuFlyout? _toolsMenu;
     private InteractionNode? _searchReturnFocus;
     internal Window Window { get; }
-    internal Flyout BundledModsFlyout { get; }
     internal ContentDropTarget DropTarget { get; }
     internal System.Numerics.Vector2 SearchOffset { get; set; }
     internal event Action? SearchRowsChanged;
@@ -82,6 +82,7 @@ internal sealed partial class ContentPage : Control
             ShowWorldOperation,
             showWorldMap);
         Screenshots = new(this, client);
+        Catalog = new(this);
         _focus = new(window);
         DropTarget = new(this);
         _collection = new(this);
@@ -92,11 +93,6 @@ internal sealed partial class ContentPage : Control
         Home = home.State;
         Viewport = window.ClientSize;
         Query = string.Empty;
-        BundledModsFlyout = new Flyout(close => CreateBundledPicker(close))
-        {
-            Placement = PopupPlacement.BottomEdgeAlignedRight,
-            ShouldConstrainToRootBounds = true,
-        };
     }
 
     internal partial ContentState State { get; private set; }
@@ -111,6 +107,7 @@ internal sealed partial class ContentPage : Control
     internal bool WorldMode => ViewMode == ContentViewMode.Worlds;
     internal bool ScreenshotMode => ViewMode == ContentViewMode.Screenshots;
     internal bool InstalledMode => ViewMode == ContentViewMode.Installed;
+    internal bool CatalogMode => ViewMode == ContentViewMode.Catalog;
     internal partial ContentSortColumn SortColumn { get; private set; }
     internal partial bool SortDescending { get; private set; }
 
@@ -127,7 +124,8 @@ internal sealed partial class ContentPage : Control
     internal bool NoInstances => Home.InstancesLoaded && Home.InstanceLoadError.Length == 0 && Home.Instances.Count == 0;
     internal bool QueryActive => Query.Trim().Length > 0;
     internal bool CanChange => !SelectedInstanceDownloading && InstalledMode && HasTarget && State.InstanceId == Home.SelectedId && State.Kind == Kind && !State.Active && !State.Loading && !Home.Pending && !Home.CurrentLaunch.Busy && Home.LaunchObserved && Home.LaunchReadError.Length == 0;
-    internal bool CanDrop => !SelectedInstanceDownloading && _active && !ScreenshotMode && HasTarget && !State.Active && !_pickingFiles && (!WorldMode || Worlds.Writable) && !ModalPopup.IsOpen(Window);
+    internal bool CanInstallCatalog => !SelectedInstanceDownloading && CatalogMode && HasTarget && !State.Active && !Home.Pending && !Home.CurrentLaunch.Busy && Home.LaunchObserved && Home.LaunchReadError.Length == 0;
+    internal bool CanDrop => !SelectedInstanceDownloading && _active && !ScreenshotMode && !CatalogMode && HasTarget && !State.Active && !_pickingFiles && (!WorldMode || Worlds.Writable) && !ModalPopup.IsOpen(Window);
     internal bool CanCheckUpdates => !SelectedInstanceDownloading && HasTarget && InstalledMode && !State.Active && !State.Loading && State.InstanceId == Home.SelectedId && State.Kind == Kind;
     internal string ChangeBlocked => ScreenshotMode ? string.Empty : Home.LaunchReadError.Length > 0
         ? Resources.LaunchObservationFailed
@@ -235,7 +233,7 @@ internal sealed partial class ContentPage : Control
                             .MinHeight(40f)
                             .VAlign(VerticalAlignment.Center)
                             .Enabled(!State.Active && (!WorldMode || Worlds.Writable))
-                            .Visible(HasTarget)
+                            .Visible(HasTarget && !CatalogMode)
                             .Automation(new()
                             {
                                 Name = WorldMode ? Resources.WorldImport : Resources.ContentFromFiles,
@@ -359,7 +357,6 @@ internal sealed partial class ContentPage : Control
             _downloadPanel.Hide();
             _toolsMenu?.Hide();
             _popup?.Hide();
-            BundledModsFlyout.Hide();
             return;
         }
 
@@ -373,6 +370,8 @@ internal sealed partial class ContentPage : Control
 
         if (previous == State.InstanceId)
             _ = _controller.RefreshAsync();
+        if (CatalogMode && HasTarget)
+            _ = _controller.LoadCatalogAsync(Home.SelectedId, forceRefresh: false);
     }
 
     internal void ChooseInstance(int index)
@@ -387,7 +386,6 @@ internal sealed partial class ContentPage : Control
 
     internal void ChooseKind(ContentKind kind)
     {
-        BundledModsFlyout.Hide();
         if (State.Active || Screenshots.Busy || (Kind == kind && InstalledMode))
             return;
         Screenshots.Activate(false);
@@ -399,7 +397,6 @@ internal sealed partial class ContentPage : Control
 
     internal void ChooseWorlds()
     {
-        BundledModsFlyout.Hide();
         if (State.Active || Screenshots.Busy)
             return;
         Screenshots.Activate(false);
@@ -411,13 +408,44 @@ internal sealed partial class ContentPage : Control
 
     internal void ChooseScreenshots()
     {
-        BundledModsFlyout.Hide();
         if (State.Active || Screenshots.Busy) return;
         ViewMode = ContentViewMode.Screenshots;
         Dropping = false;
         _search.Suspend();
         _ = Screenshots.SelectAsync(Home.SelectedId, true);
         Screenshots.Activate(_active);
+    }
+
+    internal void ChooseCatalog()
+    {
+        if (State.Active || Screenshots.Busy || !HasTarget)
+            return;
+        Screenshots.Activate(false);
+        ViewMode = ContentViewMode.Catalog;
+        Dropping = false;
+        _ = _controller.LoadCatalogAsync(Home.SelectedId, forceRefresh: false);
+    }
+
+    internal void CloseCatalog()
+    {
+        if (State.Active || !CatalogMode)
+            return;
+        ViewMode = ContentViewMode.Installed;
+        _ = _controller.RefreshAsync();
+    }
+
+    internal void RefreshCatalog()
+    {
+        if (State.Active || !HasTarget)
+            return;
+        _ = _controller.LoadCatalogAsync(Home.SelectedId, forceRefresh: true);
+    }
+
+    internal void InstallCatalogItems(IReadOnlyList<string> modIds)
+    {
+        if (!CanInstallCatalog || modIds.Count == 0)
+            return;
+        _ = _controller.InstallBundledModsAsync(Home.SelectedId, modIds);
     }
 
     internal void ChangeQuery(string query)
@@ -453,6 +481,8 @@ internal sealed partial class ContentPage : Control
         _ = _controller.RefreshAsync();
         if (WorldMode)
             _ = Worlds.SelectAsync(Home.SelectedId, force: true);
+        if (CatalogMode && HasTarget)
+            _ = _controller.LoadCatalogAsync(Home.SelectedId, forceRefresh: true);
         if (_searchOpen)
             _ = _search.SearchAsync(Home.SelectedId, SearchKind, Query);
     }
@@ -462,8 +492,6 @@ internal sealed partial class ContentPage : Control
     private void OnHomeChanged(HomePageState state)
     {
         SelectedInstanceDownloading = _downloads.HasActive(state.SelectedId);
-        if (Home.SelectedId != state.SelectedId)
-            BundledModsFlyout.Hide();
         if (!ReferenceEquals(Home.Instances, state.Instances) || Home.InstancesLoaded != state.InstancesLoaded || Home.SelectedId != state.SelectedId || Home.Pending != state.Pending || Home.CurrentLaunch.Busy != state.CurrentLaunch.Busy || Home.Details != state.Details || Home.LaunchObserved != state.LaunchObserved || Home.LaunchReadError != state.LaunchReadError || Home.InstanceLoadError != state.InstanceLoadError)
         {
             Home = state;
@@ -481,6 +509,8 @@ internal sealed partial class ContentPage : Control
         if (WorldMode)
             _ = Worlds.SelectAsync(id);
         _ = _controller.SelectAsync(id, Kind);
+        if (CatalogMode)
+            _ = _controller.LoadCatalogAsync(id, forceRefresh: false);
         if (Online.InstanceId != id)
         {
             if (_searchOpen)
@@ -690,27 +720,6 @@ internal sealed partial class ContentPage : Control
             if (!_disposed && !ModalPopup.IsOpen(Window))
                 _focus.Request(this, returnFocus);
         }
-    }
-
-    private BundledModsPicker CreateBundledPicker(Action close)
-    {
-        var instanceId = Home.SelectedId;
-        return new BundledModsPicker(State.BundledMods, State.BundledModsError, selected =>
-            {
-                var modIds = selected.ToArray();
-                // Keep the invoked popup node alive until its native accessibility action returns.
-                Window.RequestAnimationFrame(frame =>
-                    {
-                        if (_disposed || !CanChange || Home.SelectedId != instanceId)
-                        {
-                            close();
-                            return;
-                        }
-
-                        close();
-                        _ = _controller.InstallBundledModsAsync(instanceId, modIds);
-                    });
-            });
     }
 
     private void ShowWorldOperation(WorldAction action, WorldItem? world, string? source)
@@ -990,6 +999,7 @@ internal sealed partial class ContentPage : Control
     private void OnChanged(ContentState state)
     {
         State = state;
+        Catalog.SyncState(state);
         SearchRowsChanged?.Invoke();
     }
 
@@ -1040,7 +1050,6 @@ internal sealed partial class ContentPage : Control
         _downloads.Dispose();
         _popup?.Hide();
         _focus.Dispose();
-        BundledModsFlyout.Hide();
         base.OnDispose();
     }
 }

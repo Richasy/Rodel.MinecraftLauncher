@@ -130,14 +130,6 @@ jobs:
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: '17'
-      - uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: '21'
-      - uses: actions/setup-java@v5
-        with:
-          distribution: temurin
           java-version: '25'
       - name: Prepare isolated pinned Rust for the ARM64 filesystem MCP
         if: matrix.architecture == 'arm64'
@@ -192,10 +184,10 @@ jobs:
             throw 'Configure the SPROUT_AZURE_READ_PAT Actions secret with Packaging Read access.'
           }
           $env:NuGetPackageSourceCredentials_sprout = "Username=build;Password=$env:SPROUT_AZURE_READ_PAT;ValidAuthenticationTypes=Basic"
-          [Environment]::SetEnvironmentVariable('ORG_GRADLE_PROJECT_org.gradle.java.installations.fromEnv', 'JAVA_HOME_8_X64,JAVA_HOME_17_X64,JAVA_HOME_21_X64,JAVA_HOME_25_X64')
+          [Environment]::SetEnvironmentVariable('ORG_GRADLE_PROJECT_org.gradle.java.installations.fromEnv', 'JAVA_HOME_8_X64,JAVA_HOME_25_X64')
           .\scripts\package-exe.ps1 -Version $env:RELEASE_VERSION -Architecture $env:RELEASE_ARCHITECTURE `
             -Compiler $env:INNO_SETUP_COMPILER -JavaHome $env:JAVA_HOME_25_X64 `
-            -LegacyJavaHome $env:JAVA_HOME_21_X64 -ObservationJavaHome $env:JAVA_HOME_8_X64
+            -ObservationJavaHome $env:JAVA_HOME_8_X64
       - name: Upload the installer and SHA256 checksum
         uses: actions/upload-artifact@v4
         with:

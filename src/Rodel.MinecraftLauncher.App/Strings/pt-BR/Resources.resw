@@ -5640,10 +5640,10 @@ Saúde: {4:0.0} · Tempo: {5} ticks</value>
     <value>Converse com a IA pelo menu de pausa ou por /rai, usando os modelos configurados no launcher.</value>
   </data>
   <data name="ContentBundledDependencies" xml:space="preserve">
-    <value>Os mods e as dependências são selecionados conforme a versão e o carregador desta instância.</value>
+    <value>Selecione mods ou pacotes de recursos para instalar; dependências compatíveis são incluídas automaticamente.</value>
   </data>
   <data name="ContentBundledIncompatible" xml:space="preserve">
-    <value>Nenhum pacote integrado corresponde a esta instância. Disponíveis: {0}.</value>
+    <value>Nenhum pacote do catálogo corresponde a esta instância. Disponível: {0}.</value>
   </data>
   <data name="ContentBundledInstall" xml:space="preserve">
     <value>Instalação selecionada</value>
@@ -5652,13 +5652,13 @@ Saúde: {4:0.0} · Tempo: {5} ticks</value>
     <value>Instalado</value>
   </data>
   <data name="ContentBundledLoading" xml:space="preserve">
-    <value>Lendo mods integrados…</value>
+    <value>Carregando catálogo open source…</value>
   </data>
   <data name="ContentBundledMods" xml:space="preserve">
-    <value>Mods integrados</value>
+    <value>Catálogo open source</value>
   </data>
   <data name="ContentBundledReadFailed" xml:space="preserve">
-    <value>Não foi possível ler mods integrados: {0}</value>
+    <value>Não foi possível carregar o catálogo open source: {0}</value>
   </data>
   <data name="ContentBundledReplace" xml:space="preserve">
     <value>{0} → {1}</value>
@@ -6254,4 +6254,12 @@ Detalhes: {1}</value></data>
   <data name="LinkNoVersions" xml:space="preserve"><value>Nenhuma versão local. Selecione a pasta .minecraft que contém versions.</value></data>
   <data name="LinkEmptyTitle" xml:space="preserve"><value>Escolha uma pasta de jogo existente</value></data>
   <data name="LinkEmptyDescription" xml:space="preserve"><value>Use o botão de pasta acima ou cole o caminho da pasta .minecraft.</value></data>
+  <data name="ContentCatalogBack" xml:space="preserve"><value>Voltar</value></data>
+  <data name="ContentCatalogNotInstalled" xml:space="preserve"><value>Não instalado</value></data>
+  <data name="ContentCatalogUpdateAvailable" xml:space="preserve"><value>Atualização disponível</value></data>
+  <data name="ContentCatalogAutoDependencies" xml:space="preserve"><value>Dependências incluídas automaticamente: {0}</value></data>
+  <data name="ContentCatalogRequires" xml:space="preserve"><value>Requer: {0}</value></data>
+  <data name="ContentCatalogSelectedSummary" xml:space="preserve"><value>{0} selecionado(s) · {1}</value></data>
+  <data name="ContentCatalogEmptyFilter" xml:space="preserve"><value>Nenhum item desta categoria corresponde a esta instância.</value></data>
+  <data name="ContentCatalogRetry" xml:space="preserve"><value>Tentar novamente</value></data>
 </root>

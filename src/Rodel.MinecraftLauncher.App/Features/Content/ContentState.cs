@@ -84,6 +84,7 @@ internal sealed record ContentState
     internal bool Loading { get; init; }
     internal bool Active { get; init; }
     internal bool InlineChange { get; init; }
+    internal bool CatalogLoading { get; init; }
     internal BundledModCatalog? BundledMods { get; init; }
     internal string BundledModsError { get; init; } = string.Empty;
     internal bool CancelRequested { get; init; }
@@ -96,6 +97,7 @@ internal sealed record ContentState
     internal string OperationInstance { get; init; } = string.Empty;
     internal ContentKind OperationKind { get; init; }
     internal bool WorldOperation { get; init; }
+    internal bool CatalogOperation { get; init; }
     internal ContentResult? Result { get; init; }
     internal JsonObject? Failure { get; init; }
     internal JobStatus? Job { get; init; }
@@ -112,7 +114,7 @@ internal sealed record ContentState
         ["failure"] = Failure?.DeepClone(),
         ["job"] = Job is null ? null : JsonSerializer.SerializeToNode(Job, ApplicationJsonContext.Job),
     }.ToJsonString(new() { WriteIndented = true });
-    private string OperationCaption => string.Format(Resources.ContentTargetContext, OperationInstance, WorldOperation ? Resources.ContentWorlds : OperationKind.Title());
+    private string OperationCaption => string.Format(Resources.ContentTargetContext, OperationInstance, CatalogOperation ? Resources.ContentBundledMods : WorldOperation ? Resources.ContentWorlds : OperationKind.Title());
     internal string Status => Active
         ? CancelRequested
         ? Resources.LaunchCanceling

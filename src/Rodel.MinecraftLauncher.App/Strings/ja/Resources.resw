@@ -5626,10 +5626,10 @@ Minecraft {2} · {3}</value>
     <value>一時停止メニューや /rai から AI に質問。ランチャーのモデル設定を共有します。</value>
   </data>
   <data name="ContentBundledDependencies" xml:space="preserve">
-    <value>インスタンスのゲームバージョンとローダーに合うMODと依存関係を選択します。</value>
+    <value>インストールするMODまたはリソースパックを選択してください。必要な依存関係は自動で含まれます。</value>
   </data>
   <data name="ContentBundledIncompatible" xml:space="preserve">
-    <value>このインスタンスに対応する内蔵パッケージがありません。対応環境：{0}。</value>
+    <value>このインスタンスに一致するカタログパッケージはありません。利用可能: {0}。</value>
   </data>
   <data name="ContentBundledInstall" xml:space="preserve">
     <value>インストールを選択しました</value>
@@ -5638,13 +5638,13 @@ Minecraft {2} · {3}</value>
     <value>インストール済み</value>
   </data>
   <data name="ContentBundledLoading" xml:space="preserve">
-    <value>組み込み MOD を読み取り中…</value>
+    <value>オープンソースカタログを読み込んでいます…</value>
   </data>
   <data name="ContentBundledMods" xml:space="preserve">
-    <value>内蔵MOD</value>
+    <value>オープンソースカタログ</value>
   </data>
   <data name="ContentBundledReadFailed" xml:space="preserve">
-    <value>組み込み MOD を読み取れませんでした: {0}</value>
+    <value>オープンソースカタログを読み込めませんでした: {0}</value>
   </data>
   <data name="ContentBundledReplace" xml:space="preserve">
     <value>{0} → {1}</value>
@@ -6240,4 +6240,12 @@ Minecraft {2} · {3}</value>
   <data name="LinkNoVersions" xml:space="preserve"><value>ローカルバージョンがありません。versions を含む .minecraft を選んでください。</value></data>
   <data name="LinkEmptyTitle" xml:space="preserve"><value>既存のゲームフォルダーを選択</value></data>
   <data name="LinkEmptyDescription" xml:space="preserve"><value>上のフォルダーボタンを使うか、.minecraft フォルダーのパスを貼り付けてください。</value></data>
+  <data name="ContentCatalogBack" xml:space="preserve"><value>戻る</value></data>
+  <data name="ContentCatalogNotInstalled" xml:space="preserve"><value>未インストール</value></data>
+  <data name="ContentCatalogUpdateAvailable" xml:space="preserve"><value>更新あり</value></data>
+  <data name="ContentCatalogAutoDependencies" xml:space="preserve"><value>自動追加される依存関係: {0}</value></data>
+  <data name="ContentCatalogRequires" xml:space="preserve"><value>必要: {0}</value></data>
+  <data name="ContentCatalogSelectedSummary" xml:space="preserve"><value>{0} 件選択中 · {1}</value></data>
+  <data name="ContentCatalogEmptyFilter" xml:space="preserve"><value>このカテゴリに該当する項目はありません。</value></data>
+  <data name="ContentCatalogRetry" xml:space="preserve"><value>再試行</value></data>
 </root>

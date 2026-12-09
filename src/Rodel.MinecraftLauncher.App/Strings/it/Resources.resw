@@ -5640,10 +5640,10 @@ Salute: {4:0.0} · Ora: {5} tick</value>
     <value>Chatta con l’IA dal menu di pausa o tramite /rai, con i modelli configurati nel launcher.</value>
   </data>
   <data name="ContentBundledDependencies" xml:space="preserve">
-    <value>Le mod e le dipendenze sono selezionate in base alla versione e al loader di questa istanza.</value>
+    <value>Seleziona mod o pacchetti di risorse da installare; le dipendenze compatibili vengono incluse automaticamente.</value>
   </data>
   <data name="ContentBundledIncompatible" xml:space="preserve">
-    <value>Nessun pacchetto integrato corrisponde a questa istanza. Disponibili: {0}.</value>
+    <value>Nessun pacchetto del catalogo corrisponde a questa istanza. Disponibili: {0}.</value>
   </data>
   <data name="ContentBundledInstall" xml:space="preserve">
     <value>Installazione selezionata</value>
@@ -5652,13 +5652,13 @@ Salute: {4:0.0} · Ora: {5} tick</value>
     <value>Installato</value>
   </data>
   <data name="ContentBundledLoading" xml:space="preserve">
-    <value>Lettura delle mod integrate…</value>
+    <value>Caricamento del catalogo open source…</value>
   </data>
   <data name="ContentBundledMods" xml:space="preserve">
-    <value>Mod integrate</value>
+    <value>Catalogo open source</value>
   </data>
   <data name="ContentBundledReadFailed" xml:space="preserve">
-    <value>Impossibile leggere le mod integrate: {0}</value>
+    <value>Impossibile caricare il catalogo open source: {0}</value>
   </data>
   <data name="ContentBundledReplace" xml:space="preserve">
     <value>{0} → {1}</value>
@@ -6254,4 +6254,12 @@ Dettagli: {1}</value></data>
   <data name="LinkNoVersions" xml:space="preserve"><value>Nessuna versione locale. Seleziona la cartella .minecraft contenente versions.</value></data>
   <data name="LinkEmptyTitle" xml:space="preserve"><value>Scegli una cartella di gioco esistente</value></data>
   <data name="LinkEmptyDescription" xml:space="preserve"><value>Usa il pulsante della cartella in alto o incolla il percorso della cartella .minecraft.</value></data>
+  <data name="ContentCatalogBack" xml:space="preserve"><value>Indietro</value></data>
+  <data name="ContentCatalogNotInstalled" xml:space="preserve"><value>Non installato</value></data>
+  <data name="ContentCatalogUpdateAvailable" xml:space="preserve"><value>Aggiornamento disponibile</value></data>
+  <data name="ContentCatalogAutoDependencies" xml:space="preserve"><value>Dipendenze incluse automaticamente: {0}</value></data>
+  <data name="ContentCatalogRequires" xml:space="preserve"><value>Richiede: {0}</value></data>
+  <data name="ContentCatalogSelectedSummary" xml:space="preserve"><value>{0} selezionato/i · {1}</value></data>
+  <data name="ContentCatalogEmptyFilter" xml:space="preserve"><value>Nessun elemento di questa categoria corrisponde a questa istanza.</value></data>
+  <data name="ContentCatalogRetry" xml:space="preserve"><value>Riprova</value></data>
 </root>

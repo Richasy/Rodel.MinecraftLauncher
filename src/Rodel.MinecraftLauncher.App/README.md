@@ -4,11 +4,11 @@
 
 ## 构建与运行
 
-需要Windows、根global.json指定的.NET SDK、Windows SDK与NativeAOT C++构建工具，以及用于构建内置模组的JDK25或更新版本。Sprout正式版本及包源以[工程配置](Rodel.MinecraftLauncher.App.csproj)和根[NuGet.Config](../../NuGet.Config)为准；还原时需具有该Azure包源的访问权限。Core内部模型依赖来自已固定的`external\Rodel.Inference`源码submodule，克隆后先执行`git submodule update --init --recursive`。
+需要Windows、根global.json指定的.NET SDK、Windows SDK与NativeAOT C++构建工具，以及用于构建种子适配器与游戏桥的JDK25或更新版本。Sprout正式版本及包源以[工程配置](Rodel.MinecraftLauncher.App.csproj)和根[NuGet.Config](../../NuGet.Config)为准；还原时需具有该Azure包源的访问权限。Core内部模型依赖来自已固定的`external\Rodel.Inference`源码submodule，克隆后先执行`git submodule update --init --recursive`。
 
 正式Sprout引用及相关测试工程使用同一固定发布版本，以工程中的PackageReference为准，不在此重复维护版本号。构建使用已声明的包依赖，不自动导入本地联调目标或开发者专属路径。
 
-内置模组和种子适配器的构建还需要JDK25或更新版本。构建脚本依次检查`JAVA_HOME`、`PATH`中的`javac`、用户的`.jdks`与Program Files下的Java/Eclipse Adoptium/Microsoft安装目录，跳过失效或过旧候选；不会修改系统环境变量。也可用`BundledModsJavaHome`、`SeedExplorerJavaHome`及`GameBridgeJavaHome`显式指定；显式目录无效时直接报错，不偷偷改用另一套JDK。种子构建未单独指定时沿用`BundledModsJavaHome`。
+种子适配器和游戏桥的构建还需要JDK25或更新版本（及用于历史观测代理的JDK8）。构建脚本依次检查`JAVA_HOME`、`PATH`中的`javac`、用户的`.jdks`与Program Files下的Java/Eclipse Adoptium/Microsoft安装目录，跳过失效或过旧候选；不会修改系统环境变量。也可用`SeedExplorerJavaHome`、`GameBridgeJavaHome`及`GameObservationJavaHome`显式指定；显式目录无效时直接报错，不偷偷改用另一套JDK。开源模组与资源包目录已改为在线按需从 GitHub Releases 下载，不再随启动器离线编译打包。
 
 在仓库根目录运行：
 

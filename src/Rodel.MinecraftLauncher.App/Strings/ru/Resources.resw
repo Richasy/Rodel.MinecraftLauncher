@@ -5629,10 +5629,10 @@ Minecraft {2} · {3}</value>
     <value>Общайтесь с ИИ в меню паузы или через /rai, используя настройки моделей лаунчера.</value>
   </data>
   <data name="ContentBundledDependencies" xml:space="preserve">
-    <value>Моды и зависимости выбираются по версии игры и загрузчику этого экземпляра.</value>
+    <value>Выберите моды или наборы ресурсов для установки; нужные зависимости добавятся автоматически.</value>
   </data>
   <data name="ContentBundledIncompatible" xml:space="preserve">
-    <value>Для этого экземпляра нет подходящего встроенного пакета. Доступны: {0}.</value>
+    <value>Нет пакетов каталога, совместимых с этим экземпляром. Доступно: {0}.</value>
   </data>
   <data name="ContentBundledInstall" xml:space="preserve">
     <value>Установить выбрано</value>
@@ -5641,13 +5641,13 @@ Minecraft {2} · {3}</value>
     <value>Установлено</value>
   </data>
   <data name="ContentBundledLoading" xml:space="preserve">
-    <value>Чтение встроенных модов…</value>
+    <value>Загрузка каталога с открытым кодом…</value>
   </data>
   <data name="ContentBundledMods" xml:space="preserve">
-    <value>Встроенные моды</value>
+    <value>Каталог с открытым кодом</value>
   </data>
   <data name="ContentBundledReadFailed" xml:space="preserve">
-    <value>Не удалось прочитать встроенные моды: {0}</value>
+    <value>Не удалось загрузить каталог: {0}</value>
   </data>
   <data name="ContentBundledReplace" xml:space="preserve">
     <value>{0} → {1}</value>
@@ -6243,4 +6243,12 @@ Minecraft {2} · {3}</value>
   <data name="LinkNoVersions" xml:space="preserve"><value>Локальные версии не найдены. Выберите папку .minecraft с versions.</value></data>
   <data name="LinkEmptyTitle" xml:space="preserve"><value>Выберите существующую папку игры</value></data>
   <data name="LinkEmptyDescription" xml:space="preserve"><value>Нажмите кнопку папки выше или вставьте путь к папке .minecraft.</value></data>
+  <data name="ContentCatalogBack" xml:space="preserve"><value>Назад</value></data>
+  <data name="ContentCatalogNotInstalled" xml:space="preserve"><value>Не установлено</value></data>
+  <data name="ContentCatalogUpdateAvailable" xml:space="preserve"><value>Доступно обновление</value></data>
+  <data name="ContentCatalogAutoDependencies" xml:space="preserve"><value>Автоматические зависимости: {0}</value></data>
+  <data name="ContentCatalogRequires" xml:space="preserve"><value>Требуется: {0}</value></data>
+  <data name="ContentCatalogSelectedSummary" xml:space="preserve"><value>Выбрано: {0} · {1}</value></data>
+  <data name="ContentCatalogEmptyFilter" xml:space="preserve"><value>В этой категории нет элементов для данного экземпляра.</value></data>
+  <data name="ContentCatalogRetry" xml:space="preserve"><value>Повторить</value></data>
 </root>

@@ -1,8 +1,0 @@
-{
-  "required": true,
-  "package": "dev.richasy.worldreroll.mixin",
-  "compatibilityLevel": "JAVA_25",
-  "mixins": ["VillageTicketMixin", "VillageServerMixin", "VillagePlayerMixin"],
-  "client": ["WorldTabMixin", "CreateWorldScreenMixin"],
-  "injectors": {"defaultRequire": 1}
-}

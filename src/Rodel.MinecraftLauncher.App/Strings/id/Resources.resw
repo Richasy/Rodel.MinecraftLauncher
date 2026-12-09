@@ -5634,10 +5634,10 @@ Kesehatan: {4:0.0} · Waktu: {5} berdetak</value>
     <value>Mengobrol dengan AI dari menu jeda atau melalui /rai, memakai pengaturan model peluncur.</value>
   </data>
   <data name="ContentBundledDependencies" xml:space="preserve">
-    <value>Mod dan dependensi dipilih sesuai versi game dan pemuat instans ini.</value>
+    <value>Pilih mod atau paket sumber daya untuk dipasang; dependensi yang cocok disertakan secara otomatis.</value>
   </data>
   <data name="ContentBundledIncompatible" xml:space="preserve">
-    <value>Tidak ada paket bawaan yang cocok dengan instans ini. Tersedia: {0}.</value>
+    <value>Tidak ada paket katalog yang cocok dengan instans ini. Tersedia: {0}.</value>
   </data>
   <data name="ContentBundledInstall" xml:space="preserve">
     <value>Instal dipilih</value>
@@ -5646,13 +5646,13 @@ Kesehatan: {4:0.0} · Waktu: {5} berdetak</value>
     <value>Terpasang</value>
   </data>
   <data name="ContentBundledLoading" xml:space="preserve">
-    <value>Membaca mod bawaan…</value>
+    <value>Memuat katalog sumber terbuka…</value>
   </data>
   <data name="ContentBundledMods" xml:space="preserve">
-    <value>Mod bawaan</value>
+    <value>Katalog sumber terbuka</value>
   </data>
   <data name="ContentBundledReadFailed" xml:space="preserve">
-    <value>Tidak dapat membaca mod bawaan: {0}</value>
+    <value>Gagal memuat katalog sumber terbuka: {0}</value>
   </data>
   <data name="ContentBundledReplace" xml:space="preserve">
     <value>{0} → {1}</value>
@@ -6248,4 +6248,12 @@ Detail: {1}</value></data>
   <data name="LinkNoVersions" xml:space="preserve"><value>Tidak ada versi lokal. Pilih folder .minecraft yang berisi versions.</value></data>
   <data name="LinkEmptyTitle" xml:space="preserve"><value>Pilih folder game yang sudah ada</value></data>
   <data name="LinkEmptyDescription" xml:space="preserve"><value>Gunakan tombol folder di atas atau tempel jalur folder .minecraft.</value></data>
+  <data name="ContentCatalogBack" xml:space="preserve"><value>Kembali</value></data>
+  <data name="ContentCatalogNotInstalled" xml:space="preserve"><value>Belum terpasang</value></data>
+  <data name="ContentCatalogUpdateAvailable" xml:space="preserve"><value>Pembaruan tersedia</value></data>
+  <data name="ContentCatalogAutoDependencies" xml:space="preserve"><value>Dependensi otomatis: {0}</value></data>
+  <data name="ContentCatalogRequires" xml:space="preserve"><value>Memerlukan: {0}</value></data>
+  <data name="ContentCatalogSelectedSummary" xml:space="preserve"><value>{0} dipilih · {1}</value></data>
+  <data name="ContentCatalogEmptyFilter" xml:space="preserve"><value>Tidak ada item di kategori ini yang cocok dengan instans ini.</value></data>
+  <data name="ContentCatalogRetry" xml:space="preserve"><value>Coba lagi</value></data>
 </root>

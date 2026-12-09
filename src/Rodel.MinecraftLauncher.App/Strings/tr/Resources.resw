@@ -5625,10 +5625,10 @@ Sağlık: {4:0.0} · Zaman: {5} işaretler</value>
     <value>Duraklatma menüsünde veya /rai ile yapay zekâya sorun; başlatıcının model ayarlarını kullanır.</value>
   </data>
   <data name="ContentBundledDependencies" xml:space="preserve">
-    <value>Modlar ve bağımlılıklar bu örneğin oyun sürümüne ve yükleyicisine göre seçilir.</value>
+    <value>Yüklenecek modları veya kaynak paketlerini seçin; gerekli bağımlılıklar otomatik eklenir.</value>
   </data>
   <data name="ContentBundledIncompatible" xml:space="preserve">
-    <value>Bu örneğe uygun yerleşik paket yok. Kullanılabilir: {0}.</value>
+    <value>Bu örnekle eşleşen katalog paketi yok. Mevcut: {0}.</value>
   </data>
   <data name="ContentBundledInstall" xml:space="preserve">
     <value>Seçileni yükle</value>
@@ -5637,13 +5637,13 @@ Sağlık: {4:0.0} · Zaman: {5} işaretler</value>
     <value>Yüklendi</value>
   </data>
   <data name="ContentBundledLoading" xml:space="preserve">
-    <value>Yerleşik modlar okunuyor…</value>
+    <value>Açık kaynak kataloğu yükleniyor…</value>
   </data>
   <data name="ContentBundledMods" xml:space="preserve">
-    <value>Yerleşik modlar</value>
+    <value>Açık kaynak kataloğu</value>
   </data>
   <data name="ContentBundledReadFailed" xml:space="preserve">
-    <value>Yerleşik modlar okunamadı: {0}</value>
+    <value>Açık kaynak kataloğu yüklenemedi: {0}</value>
   </data>
   <data name="ContentBundledReplace" xml:space="preserve">
     <value>{0} → {1}</value>
@@ -6239,4 +6239,12 @@ Ayrıntılar: {1}</value></data>
   <data name="LinkNoVersions" xml:space="preserve"><value>Yerel sürüm bulunamadı. versions içeren .minecraft klasörünü seçin.</value></data>
   <data name="LinkEmptyTitle" xml:space="preserve"><value>Mevcut oyun klasörünü seçin</value></data>
   <data name="LinkEmptyDescription" xml:space="preserve"><value>Yukarıdaki klasör düğmesini kullanın veya .minecraft klasörünün yolunu yapıştırın.</value></data>
+  <data name="ContentCatalogBack" xml:space="preserve"><value>Geri</value></data>
+  <data name="ContentCatalogNotInstalled" xml:space="preserve"><value>Yüklü değil</value></data>
+  <data name="ContentCatalogUpdateAvailable" xml:space="preserve"><value>Güncelleme var</value></data>
+  <data name="ContentCatalogAutoDependencies" xml:space="preserve"><value>Otomatik eklenen bağımlılıklar: {0}</value></data>
+  <data name="ContentCatalogRequires" xml:space="preserve"><value>Gerektirir: {0}</value></data>
+  <data name="ContentCatalogSelectedSummary" xml:space="preserve"><value>{0} seçili · {1}</value></data>
+  <data name="ContentCatalogEmptyFilter" xml:space="preserve"><value>Bu kategoride bu örnekle eşleşen öğe yok.</value></data>
+  <data name="ContentCatalogRetry" xml:space="preserve"><value>Yeniden dene</value></data>
 </root>

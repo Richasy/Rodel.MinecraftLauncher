@@ -5625,10 +5625,10 @@ Minecraft {2} · {3}</value>
     <value>在暫停選單與 AI 對話，或用 /rai 快速提問，共用啟動器的模型設定。</value>
   </data>
   <data name="ContentBundledDependencies" xml:space="preserve">
-    <value>依實例版本與載入器安裝相符的模組及所需依賴。</value>
+    <value>勾選要安裝的模組或資源包，所需相依項目將依實例版本與載入器自動補齊。</value>
   </data>
   <data name="ContentBundledIncompatible" xml:space="preserve">
-    <value>目前實例沒有相符的內建模組套件。已提供：{0}。</value>
+    <value>目前實例沒有相符的開源目錄套件。已提供：{0}。</value>
   </data>
   <data name="ContentBundledInstall" xml:space="preserve">
     <value>安裝所選</value>
@@ -5637,13 +5637,13 @@ Minecraft {2} · {3}</value>
     <value>已安装</value>
   </data>
   <data name="ContentBundledLoading" xml:space="preserve">
-    <value>正在讀取內建模組…</value>
+    <value>正在載入開源目錄…</value>
   </data>
   <data name="ContentBundledMods" xml:space="preserve">
-    <value>内置模组</value>
+    <value>開源目錄</value>
   </data>
   <data name="ContentBundledReadFailed" xml:space="preserve">
-    <value>无法读取内置模组：{0}</value>
+    <value>無法載入開源目錄：{0}</value>
   </data>
   <data name="ContentBundledReplace" xml:space="preserve">
     <value>{0} → {1}</value>
@@ -6239,4 +6239,12 @@ Minecraft {2} · {3}</value>
   <data name="LinkNoVersions" xml:space="preserve"><value>找不到本機版本，請選擇包含 versions 的 .minecraft 目錄。</value></data>
   <data name="LinkEmptyTitle" xml:space="preserve"><value>選擇既有遊戲目錄</value></data>
   <data name="LinkEmptyDescription" xml:space="preserve"><value>使用上方的資料夾按鈕，或貼上 .minecraft 目錄路徑。</value></data>
+  <data name="ContentCatalogBack" xml:space="preserve"><value>返回</value></data>
+  <data name="ContentCatalogNotInstalled" xml:space="preserve"><value>未安裝</value></data>
+  <data name="ContentCatalogUpdateAvailable" xml:space="preserve"><value>可更新</value></data>
+  <data name="ContentCatalogAutoDependencies" xml:space="preserve"><value>自動包含相依項目：{0}</value></data>
+  <data name="ContentCatalogRequires" xml:space="preserve"><value>需要相依項目：{0}</value></data>
+  <data name="ContentCatalogSelectedSummary" xml:space="preserve"><value>已選 {0} 項 · {1}</value></data>
+  <data name="ContentCatalogEmptyFilter" xml:space="preserve"><value>目前分類下沒有相容於此實例的項目。</value></data>
+  <data name="ContentCatalogRetry" xml:space="preserve"><value>重試</value></data>
 </root>

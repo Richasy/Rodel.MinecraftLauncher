@@ -18,9 +18,9 @@
 
 `Installation.GetVersionsAsync(offline, cancellationToken, refresh)` 共享按缓存目录/来源区分的六小时内存/磁盘目录，有进程内并发合并、跨进程资源锁及失败保留。`Packs.StageManualFileAsync` 只复制明确缺失条目到私有暂存区，现有 complete 才验证/发布。`Packs.ExportAsync(..., forMultiplayer: true)` 使用共享配置与可分发引用的导出配置，不携带玩家世界、个人设置或无来源本地模组，缺件由结果明确报告。
 
-内置模组由`LauncherClient.GetBundledModsAsync`读取随包版本、实际加载器与实例状态，`ReviewBundledModsAsync`冻结所选ID、依赖及内容基线；提交复用`ApplyContentReviewAsync`和`ApplyContentReviewTask`。Core从`Assets/BuiltInMods/<Minecraft>/<loader>`及`catalog.json`读取已登记的包，全程不访问社区。Rodel UI 已撤出内置目录，其它随包模组不得声明对它的依赖。既有玩家安装不自动卸载。唯一登记源是`mods/bundled-targets.props`；按真实继承元数据选取精确组合，缺少组合时返回可用`RuntimeTargets`，不安装猜测的默认包。Fabric、Quilt、Forge、NeoForge范围见[兼容矩阵](../mods/COMPATIBILITY.md)。原生ID、依赖及哈希来自同一内容扫描器，改名/禁用旧包替换与恢复复用内容事务；提交复核运行环境，加载器切换会使原审核失效。普通在线更新跳过`platform=builtin`，保留Fabric API须同时满足版本及Minecraft声明。
+开源模组与资源包目录由`LauncherClient.GetBundledModsAsync`在线拉取 GitHub Releases 的静态 `catalog.json`（默认 `https://github.com/Richasy/Rodel.MinecraftMods/releases/latest/download/catalog.json`，支持 `RODEL_MODS_CATALOG_SOURCE` 或 `LauncherPaths.ModsCatalogSource` 覆盖，带 ETag `If-None-Match` / `304 Not Modified` 磁盘缓存与离线回退）并结合实例实际加载器与已安装内容计算未安装/可更新/已安装状态。`ReviewBundledModsAsync`冻结所选条目（支持同时跨 `mods` 与 `resourcepacks` 选择）、递归必选依赖闭包及当前库存指纹；提交复用`ApplyContentReviewAsync`和`ApplyContentReviewTask`，经`DownloadService`流式下载并执行 SHA-1、SHA-256、文件长度及归档身份校验后再走内容事务原子落盘。
 
-只读目录使用按游戏目标共享的进程内随包元数据缓存，调用方取消等待不会取消其他读取者；实例安装/启用状态每次实际读取。App在内容页准备目录，展开选择器不再调用Core或读盘。审核及提交继续重新读取实际随包文件、计算指纹，不将浏览缓存作为写入许可或来源完整性证据。
+按真实继承元数据选取精确组合，缺少组合时返回可用`RuntimeTargets`，不安装猜测的默认包。原生ID、依赖及哈希来自同一内容扫描器，改名/禁用旧包与资源包替换及恢复复用内容事务，同时兼容从旧版 `platform=builtin` 到 `platform=rodel-catalog` 的无感升级；提交复核运行环境，加载器切换会使原审核失效。普通社区在线更新跳过 `platform=rodel-catalog` 与 `platform=builtin`，保留兼容的共享依赖（如 Fabric API、Sodium、Rodel UI Runtime）须同时满足版本及 Minecraft 声明。
 
 故障修复入口：`LauncherClient.Repairs.CreateAsync(AiRepairCreate)`固定实例与故障运行/任务，`InspectAsync/PlanAsync/ApplyAsync/VerifyAsync/RestoreAsync`读取、冻结及执行同一修复记录。`LauncherClient.Assistant.StartRepairAsync`创建或复用修复会话并幂等提交首回合；`AiChatCreate.RepairId`绑定专用工具范围。App只展示Core记录及已有ask_user输入，不实现修复Agent循环。`startup_checked`仅覆盖窗口、声音/纹理初始化及存活观察，不能推定世界内故障已解决。
 

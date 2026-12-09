@@ -5658,10 +5658,10 @@ Zdrowie: {4:0.0} · Czas: {5} znaczników</value>
     <value>Rozmawiaj z AI w menu pauzy lub przez /rai, korzystając z modeli skonfigurowanych w launcherze.</value>
   </data>
   <data name="ContentBundledDependencies" xml:space="preserve">
-    <value>Mody i zależności są dobierane do wersji gry i programu ładującego tej instancji.</value>
+    <value>Wybierz mody lub paczki zasobów do instalacji; wymagane zależności zostaną dołączone automatycznie.</value>
   </data>
   <data name="ContentBundledIncompatible" xml:space="preserve">
-    <value>Brak wbudowanego pakietu dla tej instancji. Dostępne: {0}.</value>
+    <value>Żaden pakiet z katalogu nie pasuje do tej instancji. Dostępne: {0}.</value>
   </data>
   <data name="ContentBundledInstall" xml:space="preserve">
     <value>Wybrano instalację</value>
@@ -5670,13 +5670,13 @@ Zdrowie: {4:0.0} · Czas: {5} znaczników</value>
     <value>Zainstalowano</value>
   </data>
   <data name="ContentBundledLoading" xml:space="preserve">
-    <value>Czytanie wbudowanych modów…</value>
+    <value>Wczytywanie katalogu open source…</value>
   </data>
   <data name="ContentBundledMods" xml:space="preserve">
-    <value>Wbudowane mody</value>
+    <value>Katalog open source</value>
   </data>
   <data name="ContentBundledReadFailed" xml:space="preserve">
-    <value>Nie można odczytać wbudowanych modów: {0}</value>
+    <value>Nie udało się wczytać katalogu open source: {0}</value>
   </data>
   <data name="ContentBundledReplace" xml:space="preserve">
     <value>{0} → {1}</value>
@@ -6272,4 +6272,12 @@ Szczegóły: {1}</value></data>
   <data name="LinkNoVersions" xml:space="preserve"><value>Brak lokalnych wersji. Wybierz folder .minecraft zawierający versions.</value></data>
   <data name="LinkEmptyTitle" xml:space="preserve"><value>Wybierz istniejący folder gry</value></data>
   <data name="LinkEmptyDescription" xml:space="preserve"><value>Użyj przycisku folderu powyżej lub wklej ścieżkę folderu .minecraft.</value></data>
+  <data name="ContentCatalogBack" xml:space="preserve"><value>Wstecz</value></data>
+  <data name="ContentCatalogNotInstalled" xml:space="preserve"><value>Niezainstalowano</value></data>
+  <data name="ContentCatalogUpdateAvailable" xml:space="preserve"><value>Dostępna aktualizacja</value></data>
+  <data name="ContentCatalogAutoDependencies" xml:space="preserve"><value>Automatycznie dołączone zależności: {0}</value></data>
+  <data name="ContentCatalogRequires" xml:space="preserve"><value>Wymaga: {0}</value></data>
+  <data name="ContentCatalogSelectedSummary" xml:space="preserve"><value>Wybrano {0} · {1}</value></data>
+  <data name="ContentCatalogEmptyFilter" xml:space="preserve"><value>Brak elementów w tej kategorii pasujących do tej instancji.</value></data>
+  <data name="ContentCatalogRetry" xml:space="preserve"><value>Ponów</value></data>
 </root>

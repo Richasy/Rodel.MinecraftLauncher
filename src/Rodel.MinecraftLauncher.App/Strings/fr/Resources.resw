@@ -5650,10 +5650,10 @@ Santé : {4:0.0} · Temps : {5} ticks</value>
     <value>Discutez avec l’IA depuis le menu pause ou via /rai, avec les modèles configurés dans le lanceur.</value>
   </data>
   <data name="ContentBundledDependencies" xml:space="preserve">
-    <value>Les mods et dépendances sont sélectionnés selon la version et le chargeur de cette instance.</value>
+    <value>Sélectionnez les mods ou packs de ressources à installer ; les dépendances compatibles sont ajoutées automatiquement.</value>
   </data>
   <data name="ContentBundledIncompatible" xml:space="preserve">
-    <value>Aucun paquet intégré ne correspond à cette instance. Disponibles : {0}.</value>
+    <value>Aucun paquet du catalogue ne correspond à cette instance. Disponible : {0}.</value>
   </data>
   <data name="ContentBundledInstall" xml:space="preserve">
     <value>Installation sélectionnée</value>
@@ -5662,13 +5662,13 @@ Santé : {4:0.0} · Temps : {5} ticks</value>
     <value>Installé</value>
   </data>
   <data name="ContentBundledLoading" xml:space="preserve">
-    <value>Lecture des mods intégrés…</value>
+    <value>Chargement du catalogue open source…</value>
   </data>
   <data name="ContentBundledMods" xml:space="preserve">
-    <value>Mods intégrés</value>
+    <value>Catalogue open source</value>
   </data>
   <data name="ContentBundledReadFailed" xml:space="preserve">
-    <value>Impossible de lire les mods intégrés : {0}</value>
+    <value>Impossible de charger le catalogue open source : {0}</value>
   </data>
   <data name="ContentBundledReplace" xml:space="preserve">
     <value>{0} → {1}</value>
@@ -6264,4 +6264,12 @@ Détails : {1}</value></data>
   <data name="LinkNoVersions" xml:space="preserve"><value>Aucune version locale. Sélectionnez le dossier .minecraft contenant versions.</value></data>
   <data name="LinkEmptyTitle" xml:space="preserve"><value>Choisir un dossier de jeu existant</value></data>
   <data name="LinkEmptyDescription" xml:space="preserve"><value>Utilisez le bouton de dossier ci-dessus ou collez le chemin du dossier .minecraft.</value></data>
+  <data name="ContentCatalogBack" xml:space="preserve"><value>Retour</value></data>
+  <data name="ContentCatalogNotInstalled" xml:space="preserve"><value>Non installé</value></data>
+  <data name="ContentCatalogUpdateAvailable" xml:space="preserve"><value>Mise à jour disponible</value></data>
+  <data name="ContentCatalogAutoDependencies" xml:space="preserve"><value>Dépendances incluses automatiquement : {0}</value></data>
+  <data name="ContentCatalogRequires" xml:space="preserve"><value>Requiert : {0}</value></data>
+  <data name="ContentCatalogSelectedSummary" xml:space="preserve"><value>{0} sélectionné(s) · {1}</value></data>
+  <data name="ContentCatalogEmptyFilter" xml:space="preserve"><value>Aucun élément de cette catégorie ne correspond à cette instance.</value></data>
+  <data name="ContentCatalogRetry" xml:space="preserve"><value>Réessayer</value></data>
 </root>
