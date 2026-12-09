@@ -7,7 +7,7 @@ $jdkPath = Resolve-BuildJdk $JavaHome 25 'SeedExplorerJavaHome'
 $env:JAVA_HOME = $jdkPath
 $output = [IO.Path]::GetFullPath($OutputDirectory)
 [IO.Directory]::CreateDirectory($output) | Out-Null
-& (Join-Path $repository 'mods/rodel-ui/gradlew.bat') --project-dir (Join-Path $repository 'java/seed-explorer') jar --no-daemon --console=plain
+& (Join-Path $repository 'mods/bettertools/gradlew.bat') --project-dir (Join-Path $repository 'java/seed-explorer') jar --no-daemon --console=plain
 if ($LASTEXITCODE -ne 0) { throw 'Seed explorer Java compilation failed.' }
 $source = Join-Path $repository 'java/seed-explorer/build/libs/rodel-seed-explorer-26.3.jar'
 $target = Join-Path $output 'rodel-seed-explorer-26.3.jar'

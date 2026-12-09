@@ -154,13 +154,13 @@ The overview storage cases save and reopen the actual 65536-block scale for both
 `SeedWorkerFailureChecks` calls the actual Java worker cancellation classifier. It distinguishes direct or JDK-future-wrapped cancellation from genuine errors containing the same words, absent causes and unrelated exception wrappers. It is one focused regression suite, does not initialize Minecraft, and is not packaged in the runtime JAR. Run from the repository root with JDK25 selected; Gradle `check` also includes it:
 
 ```powershell
-./mods/rodel-ui/gradlew.bat --project-dir java/seed-explorer workerFailureRegression --no-daemon --console=plain
+./mods/bettertools/gradlew.bat --project-dir java/seed-explorer workerFailureRegression --no-daemon --console=plain
 ```
 
 `NativeSeedSearchChecks` runs the production portable matcher with a small substituted native world. It checks bounded queries across independent roots, a shared parent witness with interleaved condition order and minimum counts, the first confirmed leaf-biome witness, and cancellation. It does not initialize Minecraft or establish generation throughput. Gradle `check` includes it; run directly with JDK25:
 
 ```powershell
-./mods/rodel-ui/gradlew.bat --project-dir java/seed-explorer searchRegression --no-daemon --console=plain
+./mods/bettertools/gradlew.bat --project-dir java/seed-explorer searchRegression --no-daemon --console=plain
 ```
 
 `SeedNativeGenerationTests` is explicitly `Live`: set `RODEL_SEED_TEST_PROFILE` to an isolated `SeedRuntimeProfile` JSON containing installed original 26.3 metadata and a compatible Java25 executable. Its real JVM cases cover the native catalog/dimensions/heights/structures, corrupt-cache/error recovery, cooperative cancellation followed by an uncached request on the same session, and a durable cancellation cursor resumed in a new JVM. Missing external files skip these live cases; a skip is not original-generation evidence. The FULL-region cases additionally verify four original temple chest positions, real item/enchantment components, block-state properties, palette-section counts against a complete volume, corrupt-volume cache recovery, and cancellation from an observed FEATURES stage followed by an uncached map on the same JVM. The tests do not read player saves or prove packaged UI behavior. See [seed runtime boundaries](../doc/SEED-EXPLORER.md).
