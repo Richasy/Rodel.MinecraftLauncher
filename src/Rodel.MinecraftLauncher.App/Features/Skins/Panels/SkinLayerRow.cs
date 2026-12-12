@@ -59,7 +59,7 @@ internal sealed partial class SkinLayerRow : Control
                         .Cell(0, 0),
                     Text(Name)
                         .FontSize(11f)
-                        .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed()
+                        .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed()
                         .VAlign(VerticalAlignment.Center)
                         .Visible(!Editing)
                         .Cell(1, 0),
@@ -199,7 +199,7 @@ internal sealed partial class SkinLayerRow : Control
     }
 
     /// <inheritdoc/>
-    public override void ReconcileFrom(Control source)
+    protected override void ReconcileFrom(Control source)
     {
         if (source is SkinLayerRow other)
         {

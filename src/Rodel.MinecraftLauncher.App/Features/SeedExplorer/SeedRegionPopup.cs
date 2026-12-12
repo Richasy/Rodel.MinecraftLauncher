@@ -42,7 +42,7 @@ internal sealed partial class SeedRegionFormViewport : Control
     internal SeedRegionFormViewport(SeedExplorerState state) { State = state; _scroll = new(new SeedRegionFormViewportContent(this)); _scroll.Padding(12f); }
     internal SeedExplorerState State { get; private set; }
     /// <inheritdoc/>
-    public override void ReconcileFrom(Control source) { if (source is SeedRegionFormViewport other) State = other.State; }
+    protected override void ReconcileFrom(Control source) { if (source is SeedRegionFormViewport other) State = other.State; }
     private Ui Body => _scroll.Width(Math.Min(432f, State.Current.MapWidth - 16f)).MaxHeight(Math.Max(184f, State.Current.MapHeight - 16f));
 }
 
@@ -55,7 +55,7 @@ internal sealed partial class SeedRegionForm(SeedExplorerState state) : Control
 {
     private SeedExplorerState OwnerState => state;
     /// <inheritdoc/>
-    public override void ReconcileFrom(Control source) { if (source is SeedRegionForm other) state = other.OwnerState; }
+    protected override void ReconcileFrom(Control source) { if (source is SeedRegionForm other) state = other.OwnerState; }
 
     private SeedExplorerSnapshot Current => state.Current;
     private SeedBounds Bounds => Current.RegionBounds ?? state.Controller.Regions.DefaultBounds();

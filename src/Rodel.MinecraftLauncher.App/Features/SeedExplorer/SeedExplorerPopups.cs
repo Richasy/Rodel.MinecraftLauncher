@@ -38,7 +38,7 @@ internal sealed class SeedExplorerPopups
         WorldOptions = Create("seed.world-options", _ => new SeedWorldOptionsPopup(state));
         Player = Create("seed.player.options", _ => new SeedPlayerPopup(state));
         WorldOptions.Opening += args => { if (state.Current.World.Preset == "single_biome") _ = state.Controller.Map.EnsureCatalogAsync(); };
-        foreach (var flyout in new[] { Structures, Region, Layers, Locate }) flyout.Placement = PopupPlacement.BottomEdgeAlignedLeft;
+        foreach (var flyout in new[] { Structures, Region, Layers, Locate }) flyout.Placement(PopupPlacement.BottomEdgeAlignedLeft);
         Place = Create("seed.place", close => new SeedPlacePopup(state, _position, close), 0f);
         Place.Closed += () => { if (!state.Controller.Disposed) state.Current = state.Current with { SelectedPlace = null, PickedPoint = null }; };
         state.Controller.DismissPopups = HideAll;
@@ -46,12 +46,10 @@ internal sealed class SeedExplorerPopups
     private Flyout Create(string id, Func<Action, Control> create, float padding = 12f)
     {
         var flyout = new Flyout(create)
-        {
-            Placement = PopupPlacement.BottomEdgeAlignedRight,
-            ShouldConstrainToRootBounds = true,
-            ShowMode = FlyoutShowMode.Standard,
-            ChromeResolver = theme => LauncherMenus.ResolvePopupChrome(theme, padding),
-        };
+            .Placement(PopupPlacement.BottomEdgeAlignedRight)
+            .ConstrainToRootBounds(true)
+            .ShowMode(FlyoutShowMode.Standard)
+            .ChromeResolver(theme => LauncherMenus.ResolvePopupChrome(theme, padding));
         flyout.Opening += _ =>
         {
             _revision++;
@@ -96,7 +94,7 @@ internal sealed class SeedExplorerPopups
         var z = ((position.Z - state.CenterZ) / state.BlocksPerPixel) + (state.MapHeight / 2);
         var right = x < state.MapWidth / 2;
         // Native popup constraints fit the surface while its anchor remains at the real place.
-        Place.Placement = right ? PopupPlacement.Right : PopupPlacement.Left;
+        Place.Placement(right ? PopupPlacement.Right : PopupPlacement.Left);
         _state.Current = _state.Current with
         {
             SelectedPlace = point ? null : position,

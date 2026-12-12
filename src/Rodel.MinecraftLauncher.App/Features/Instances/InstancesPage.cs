@@ -393,16 +393,15 @@ internal sealed partial class InstancesPage : Control
 
         Features.Packs.PackImportDialog? content = null;
         _popup = new Flyout(close => content = new Features.Packs.PackImportDialog(controller, _window, close, Launch))
-        {
-            Placement = PopupPlacement.Full,
-            IsModal = true,
-            IsLightDismissEnabled = false
-        }.LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup.MaxWidth(Features.Packs.PackImportDialog.MaximumWidth)).Automation(new()
-        {
-            Name = Resources.PackImport,
-            AutomationId = "pack.import.popup",
-            IsDialog = true
-        });
+            .Placement(PopupPlacement.Full)
+            .Modal(true)
+            .LightDismiss(false)
+            .LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup.MaxWidth(Features.Packs.PackImportDialog.MaximumWidth)).Automation(new()
+            {
+                Name = Resources.PackImport,
+                AutomationId = "pack.import.popup",
+                IsDialog = true
+            });
         _popup.Closing += e =>
         {
             e.Cancel = content?.CanClose == false;
@@ -596,16 +595,15 @@ internal sealed partial class InstancesPage : Control
             if (cancellation.IsCancellationRequested || Controls.ModalPopup.IsOpen(_window))
                 return;
             _popup = new Flyout(close => new GameBridgeDialog(_client, instance, enabled, _window, close))
-            {
-                Placement = PopupPlacement.Full,
-                IsModal = true,
-                IsLightDismissEnabled = false
-            }.LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup).Automation(new()
-            {
-                Name = Resources.BridgeTitle,
-                AutomationId = "game.bridge.popup",
-                IsDialog = true
-            });
+                .Placement(PopupPlacement.Full)
+                .Modal(true)
+                .LightDismiss(false)
+                .LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup).Automation(new()
+                {
+                    Name = Resources.BridgeTitle,
+                    AutomationId = "game.bridge.popup",
+                    IsDialog = true
+                });
             _popup.Closed += () => _restoreListFocus = true;
             Controls.ModalPopup.TryShow(_window, _popup);
         }
@@ -633,16 +631,15 @@ internal sealed partial class InstancesPage : Control
         var controller = new Features.Packs.PackMaintenanceController(_client, _home, instanceId);
         Features.Packs.PackMaintenanceDialog? content = null;
         _popup = new Flyout(close => content = new Features.Packs.PackMaintenanceDialog(controller, _window, close))
-        {
-            Placement = PopupPlacement.Full,
-            IsModal = true,
-            IsLightDismissEnabled = false
-        }.LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup.MaxWidth(Features.Packs.PackMaintenanceDialog.MaximumWidth)).Automation(new()
-        {
-            Name = Resources.PackUpdateHeading,
-            AutomationId = "pack.update.popup",
-            IsDialog = true
-        });
+            .Placement(PopupPlacement.Full)
+            .Modal(true)
+            .LightDismiss(false)
+            .LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup.MaxWidth(Features.Packs.PackMaintenanceDialog.MaximumWidth)).Automation(new()
+            {
+                Name = Resources.PackUpdateHeading,
+                AutomationId = "pack.update.popup",
+                IsDialog = true
+            });
         _popup.Closing += args =>
         {
             args.Cancel = content?.CanClose == false;

@@ -151,9 +151,8 @@ internal sealed class AccountsFeature(LauncherClient client, Window window, Acti
                 Automation = new() { AutomationId = "accounts.seed-explorer" }
             });
             _menu = new MenuFlyout([.. items])
-            {
-                Placement = PopupPlacement.RightEdgeAlignedTop
-            }.Style(LauncherMenus.CommandMenu).Width(Math.Min(360f, window.ClientSize.Width - 32f)).MaxHeight(Math.Max(120f, window.ClientSize.Height - 100f));
+                .Placement(PopupPlacement.RightEdgeAlignedTop)
+                .Style(LauncherMenus.CommandMenu).Width(Math.Min(360f, window.ClientSize.Width - 32f)).MaxHeight(Math.Max(120f, window.ClientSize.Height - 100f));
             var images = _menuImages!;
             _menu.Closed += () =>
             {
@@ -234,16 +233,15 @@ internal sealed class AccountsFeature(LauncherClient client, Window window, Acti
                 },
                 close,
                 error))
-        {
-            Placement = PopupPlacement.Full,
-            IsModal = true,
-            IsLightDismissEnabled = false
-        }.LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup.MaxWidth(440f).Padding(0f)).Automation(new()
-        {
-            Name = Resources.ImageAvatarTitle,
-            AutomationId = "accounts.avatar.popup",
-            IsDialog = true
-        });
+            .Placement(PopupPlacement.Full)
+            .Modal(true)
+            .LightDismiss(false)
+            .LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup.MaxWidth(440f).Padding(0f)).Automation(new()
+            {
+                Name = Resources.ImageAvatarTitle,
+                AutomationId = "accounts.avatar.popup",
+                IsDialog = true
+            });
         popup.Closing += e => e.Cancel = content?.CanClose == false;
         popup.Closed += () =>
         {
@@ -367,11 +365,10 @@ internal sealed class AccountsFeature(LauncherClient client, Window window, Acti
             return;
         AccountPopup? content = null;
         var popup = new Flyout(close => content = new AccountPopup(this, page, close))
-        {
-            Placement = PopupPlacement.Full,
-            IsModal = false,
-            IsLightDismissEnabled = true
-        }.LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup.MaxWidth(440f).Padding(0f));
+            .Placement(PopupPlacement.Full)
+            .Modal(false)
+            .LightDismiss(true)
+            .LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup.MaxWidth(440f).Padding(0f));
         popup.Automation(new()
         {
             Name = page == "types" ? Resources.AccountAdd : Resources.AccountManage,
@@ -415,16 +412,15 @@ internal sealed class AccountsFeature(LauncherClient client, Window window, Acti
         if (_disposed || ModalPopup.IsOpen(window))
             return;
         var popup = new Flyout(close => new ExternalAccountPopup(this, account, refresh, close))
-        {
-            Placement = PopupPlacement.Full,
-            IsModal = true,
-            IsLightDismissEnabled = false
-        }.LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup.MaxWidth(440f).Padding(0f)).Automation(new()
-        {
-            Name = Resources.AccountExternal,
-            AutomationId = "accounts.external.popup",
-            IsDialog = true
-        });
+            .Placement(PopupPlacement.Full)
+            .Modal(true)
+            .LightDismiss(false)
+            .LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup.MaxWidth(440f).Padding(0f)).Automation(new()
+            {
+                Name = Resources.AccountExternal,
+                AutomationId = "accounts.external.popup",
+                IsDialog = true
+            });
         popup.Closed += () =>
         {
             if (ReferenceEquals(_popup, popup))

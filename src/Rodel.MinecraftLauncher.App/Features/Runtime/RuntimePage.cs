@@ -180,11 +180,10 @@ internal sealed partial class RuntimePage : Control
                 report.SetReport(State.TaskStatus + "\n" + State.Error, State.TaskReport);
                 return report;
             })
-        {
-            Placement = PopupPlacement.Full,
-            IsModal = true,
-            IsLightDismissEnabled = false
-        }.LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup);
+            .Placement(PopupPlacement.Full)
+            .Modal(true)
+            .LightDismiss(false)
+            .LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup);
         Controls.ModalPopup.TryShow(_window, _report);
     }
 

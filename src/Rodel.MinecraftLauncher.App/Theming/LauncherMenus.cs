@@ -18,11 +18,8 @@ internal static class LauncherMenus
     /// <param name="style">The feature's pure style composition, including its original geometry.</param>
     /// <returns>The same popup with a live owner-theme chrome resolver.</returns>
     internal static Sprout.Popups.Flyout LauncherStyle(this Sprout.Popups.Flyout flyout, Func<LauncherAppearance, FlyoutStyle> style)
-    {
-        flyout.ChromeResolver = theme => style(new LauncherAppearance(theme.Colors, theme.Mode))
-            .ApplyTo(Sprout.Popups.PopupChrome.Flyout(theme));
-        return flyout;
-    }
+        => flyout.ChromeResolver(theme => style(new LauncherAppearance(theme.Colors, theme.Mode))
+            .ApplyTo(Sprout.Popups.PopupChrome.Flyout(theme)));
     /// <summary>Resolves retained popup chrome from its actual owning window, including live changes while open.</summary>
     internal static Sprout.Popups.PopupChrome ResolvePopupChrome(Theme theme, float padding)
     {

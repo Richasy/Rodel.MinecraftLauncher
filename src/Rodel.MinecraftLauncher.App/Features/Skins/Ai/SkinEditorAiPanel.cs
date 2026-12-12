@@ -315,11 +315,10 @@ internal sealed partial class SkinEditorAiPanel : Control
             return;
         SkinAiNewConversationDialog? dialog = null;
         var popup = new Flyout(close => dialog = new(workspace, close))
-        {
-            Placement = PopupPlacement.Full,
-            IsModal = true,
-            IsLightDismissEnabled = false
-        }.LauncherStyle(appearance => appearance.Menus.ErrorPopup.Padding(0f).MaxWidth(440f));
+            .Placement(PopupPlacement.Full)
+            .Modal(true)
+            .LightDismiss(false)
+            .LauncherStyle(appearance => appearance.Menus.ErrorPopup.Padding(0f).MaxWidth(440f));
         popup.Closing += args => args.Cancel = dialog?.Working == true;
         ModalPopup.TryShow(_editor.Controller.Window, popup);
     }

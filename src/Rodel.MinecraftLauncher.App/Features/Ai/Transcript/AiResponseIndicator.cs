@@ -24,7 +24,7 @@ internal readonly partial record struct AiResponseIndicator
 internal sealed partial class AiResponseDots : Control
 {
     /// <inheritdoc/>
-    public override void ReconcileFrom(Control source)
+    protected override void ReconcileFrom(Control source)
     {
     }
 

@@ -23,11 +23,10 @@ internal static class ContentDownloadConfirmation
         var confirmed = false;
         ContentDialog? dialog = null;
         var content = new ContentDownloadConfirmationBody(title, message, action, id, value => { confirmed = value; dialog!.Hide(); });
-        dialog = new ContentDialog
-        {
-            ContentComponent = () => content,
-            InitialFocus = () => content.Interaction is { } root ? FocusTraversal.Next(root, current: null, forward: false) : null,
-        }.Style(LauncherMenus.Confirmation.ContentPadding(0f).MinWidth(320f))
+        dialog = new ContentDialog()
+            .Content(() => content)
+            .InitialFocus(() => content.Interaction is { } root ? FocusTraversal.Next(root, current: null, forward: false) : null)
+            .Style(LauncherMenus.Confirmation.ContentPadding(0f).MinWidth(320f))
             .Automation(new() { Name = title, AutomationId = id + ".dialog", IsDialog = true });
         await dialog.ShowAsync(window);
         return confirmed;

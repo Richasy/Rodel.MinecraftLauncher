@@ -41,7 +41,7 @@ internal sealed partial class SkinPaletteReferenceView : Control
             Flow(FlowDirection.LeftToRight,
                 Text(_reference?.Name ?? string.Empty)
                     .FontSize(12f).Foreground(LauncherTheme.Muted)
-                    .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed())
+                    .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed())
                 .Weight(1f),
             new SkinEditorToolButton(
                 LauncherAppearance.Capture(),

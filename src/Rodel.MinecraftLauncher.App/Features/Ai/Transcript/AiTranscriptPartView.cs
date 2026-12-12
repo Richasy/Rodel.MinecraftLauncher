@@ -36,7 +36,7 @@ internal sealed partial class AiTranscriptPartView : Control
     }
 
     /// <inheritdoc/>
-    public override void ReconcileFrom(Control source)
+    protected override void ReconcileFrom(Control source)
     {
         if (source is not AiTranscriptPartView next)
             return;
@@ -93,7 +93,9 @@ internal sealed partial class AiTranscriptPartView : Control
                             .FontSize(11f).Foreground(LauncherTheme.Muted)
                             .VAlign(VerticalAlignment.Center)
                             .Cell(0, 0),
-                        Opacity(LauncherControls.OutlineCommand(
+                        Opacity(
+                            Hovered || Focused ? 1f : 0f,
+                            LauncherControls.OutlineCommand(
                                 Row([
                                     LauncherIcons.Line("copy", 14f)
                                 ]),
@@ -104,7 +106,6 @@ internal sealed partial class AiTranscriptPartView : Control
                                 .OnGotFocus(_ => Focused = true)
                                 .OnLostFocus(() => Focused = false)
                                 .Automation(new() { Name = Resources.AiCopyAnswer }))
-                            .Opacity(Hovered || Focused ? 1f : 0f)
                             .Cell(1, 0),
                     ])
                     .Visible(_responseChrome),

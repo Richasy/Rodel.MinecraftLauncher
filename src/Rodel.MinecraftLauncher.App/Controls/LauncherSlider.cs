@@ -42,7 +42,7 @@ internal sealed partial class LauncherSlider : Control
     private partial LauncherSliderSettings Configuration { get; set; }
 
     /// <inheritdoc/>
-    public override void ReconcileFrom(Control source)
+    protected override void ReconcileFrom(Control source)
     {
         if (source is LauncherSlider next)
             Configuration = next.Configuration;

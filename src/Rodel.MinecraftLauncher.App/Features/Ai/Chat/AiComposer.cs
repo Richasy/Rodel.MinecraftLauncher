@@ -83,7 +83,7 @@ internal sealed partial class AiComposer(AiPage owner) : Control
                                     .Cell(0, 0),
                                 Text(owner.ContextName(owner.Conversation))
                                     .FontSize(12f).Foreground(LauncherTheme.Ink)
-                                    .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed()
+                                    .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed()
                                     .VAlign(VerticalAlignment.Center)
                                     .Cell(1, 0),
                             ])

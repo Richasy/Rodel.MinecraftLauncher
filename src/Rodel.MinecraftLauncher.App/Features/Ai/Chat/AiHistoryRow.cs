@@ -60,7 +60,7 @@ internal sealed partial class AiHistoryRow : Control
             [
                 Text(Title)
                     .FontSize(12f)
-                    .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed()
+                    .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed()
                     .Automation(new()
                     {
                         Name = Title,
@@ -83,7 +83,7 @@ internal sealed partial class AiHistoryRow : Control
                     .Cell(1, 0),
                 Text(Context)
                     .FontSize(10f).Foreground(Selected && LauncherTheme.HighContrast ? LauncherTheme.SelectionForeground : LauncherTheme.Muted)
-                    .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed()
+                    .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed()
                     .Visible(Item.InstanceId is not null)
                     .MaxWidth(_width - 24f)
                     .Automation(new()

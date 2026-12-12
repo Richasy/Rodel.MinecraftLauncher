@@ -39,11 +39,10 @@ internal sealed partial class UpdateTitleBar(Window window, UpdateState state, F
         _dialogOpen = true;
         ContentDialog? dialog = null;
         var body = new UpdateDialog(state, window, () => dialog!.Hide(), install);
-        dialog = new ContentDialog
-        {
-            ContentComponent = () => body,
-            InitialFocus = () => body.Interaction is { } root ? FocusTraversal.Next(root, current: null, forward: true) : null,
-        }.Style(LauncherMenus.Confirmation.ContentPadding(0f).MinWidth(320f).MaxWidth(580f))
+        dialog = new ContentDialog()
+            .Content(() => body)
+            .InitialFocus(() => body.Interaction is { } root ? FocusTraversal.Next(root, current: null, forward: true) : null)
+            .Style(LauncherMenus.Confirmation.ContentPadding(0f).MinWidth(320f).MaxWidth(580f))
             .Automation(new() { Name = Resources.AppUpdateAvailable, AutomationId = "app.update.dialog", IsDialog = true });
         dialog.Closing += args =>
         {

@@ -68,7 +68,7 @@ internal readonly partial record struct ExternalRoleChoices(LauncherAppearance T
 
     /// <summary>Renders actual role choices with native single-selection behavior.</summary>
     public Ui Body => RadioButtons(Profiles.Select(profile => new RadioButtonItem(profile.Name) { Key = profile.Id }))
-        .Selected(SelectedIndex)
+        .SelectedIndex(SelectedIndex)
         .OnSelectionChanged(Select)
         .Palette(Theme.Styles.RadioChoice)
         .Spacing(10f)

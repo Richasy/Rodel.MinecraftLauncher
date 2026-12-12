@@ -287,14 +287,13 @@ internal sealed partial class ExternalLaunchPopup : Control
     {
         var before = _window.FocusedElement;
         _details = new Flyout(() => new AccountErrorDetails(_window, Original))
-        {
-            Placement = PopupPlacement.BottomEdgeAlignedRight,
-            ShowMode = FlyoutShowMode.Transient
-        }.LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup.Padding(0f).MaxWidth(360f)).Automation(new()
-        {
-            Name = Resources.ExternalErrorDetails,
-            AutomationId = "external-launch.error.flyout"
-        });
+            .Placement(PopupPlacement.BottomEdgeAlignedRight)
+            .ShowMode(FlyoutShowMode.Transient)
+            .LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup.Padding(0f).MaxWidth(360f)).Automation(new()
+            {
+                Name = Resources.ExternalErrorDetails,
+                AutomationId = "external-launch.error.flyout"
+            });
         _details.Closed += () =>
         {
             if (!_disposed)

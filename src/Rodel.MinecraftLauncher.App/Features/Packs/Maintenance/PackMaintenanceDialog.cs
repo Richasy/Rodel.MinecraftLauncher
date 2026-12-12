@@ -142,7 +142,7 @@ internal sealed partial class PackMaintenanceDialog : Control
                                 Text(State.Name)
                                     .FontSize(12f).Foreground(LauncherTheme.Muted)
                                     .NoWrap()
-                                    .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed(),
+                                    .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed(),
                             ])
                                 .Spacing(4f)
                                 .Cell(0, 0),
@@ -547,7 +547,7 @@ internal readonly partial record struct PackMaintenanceBody(
             Flow(FlowDirection.LeftToRight, Text(Source)
                     .FontSize(12f).Foreground(Theme.Muted)
                     .NoWrap()
-                    .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed())
+                    .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed())
                 .Visible(State.UseSource && !ReviewingChanges),
             Column([
                 Text(Resources.ContentUpdatesChannel)

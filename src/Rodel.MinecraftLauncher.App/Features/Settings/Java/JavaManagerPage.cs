@@ -272,16 +272,15 @@ internal sealed partial class JavaManagerPage : Control
                 operation,
                 target,
                 close))
-        {
-            Placement = PopupPlacement.Full,
-            IsModal = true,
-            IsLightDismissEnabled = false
-        }.LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup).Automation(new()
-        {
-            Name = title,
-            AutomationId = "java.operation.popup",
-            IsDialog = true
-        });
+            .Placement(PopupPlacement.Full)
+            .Modal(true)
+            .LightDismiss(false)
+            .LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup).Automation(new()
+            {
+                Name = title,
+                AutomationId = "java.operation.popup",
+                IsDialog = true
+            });
         _popup.Closing += e =>
         {
             e.Cancel = content?.CanClose == false;
@@ -320,11 +319,10 @@ internal sealed partial class JavaManagerPage : Control
                 close,
                 Math.Min(640f, _window.ClientSize.Width - 48f),
                 "java.details"))
-        {
-            Placement = PopupPlacement.Full,
-            IsModal = true,
-            IsLightDismissEnabled = false
-        }.LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup);
+            .Placement(PopupPlacement.Full)
+            .Modal(true)
+            .LightDismiss(false)
+            .LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup);
         _popup.Closed += () =>
         {
             _popup = null;

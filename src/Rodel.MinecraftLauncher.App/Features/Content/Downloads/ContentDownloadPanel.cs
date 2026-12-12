@@ -31,10 +31,9 @@ internal sealed partial class ContentDownloadPanel : Control
         _window = window;
         _open = open;
         _flyout = new Flyout(_ => new ContentDownloadList(downloads, Open, Cancel))
-        {
-            Placement = PopupPlacement.TopEdgeAlignedRight,
-            ShouldConstrainToRootBounds = true,
-        }.LauncherStyle(appearance => appearance.Menus.ErrorPopup)
+            .Placement(PopupPlacement.TopEdgeAlignedRight)
+            .ConstrainToRootBounds(true)
+            .LauncherStyle(appearance => appearance.Menus.ErrorPopup)
             .Automation(new() { Name = Resources.ContentDownloads, AutomationId = "content.downloads.flyout" });
     }
 
@@ -132,7 +131,7 @@ internal sealed partial class ContentDownloadRow(ContentDownload entry, Action<C
                         Column([
                             Text(entry.Project.Name)
                                 .FontSize(14f).Foreground(LauncherTheme.Ink)
-                                .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed()
+                                .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed()
                                 .Margin(new Thickness(0f, 0f, 28f, 0f)),
                             ProgressBar()
                                 .Indeterminate(State.Percent is null)
@@ -154,14 +153,15 @@ internal sealed partial class ContentDownloadRow(ContentDownload entry, Action<C
                 .HAlign(HorizontalAlignment.Stretch)
                 .OnGotFocus(_ => Focused = true).OnLostFocus(() => Focused = false)
                 .Automation(new() { Name = entry.Project.Name, AutomationId = "content.download.open." + entry.Project.Id }),
-            Opacity(LauncherControls.OutlineCommand(Row([LauncherIcons.Line("close", 16f)]), () => cancel(entry))
+            Opacity(
+                Hovered || Focused || CancelFocused ? 1f : 0f,
+                LauncherControls.OutlineCommand(Row([LauncherIcons.Line("close", 16f)]), () => cancel(entry))
                     .Style(LauncherButtons.FlatIconButton)
                     .Width(28f).Height(28f)
                     .Enabled(!State.CancelRequested)
                     .OnGotFocus(_ => CancelFocused = true).OnLostFocus(() => CancelFocused = false)
                     .ToolTip(CancelText)
                     .Automation(new() { Name = CancelText, AutomationId = "content.download.cancel." + entry.Project.Id }))
-                .Opacity(Hovered || Focused || CancelFocused ? 1f : 0f)
                 .HAlign(HorizontalAlignment.Right).VAlign(VerticalAlignment.Top)
                 .Margin(new Thickness(0f, 10f, 10f, 0f)),
         ]),

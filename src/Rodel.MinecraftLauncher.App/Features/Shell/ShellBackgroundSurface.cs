@@ -15,5 +15,5 @@ internal sealed partial class ShellBackgroundSurface : Control
     private ShellBackgroundView Body => Scene;
 
     /// <inheritdoc/>
-    public override void ReconcileFrom(Control source) => Scene = ((ShellBackgroundSurface)source).Scene;
+    protected override void ReconcileFrom(Control source) => Scene = ((ShellBackgroundSurface)source).Scene;
 }

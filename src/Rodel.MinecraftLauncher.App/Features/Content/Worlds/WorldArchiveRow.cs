@@ -43,7 +43,7 @@ internal sealed partial class WorldArchiveRowControl : Control
     private partial WorldArchiveItem Data { get; set; }
     private partial WorldOperationDialog Dialog { get; set; }
 
-    public override void ReconcileFrom(Control source)
+    protected override void ReconcileFrom(Control source)
     {
         if (source is WorldArchiveRowControl other)
         {

@@ -109,12 +109,12 @@ internal readonly partial record struct ScreenshotTile(
                     Text(File.FileName)
                         .FontSize(13f).Foreground(Theme.Ink)
                         .NoWrap().MaxLines(1)
-                        .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed()),
+                        .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed()),
                 Flow(FlowDirection.LeftToRight,
                     Text(File.ModifiedUtc.ToLocalTime().ToString("g", CultureInfo.CurrentCulture))
                         .FontSize(11f).Foreground(Theme.Muted)
                         .NoWrap().MaxLines(1)
-                        .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed()),
+                        .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed()),
             ])
                 .Spacing(4f)
                 .Padding(10f, 8f),

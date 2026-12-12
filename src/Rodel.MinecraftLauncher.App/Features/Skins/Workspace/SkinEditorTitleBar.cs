@@ -22,12 +22,10 @@ internal sealed partial class SkinEditorTitleBar(SkinEditorState editor, Window 
     private readonly MenuFlyout _export = new();
     private readonly Flyout _tools = Popup(close => new SkinEditorToolOptions(editor, close));
 
-    private static Flyout Popup(Func<Action, Control> content) => new(close => content(close))
-    {
-        Placement = PopupPlacement.BottomEdgeAlignedLeft,
-        ShowMode = FlyoutShowMode.Standard,
-        ShouldConstrainToRootBounds = true,
-    };
+    private static Flyout Popup(Func<Action, Control> content) => new Flyout(close => content(close))
+        .Placement(PopupPlacement.BottomEdgeAlignedLeft)
+        .ShowMode(FlyoutShowMode.Standard)
+        .ConstrainToRootBounds(true);
     private ImageSource AppIcon => window.Icon?.AsImage ?? ImageSource.FromFile(System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "Icons", "launcher.png"));
 
     private Ui Body => Grid(

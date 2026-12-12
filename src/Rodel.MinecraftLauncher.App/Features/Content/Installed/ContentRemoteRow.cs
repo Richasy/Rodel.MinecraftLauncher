@@ -44,12 +44,12 @@ internal readonly partial record struct ContentRemoteRow(LauncherAppearance Them
                 Column([
                     Text(Item.Name)
                         .FontSize(14f).FontWeight(600).Foreground(Data.Appearance.Ink)
-                        .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed(),
+                        .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed(),
                     Text(Item.Kind.Title())
                         .FontSize(11f).Foreground(Data.Appearance.Muted),
                     Text(Item.Description)
                         .FontSize(11f).Foreground(Data.Appearance.Muted)
-                        .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed(),
+                        .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed(),
                 ])
                     .Spacing(5f)
                     .VAlign(VerticalAlignment.Center)

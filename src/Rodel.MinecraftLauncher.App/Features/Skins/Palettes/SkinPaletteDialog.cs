@@ -120,7 +120,7 @@ internal sealed partial class SkinPaletteDialog : Control
                 Column([
                     Text(Title)
                         .FontSize(18f).FontWeight(600)
-                        .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed()
+                        .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed()
                         .Visible(!Renaming)
                         .Automation(new()
                         {
@@ -385,11 +385,10 @@ internal sealed partial class SkinPaletteDialog : Control
                 Choose(index);
                 return new SkinPaletteColorPopup(this, close);
             })
-        {
-            Placement = PopupPlacement.BottomEdgeAlignedLeft,
-            ShowMode = FlyoutShowMode.Standard,
-            ShouldConstrainToRootBounds = true,
-        }.LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup.Background(popupAppearance.Materials.Acrylic).Border(popupAppearance.Edge).Padding(16f));
+            .Placement(PopupPlacement.BottomEdgeAlignedLeft)
+            .ShowMode(FlyoutShowMode.Standard)
+            .ConstrainToRootBounds(true)
+            .LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup.Background(popupAppearance.Materials.Acrylic).Border(popupAppearance.Edge).Padding(16f));
         _pickers.Add(index, picker);
         return picker;
     }

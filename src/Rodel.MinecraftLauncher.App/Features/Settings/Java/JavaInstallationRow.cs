@@ -39,7 +39,7 @@ internal readonly partial record struct JavaInstallationRow(JavaInstallationRowD
                 [
                     Text("Java " + Data.Entry.Version)
                         .FontSize(14f).Foreground(Data.Appearance.Ink)
-                        .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed()
+                        .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed()
                         .Cell(0, 0),
                     Text(Data.Default
                             ? Resources.JavaCurrentDefault
@@ -54,7 +54,7 @@ internal readonly partial record struct JavaInstallationRow(JavaInstallationRowD
                 .FontSize(12f).Foreground(Data.Appearance.Muted),
             Text(Data.Entry.Path.Length == 0 ? Data.Entry.Id ?? string.Empty : Data.Entry.Path)
                 .FontSize(12f).Foreground(Data.Appearance.Muted)
-                .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed()
+                .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed()
                 .FlowDirection(FlowDirection.LeftToRight),
         ])
             .Spacing(6f))

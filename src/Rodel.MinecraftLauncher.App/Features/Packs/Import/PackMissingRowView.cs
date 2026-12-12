@@ -58,7 +58,7 @@ internal readonly partial record struct PackMissingRowView(LauncherAppearance Th
                 Flow(FlowDirection.LeftToRight, Text(Entry.Name)
                         .FontSize(13f).Foreground(Theme.Ink)
                         .NoWrap()
-                        .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed()
+                        .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed()
                         .Align(Entry.RightToLeft ? TextAlignment.Trailing : TextAlignment.Leading)
                         .Automation(new()
                         {
@@ -71,7 +71,7 @@ internal readonly partial record struct PackMissingRowView(LauncherAppearance Th
                 Border(Flow(FlowDirection.LeftToRight, Text(Entry.Location)
                             .FontSize(12f).Foreground(Theme.Muted)
                             .NoWrap()
-                            .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed()))
+                            .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed()))
                     .Padding(8f, 4f)
                     .Background(Theme.HighContrast ? Theme.ControlBackground : Theme.Ink.MultiplyAlpha(.08f))
                     .BorderBrush(Theme.Edge)

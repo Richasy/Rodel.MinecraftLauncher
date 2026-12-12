@@ -78,7 +78,7 @@ internal sealed partial class SeedLegendRowControl : Control
     private partial bool Layers { get; set; }
     private partial Action Toggle { get; set; }
     /// <inheritdoc/>
-    public override void ReconcileFrom(Control source) { if (source is SeedLegendRowControl other) { Target = other.Target; State = other.State; Layers = other.Layers; Toggle = other.Toggle; } }
+    protected override void ReconcileFrom(Control source) { if (source is SeedLegendRowControl other) { Target = other.Target; State = other.State; Layers = other.Layers; Toggle = other.Toggle; } }
 
     /// <summary>Keeps the exact pin visual/color next to the original ID and optional structure visibility switch.</summary>
     public Ui Body => Row([
@@ -91,5 +91,5 @@ internal sealed partial class SeedLegendRowControl : Control
 
 internal sealed partial class SeedLegendRows(SeedLegendPopup owner) : Control
 {
-    private Ui Body => Column([ItemsRepeater(owner.Items, keySelector: item => owner.Key(item), template: item => new SeedLegendRow(item, owner.Current, owner.CanToggle, () => owner.Toggle(item.Id))).KeyboardNavigation()]);
+    private Ui Body => Column([ItemsRepeater(owner.Items, keySelector: item => owner.Key(item), itemTemplate: item => new SeedLegendRow(item, owner.Current, owner.CanToggle, () => owner.Toggle(item.Id))).KeyboardNavigation()]);
 }

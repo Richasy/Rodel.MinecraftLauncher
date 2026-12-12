@@ -65,7 +65,7 @@ internal sealed partial class InstanceViewFilter : Control
             }
         }, ];
 
-    public override void ReconcileFrom(Control source)
+    protected override void ReconcileFrom(Control source)
     {
         if (source is InstanceViewFilter other)
         {

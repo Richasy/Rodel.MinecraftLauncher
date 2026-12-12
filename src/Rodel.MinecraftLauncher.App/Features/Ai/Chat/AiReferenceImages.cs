@@ -27,7 +27,7 @@ internal sealed partial class AiReferenceImages(
     private bool IsEnabled => Images is null ? enabled : Enabled;
 
     /// <inheritdoc/>
-    public override void ReconcileFrom(Control source)
+    protected override void ReconcileFrom(Control source)
     {
         if (source is not AiReferenceImages other)
             return;

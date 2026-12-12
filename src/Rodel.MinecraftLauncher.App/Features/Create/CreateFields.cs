@@ -115,10 +115,8 @@ internal sealed partial class CreateFields : Control
         }
 
         _info = new Flyout(() => _tip = new CreateCatalogTip(_controller, State))
-        {
-            Placement = PopupPlacement.BottomEdgeAlignedRight,
-            ShowMode = FlyoutShowMode.Transient,
-        };
+            .Placement(PopupPlacement.BottomEdgeAlignedRight)
+            .ShowMode(FlyoutShowMode.Transient);
         _info.LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup.Padding(16f).MaxWidth(380f));
         _info.Automation(new()
         {

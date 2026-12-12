@@ -99,7 +99,7 @@ Theme,                                Row([
                             .Wrap()
                             .Align(RightToLeft ? TextAlignment.Trailing : TextAlignment.Leading)
                             .Trim(TextTrimming.CharacterEllipsis)
-                            .Foreground(Ink)).ShowTooltipWhenTrimmed()
+                            .Foreground(Ink)).ShowToolTipWhenTrimmed()
                         .HAlign(HorizontalAlignment.Stretch)
                         .MaxHeight(72f)
                         .Automation(new()

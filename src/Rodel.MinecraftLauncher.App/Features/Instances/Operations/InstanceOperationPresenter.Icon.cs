@@ -60,16 +60,15 @@ internal sealed partial class InstanceOperationPresenter
                         }
                     },
                     close))
-            {
-                Placement = PopupPlacement.Full,
-                IsModal = true,
-                IsLightDismissEnabled = false
-            }.LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup.MaxWidth(440f).Padding(0f)).Automation(new()
-            {
-                Name = string.Format(Resources.InstanceManageAction, Resources.InstanceIcon, instance.Name),
-                AutomationId = "instances.icon.popup",
-                IsDialog = true
-            });
+                .Placement(PopupPlacement.Full)
+                .Modal(true)
+                .LightDismiss(false)
+                .LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup.MaxWidth(440f).Padding(0f)).Automation(new()
+                {
+                    Name = string.Format(Resources.InstanceManageAction, Resources.InstanceIcon, instance.Name),
+                    AutomationId = "instances.icon.popup",
+                    IsDialog = true
+                });
             _popup.Closing += e => e.Cancel = content?.CanClose == false;
             _popup.Closed += () => closed?.Invoke();
             Controls.ModalPopup.TryShow(_window, _popup);

@@ -52,7 +52,7 @@ internal sealed partial class ContentSearchPopup : Control
                             .Cell(0, 0),
                         Border(Text(_page.Home.Selected?.Name ?? string.Empty)
                                 .FontSize(11f).Foreground(LauncherTheme.Muted)
-                                .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed())
+                                .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed())
                             .Background(LauncherTheme.ControlBackground)
                             .BorderBrush(LauncherTheme.Edge)
                             .BorderThickness(1f)

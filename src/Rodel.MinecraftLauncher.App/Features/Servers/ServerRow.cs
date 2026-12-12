@@ -58,11 +58,11 @@ internal readonly partial record struct ServerRow(LauncherAppearance Theme, Serv
                             Text(Data.Favorite.Name)
                                 .FontSize(14f).FontWeight(600).Foreground(Data.Ink)
                                 .NoWrap()
-                                .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed(),
+                                .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed(),
                             Flow(FlowDirection.LeftToRight, Text(Data.Favorite.Address)
                                     .FontSize(12f).Foreground(Data.Muted)
                                     .NoWrap()
-                                    .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed()
+                                    .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed()
                                     .Align(Data.RightToLeft ? TextAlignment.Trailing : TextAlignment.Leading)),
                         ])
                             .Spacing(5f)
@@ -75,7 +75,7 @@ internal readonly partial record struct ServerRow(LauncherAppearance Theme, Serv
                     Text(Data.StatusTitle)
                         .FontSize(12f).Foreground(Data.Ink)
                         .NoWrap()
-                        .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed()
+                        .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed()
                         .Automation(new()
                         {
                             Name = Data.StatusTitle,
@@ -84,7 +84,7 @@ internal readonly partial record struct ServerRow(LauncherAppearance Theme, Serv
                     Flow(FlowDirection.LeftToRight, Text(Data.StatusDetail)
                             .FontSize(11f).Foreground(Data.Muted)
                             .NoWrap()
-                            .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed()
+                            .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed()
                             .Align(Data.RightToLeft ? TextAlignment.Trailing : TextAlignment.Leading)),
                 ])
                     .Spacing(5f)
@@ -93,7 +93,7 @@ internal readonly partial record struct ServerRow(LauncherAppearance Theme, Serv
                 Text(Data.Instance)
                     .FontSize(12f).Foreground(Data.Muted)
                     .NoWrap()
-                    .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed()
+                    .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed()
                     .VAlign(VerticalAlignment.Center)
                     .Cell(Data.Compact ? 0 : 2, Data.Compact ? 2 : 0),
                 Row([

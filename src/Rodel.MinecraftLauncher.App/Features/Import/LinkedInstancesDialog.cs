@@ -53,11 +53,10 @@ internal sealed partial class LinkedInstancesDialog : Control
             return;
         LinkedInstancesDialog? content = null;
         var popup = new Flyout(close => content = new(client, home, window, close))
-        {
-            Placement = PopupPlacement.Full,
-            IsModal = true,
-            IsLightDismissEnabled = false,
-        }.LauncherStyle(appearance => appearance.Menus.ErrorPopup)
+            .Placement(PopupPlacement.Full)
+            .Modal(true)
+            .LightDismiss(false)
+            .LauncherStyle(appearance => appearance.Menus.ErrorPopup)
             .Automation(new() { Name = Resources.LinkExisting, AutomationId = "link.popup", IsDialog = true });
         void ThemeChanged(object? sender, EventArgs args) => popup.LauncherStyle(appearance => appearance.Menus.ErrorPopup);
         window.ActualThemeChanged += ThemeChanged;

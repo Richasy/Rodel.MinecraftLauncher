@@ -73,7 +73,7 @@ internal sealed partial class SeedConditionCardControl : Control
     private partial SeedExplorerSnapshot State { get; set; }
     private partial SeedSearchController Controller { get; set; }
     /// <inheritdoc/>
-    public override void ReconcileFrom(Control source) { if (source is SeedConditionCardControl other) { Condition = other.Condition; State = other.State; Controller = other.Controller; } }
+    protected override void ReconcileFrom(Control source) { if (source is SeedConditionCardControl other) { Condition = other.Condition; State = other.State; Controller = other.Controller; } }
 
     private SeedTarget[] Targets => SeedText.Targets(State, Condition.Kind, Condition.Targets);
     private SeedCondition[] References => [.. State.Conditions.TakeWhile(item => item.Id != Condition.Id)];
@@ -125,7 +125,7 @@ internal sealed partial class SeedSearchResultCardControl : Control
     private partial Action Open { get; set; }
     private partial Action Copy { get; set; }
     /// <inheritdoc/>
-    public override void ReconcileFrom(Control source) { if (source is SeedSearchResultCardControl other) { Hit = other.Hit; State = other.State; Open = other.Open; Copy = other.Copy; } }
+    protected override void ReconcileFrom(Control source) { if (source is SeedSearchResultCardControl other) { Hit = other.Hit; State = other.State; Open = other.Open; Copy = other.Copy; } }
 
     private SeedResultPreview? Preview => State.Previews.FirstOrDefault(item => item.Seed == Hit.Seed);
     private string Summary => string.Join(" · ", Hit.Matches.Select(match => SeedText.Position(match.Anchor, State)));

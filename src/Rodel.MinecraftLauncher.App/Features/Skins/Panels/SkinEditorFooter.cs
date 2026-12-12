@@ -26,7 +26,7 @@ internal sealed partial class SkinEditorFooter(SkinEditorState editor) : Control
                 Text(Status)
                     .FontSize(10f).Foreground(LauncherTheme.Muted)
                     .VAlign(VerticalAlignment.Center)
-                    .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed()
+                    .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed()
                     .Automation(new()
                     {
                         Name = Status,
@@ -37,7 +37,7 @@ internal sealed partial class SkinEditorFooter(SkinEditorState editor) : Control
                     .MaxWidth(200f)
                     .FontSize(10f).Foreground(LauncherTheme.Muted)
                     .VAlign(VerticalAlignment.Center)
-                    .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed()
+                    .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed()
                     .Automation(new()
                     {
                         Name = Layer,

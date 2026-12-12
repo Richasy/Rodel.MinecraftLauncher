@@ -119,16 +119,15 @@ internal sealed partial class InstanceOperationPresenter : IDisposable
                 ? string.Format(Resources.InstanceManageAction, _operations.State.Title, instance.Name)
                 : _operations.State.Title;
             _popup = new Flyout(close => content = new InstanceOperationPopup(_operations, _window, close))
-            {
-                Placement = PopupPlacement.Full,
-                IsModal = action != InstanceAction.Configure,
-                IsLightDismissEnabled = action == InstanceAction.Configure
-            }.LauncherStyle(appearance => appearance.Menus.ErrorPopup).Automation(new()
-            {
-                Name = accessibleName,
-                AutomationId = "instances.operation.popup",
-                IsDialog = true
-            });
+                .Placement(PopupPlacement.Full)
+                .Modal(action != InstanceAction.Configure)
+                .LightDismiss(action == InstanceAction.Configure)
+                .LauncherStyle(appearance => appearance.Menus.ErrorPopup).Automation(new()
+                {
+                    Name = accessibleName,
+                    AutomationId = "instances.operation.popup",
+                    IsDialog = true
+                });
             _popup.Closing += e =>
             {
                 e.Cancel = action == InstanceAction.Configure

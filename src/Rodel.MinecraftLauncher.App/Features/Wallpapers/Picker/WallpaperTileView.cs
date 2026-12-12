@@ -77,7 +77,7 @@ Theme,            Column([
                 Row([
                     Text(Item.Name)
                         .FontSize(13f)
-                        .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed()
+                        .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed()
                         .Foreground(Candidate == Item.Id ? Appearance.SelectedInk : Appearance.Ink)
                         .Weight(1f),
                     Text(Candidate == Item.Id ? Resources.WallpaperSelected : Dimension)

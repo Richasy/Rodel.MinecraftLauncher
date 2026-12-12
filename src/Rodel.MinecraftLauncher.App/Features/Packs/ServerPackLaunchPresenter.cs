@@ -46,16 +46,15 @@ internal sealed class ServerPackLaunchPresenter(LauncherClient client, HomeContr
                     connect = true;
                     close();
                 }))
-        {
-            Placement = PopupPlacement.Full,
-            IsModal = true,
-            IsLightDismissEnabled = false
-        }.LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup.MaxWidth(PackMaintenanceDialog.MaximumWidth).Padding(0f)).Automation(new()
-        {
-            Name = Resources.PackUpdateHeading,
-            AutomationId = "pack.update.popup",
-            IsDialog = true
-        });
+            .Placement(PopupPlacement.Full)
+            .Modal(true)
+            .LightDismiss(false)
+            .LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup.MaxWidth(PackMaintenanceDialog.MaximumWidth).Padding(0f)).Automation(new()
+            {
+                Name = Resources.PackUpdateHeading,
+                AutomationId = "pack.update.popup",
+                IsDialog = true
+            });
         popup.Closing += args =>
         {
             args.Cancel = content?.CanClose == false;

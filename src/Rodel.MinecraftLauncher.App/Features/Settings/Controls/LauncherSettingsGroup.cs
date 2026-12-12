@@ -91,13 +91,13 @@ internal sealed partial class LauncherSettingsGroup : Control
     }
 
     /// <inheritdoc/>
-    public override void ReconcileFrom(Control source)
+    protected override void ReconcileFrom(Control source)
     {
         if (source is LauncherSettingsGroup group)
         {
             group._expander.Expanded(_expander.IsExpanded);
             group._expander.Style(Appearance);
-            _expander.ReconcileFrom(group._expander);
+            _expander.Reconcile(group._expander);
         }
     }
 
@@ -136,7 +136,7 @@ internal sealed partial class LauncherSettingsGroup : Control
                     LauncherTheme.Edge));
             if (_localizedHeader is not null)
             {
-                _expander.ReconcileFrom(Create(_expander.IsExpanded).Style(appearance));
+                _expander.Reconcile(Create(_expander.IsExpanded).Style(appearance));
                 if (_automationId is not null)
                 {
                     _expander.Automation(new()

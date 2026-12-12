@@ -53,7 +53,7 @@ internal sealed partial class CorePreferencesForm : Control
             [
                 Text(Resources.SettingsDefaultsScope)
                     .FontSize(12f).Foreground(LauncherTheme.Muted)
-                    .MaxLines(1).Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed()
+                    .MaxLines(1).Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed()
                     .Visible(_category != "network")
                     .VAlign(VerticalAlignment.Center)
                     .Cell(0, 0),

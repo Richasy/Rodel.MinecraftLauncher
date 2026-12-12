@@ -65,11 +65,11 @@ internal sealed partial class MultiplayerSettingsGroup : Control
                 {
                     var confirmed = false;
                     var content = new MultiplayerDisableContent(value => { confirmed = value; _confirmation?.Hide(); });
-                    _confirmation = new ContentDialog
-                    {
-                        ContentComponent = () => content,
-                        InitialFocus = () => content.CancelFocus,
-                    }.Style(LauncherMenus.Confirmation.ContentPadding(0f).MinWidth(320f)).Automation(new() { Name = Resources.MultiplayerDisableTitle, AutomationId = "settings.multiplayer.confirmation", IsDialog = true });
+                    _confirmation = new ContentDialog()
+                        .Content(() => content)
+                        .InitialFocus(() => content.CancelFocus)
+                        .Style(LauncherMenus.Confirmation.ContentPadding(0f).MinWidth(320f))
+                        .Automation(new() { Name = Resources.MultiplayerDisableTitle, AutomationId = "settings.multiplayer.confirmation", IsDialog = true });
                     await _confirmation.ShowAsync(_window);
                     if (!confirmed) return;
                     await _controller.StopForFeatureAsync(room.Id);

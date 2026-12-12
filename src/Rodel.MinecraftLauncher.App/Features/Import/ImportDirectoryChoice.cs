@@ -24,7 +24,7 @@ Theme, Column([
                 .FontSize(13f).FontWeight(600).Foreground(Theme.Ink),
             Text(Path)
                 .FontSize(11f).Foreground(Theme.Muted)
-                .Wrap().MaxLines(2).Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed(),
+                .Wrap().MaxLines(2).Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed(),
         ])
             .Spacing(4f),
         Invoke)

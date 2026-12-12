@@ -30,7 +30,7 @@ internal sealed partial class MultiplayerMiniView(MultiplayerController controll
         new InstanceIconView(controller.WorldIconData, 48f, 48f).HAlign(HorizontalAlignment.Left).VAlign(VerticalAlignment.Center).Margin(new Thickness(8f, 0f, 0f, 0f)),
         Grid([GridLength.Pixels(48f), GridLength.Star(), GridLength.Pixels(84f)], [GridLength.Pixels(20f), GridLength.Pixels(16f)], [
             Text(Room?.Name ?? string.Empty).FontSize(14f).FontWeight(600).Foreground(LauncherTheme.Ink)
-                .Height(20f).VAlign(VerticalAlignment.Top).Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed()
+                .Height(20f).VAlign(VerticalAlignment.Top).Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed()
                 .Automation(new() { Name = Room?.Name ?? string.Empty, AutomationId = "multiplayer.mini.name" }).Cell(1, 0),
             new MultiplayerRoomStatus(LauncherAppearance.Capture(),MultiplayerPresentation.Status(Room), MultiplayerPresentation.Ready(Room))
                 .Height(16f).VAlign(VerticalAlignment.Top).Cell(1, 1),
@@ -116,7 +116,7 @@ internal readonly partial record struct MultiplayerMiniMember(LauncherAppearance
     public Ui Body => Border(Grid([GridLength.Pixels(20f), GridLength.Star(), GridLength.Auto], [GridLength.Auto], [
         LauncherIcons.Line("person", 20f).VAlign(VerticalAlignment.Top).Cell(0, 0),
         Text(Member.Name).FontSize(13f).Height(20f).Foreground(Theme.Ink).VAlign(VerticalAlignment.Top)
-            .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed()
+            .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed()
             .Automation(new() { Name = Member.Name, AutomationId = "multiplayer.mini.member." + Member.Id }).Cell(1, 0),
         Text(Resources.MultiplayerHost).FontSize(11f).Height(20f).Foreground(Theme.Muted)
             .Visible(Member.Role is "host" or "local").VAlign(VerticalAlignment.Top).Cell(2, 0),

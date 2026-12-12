@@ -82,7 +82,7 @@ internal sealed partial class ContentLocalIconControl : Control
     }
 
     /// <inheritdoc/>
-    public override void ReconcileFrom(Control source)
+    protected override void ReconcileFrom(Control source)
     {
         if (source is not ContentLocalIconControl other) return;
         var changed = _item.Sha1 != other._item.Sha1 || _item.StoredPath != other._item.StoredPath || _item.IconPath != other._item.IconPath

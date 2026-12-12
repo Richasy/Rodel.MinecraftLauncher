@@ -23,7 +23,7 @@ internal readonly partial record struct InstanceNameCell(InstanceListRowState Da
         Column([
             Text(Data.Item.Name, foreground: Data.Appearance.HighContrast ? (Color? )null : Data.Appearance.Ink)
                 .FontSize(14f).FontWeight(600)
-                .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed(),
+                .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed(),
             Text(Data.Item.Instance.ServerId is not null
                     ? Resources.ServerDedicatedClient
                     : Data.Selected ? Resources.CurrentInstance : Resources.InstanceLocal, foreground: Data.Appearance.HighContrast ? (Color? )null : Data.Appearance.Muted)
@@ -116,7 +116,7 @@ internal readonly partial record struct InstanceActionsCell(LauncherAppearance T
 
     public Ui Body => Row([
         LauncherControls.Command(Theme,Text(LaunchLabel)
-                .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed(), LaunchAction)
+                .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed(), LaunchAction)
             .Style(Data.Appearance.Command)
             .Enabled(!Busy && (Data.InstallationIncomplete || Data.Item.CanLaunch))
             .Weight(1f)

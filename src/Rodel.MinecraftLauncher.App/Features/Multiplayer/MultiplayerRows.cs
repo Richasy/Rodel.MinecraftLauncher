@@ -98,7 +98,7 @@ internal sealed partial class MultiplayerDifferences : Control
     internal MultiplayerDifferences(PackReview? review) => Review = review;
     private Ui Body => ItemsRepeater(Review?.Actions ?? [], static change => change.Path, static change => new MultiplayerChangeRow(LauncherAppearance.Capture(), change), new StackLayout { EstimatedItemExtent = 54f });
     /// <inheritdoc/>
-    public override void ReconcileFrom(Control source) => Review = ((MultiplayerDifferences)source).Review;
+    protected override void ReconcileFrom(Control source) => Review = ((MultiplayerDifferences)source).Review;
 }
 
 [View]

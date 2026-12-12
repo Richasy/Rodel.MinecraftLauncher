@@ -174,13 +174,12 @@ internal sealed partial class AiSettingsSection : Control
         if (ModalPopup.IsOpen(Window))
             return;
         _dialog = new Flyout(factory)
-        {
-            Placement = PopupPlacement.Full,
-            IsModal = true,
-            IsLightDismissEnabled = false,
-            ShouldConstrainToRootBounds = true,
-            Transition = PopupTransition.None
-        }.LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup.MaxWidth(560f).Padding(0f));
+            .Placement(PopupPlacement.Full)
+            .Modal(true)
+            .LightDismiss(false)
+            .ConstrainToRootBounds(true)
+            .Transition(PopupTransition.None)
+            .LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup.MaxWidth(560f).Padding(0f));
         _dialog.Automation(new()
         {
             AutomationId = "ai.dialog",

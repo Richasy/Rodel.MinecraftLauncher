@@ -32,16 +32,15 @@ internal sealed class CreatePresenter : IDisposable
         _controller.Open(instanceId, serverId);
         CreatePopup? content = null;
         var popup = new Flyout(close => content = new CreatePopup(_controller, _window, close, _launch))
-        {
-            Placement = PopupPlacement.Full,
-            IsLightDismissEnabled = false,
-            IsModal = true,
-        }.LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup).Automation(new()
-        {
-            Name = Resources.CreateInstance,
-            AutomationId = "create.popup",
-            IsDialog = true
-        });
+            .Placement(PopupPlacement.Full)
+            .LightDismiss(false)
+            .Modal(true)
+            .LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup).Automation(new()
+            {
+                Name = Resources.CreateInstance,
+                AutomationId = "create.popup",
+                IsDialog = true
+            });
         popup.Closing += e =>
         {
             e.Cancel = content?.CanClose == false;

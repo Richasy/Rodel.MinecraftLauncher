@@ -23,7 +23,7 @@ internal readonly partial record struct CacheCleanupEntryView(LauncherAppearance
     public Ui Body => Border(Column([
             Flow(FlowDirection.LeftToRight, Text(Entry.Name)
                     .FontSize(13f).Foreground(Theme.Ink)
-                    .Trim(TextTrimming.CharacterEllipsis).MaxLines(1).TooltipWhenTrimmed()
+                    .Trim(TextTrimming.CharacterEllipsis).MaxLines(1).ToolTipWhenTrimmed()
                     .Align(RightToLeft ? TextAlignment.Trailing : TextAlignment.Leading)
                     .Automation(new()
                     {

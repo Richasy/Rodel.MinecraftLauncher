@@ -4,7 +4,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>14</LangVersion>
-    <SproutPackageVersion Condition="'$(SproutPackageVersion)' == ''">0.1.0-rodel.147.1.ge73c07bc0f9b</SproutPackageVersion>
+    <SproutPackageVersion Condition="'$(SproutPackageVersion)' == ''">0.1.0-rodel.150.1.g25d38ab96083</SproutPackageVersion>
     <Deterministic>true</Deterministic>
     <PackageLicenseExpression>AGPL-3.0-only</PackageLicenseExpression>
     <EnableLocalInference Condition="'$(EnableLocalInference)' == ''">false</EnableLocalInference>

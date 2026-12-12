@@ -119,7 +119,7 @@ internal sealed partial class WallpaperScene : Control
     }
 
     /// <inheritdoc/>
-    public override void ReconcileFrom(Control source)
+    protected override void ReconcileFrom(Control source)
     {
         var next = (WallpaperScene)source;
         Source = next.Source;

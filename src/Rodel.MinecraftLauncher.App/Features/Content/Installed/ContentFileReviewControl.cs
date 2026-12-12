@@ -69,15 +69,15 @@ internal sealed partial class ContentFileReviewControl : Control
             Column([
                 Text(Data.Item.Name)
                     .FontSize(14f).FontWeight(600).Foreground(LauncherTheme.Ink)
-                    .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed(),
+                    .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed(),
                 Text(Data.Item.Version)
                     .FontSize(12f).Foreground(LauncherTheme.Muted)
-                    .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed()
+                    .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed()
                     .Visible(Data.Item.Version.Length > 0),
                 Text(Data.Source)
                     .FontSize(11f).Foreground(LauncherTheme.Muted)
                     .NoWrap().MaxLines(1)
-                    .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed()
+                    .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed()
                     .Automation(new()
                     {
                         Name = Data.Source,
@@ -133,7 +133,7 @@ internal sealed partial class ContentFileReviewControl : Control
         .BorderThickness(0f, 0f, 0f, Data.HasSeparator ? 1f : 0f);
 
     /// <inheritdoc/>
-    public override void ReconcileFrom(Control source)
+    protected override void ReconcileFrom(Control source)
     {
         if (source is ContentFileReviewControl row)
             Data = row.Data;

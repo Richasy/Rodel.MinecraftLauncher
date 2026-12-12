@@ -184,7 +184,7 @@ public sealed class ContentLocalIconLifecycleTests
             await firstStarted.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken);
 
             using var replacement = new NativeContent.ContentLocalIconControl(second, ink, edge);
-            control.ReconcileFrom(replacement);
+            control.Reconcile(replacement);
 
             Assert.AreEqual(0, invalidations, "Switching from one loading item to another with unchanged colors must not bounce Loading.");
             await firstCanceled.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken);

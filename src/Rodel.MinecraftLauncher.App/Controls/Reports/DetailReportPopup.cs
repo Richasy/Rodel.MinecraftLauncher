@@ -131,7 +131,7 @@ internal sealed partial class DetailReportPopup : Control
                         .Cell(0, 0),
                     Text(_title)
                         .FontSize(20f).FontWeight(700).Foreground(LauncherTheme.Ink)
-                        .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed()
+                        .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed()
                         .VAlign(VerticalAlignment.Center)
                         .Cell(1, 0),
                     Row([

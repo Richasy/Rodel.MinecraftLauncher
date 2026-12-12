@@ -36,11 +36,11 @@ Theme, Grid(
                     .Cell(0, 0),
                 Column([
                     Text((string.IsNullOrEmpty(Item.Name) ? Resources.UnreadableInstance : Item.Name))
-                        .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed()
+                        .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed()
                         .FontSize(14f).FontWeight(700)
                         .HAlign(HorizontalAlignment.Left),
                     Text(Item.Unreadable ? Resources.MetadataUnreadable : Item.Subtitle(Resources.VersionNotConfigured, Resources.Vanilla))
-                        .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed()
+                        .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed()
                         .FontSize(11f)
                         .HAlign(HorizontalAlignment.Left),
                 ])

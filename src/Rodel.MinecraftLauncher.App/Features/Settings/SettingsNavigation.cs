@@ -113,7 +113,7 @@ Theme, Grid(
             [GridLength.Auto],
             [
                 Text(Title)
-                    .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed()
+                    .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed()
                     .Cell(0, 0),
             ]),
         Select)

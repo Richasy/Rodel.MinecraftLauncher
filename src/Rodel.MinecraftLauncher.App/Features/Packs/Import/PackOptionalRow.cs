@@ -44,7 +44,7 @@ LauncherAppearance.Capture(), EntryPath,
             "pack.import.optional." + EntryPath))
         .Padding(0f, 6f);
 
-    public override void ReconcileFrom(Control source)
+    protected override void ReconcileFrom(Control source)
     {
         if (source is PackOptionalRow other)
             EntryPath = other.EntryPath;

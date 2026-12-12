@@ -267,14 +267,13 @@ LauncherAppearance.Capture(), Self,
         var name = ContextName(Conversation);
         _dialog?.Hide();
         _dialog = new Flyout(() => new AiRepairInstanceDetails(instance, name))
-        {
-            Placement = PopupPlacement.BottomEdgeAlignedLeft,
-            IsLightDismissEnabled = true
-        }.LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup.MaxWidth(360f).Padding(0f)).Automation(new()
-        {
-            Name = Resources.AiRepairInstanceTitle,
-            AutomationId = "ai.repair.instance.details"
-        });
+            .Placement(PopupPlacement.BottomEdgeAlignedLeft)
+            .LightDismiss(true)
+            .LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup.MaxWidth(360f).Padding(0f)).Automation(new()
+            {
+                Name = Resources.AiRepairInstanceTitle,
+                AutomationId = "ai.repair.instance.details"
+            });
         if (FindAnchor("ai.context.instance") is { } anchor)
             _dialog.ShowAt(Window, anchor);
         else
@@ -373,10 +372,9 @@ LauncherAppearance.Capture(), Self,
         _drawerHistory = content;
         RefreshHistory();
         var flyout = new Flyout(() => content)
-        {
-            Placement = PopupPlacement.BottomEdgeAlignedLeft,
-            IsLightDismissEnabled = true,
-        }.LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup.MaxWidth(286f)).Automation(new() { AutomationId = "ai.history.flyout" });
+            .Placement(PopupPlacement.BottomEdgeAlignedLeft)
+            .LightDismiss(true)
+            .LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup.MaxWidth(286f)).Automation(new() { AutomationId = "ai.history.flyout" });
         _history = flyout;
         flyout.Closed += () =>
         {
@@ -433,13 +431,12 @@ LauncherAppearance.Capture(), Self,
                 action,
                 conversation,
                 close))
-        {
-            Placement = PopupPlacement.Full,
-            IsModal = true,
-            IsLightDismissEnabled = false,
-            ShouldConstrainToRootBounds = true,
-            Transition = PopupTransition.None
-        }.LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup.MaxWidth(560f).Padding(0f));
+            .Placement(PopupPlacement.Full)
+            .Modal(true)
+            .LightDismiss(false)
+            .ConstrainToRootBounds(true)
+            .Transition(PopupTransition.None)
+            .LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup.MaxWidth(560f).Padding(0f));
         _dialog.Automation(new()
         {
             AutomationId = "ai.dialog",
@@ -453,13 +450,12 @@ LauncherAppearance.Capture(), Self,
         if (ModalPopup.IsOpen(Window))
             return;
         _dialog = new Flyout(close => new AiReviewDialog(State, approval, Window, close))
-        {
-            Placement = PopupPlacement.Full,
-            IsModal = true,
-            IsLightDismissEnabled = false,
-            ShouldConstrainToRootBounds = true,
-            Transition = PopupTransition.None
-        }.LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup.MaxWidth(680f).Padding(0f));
+            .Placement(PopupPlacement.Full)
+            .Modal(true)
+            .LightDismiss(false)
+            .ConstrainToRootBounds(true)
+            .Transition(PopupTransition.None)
+            .LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup.MaxWidth(680f).Padding(0f));
         _dialog.Automation(new()
         {
             AutomationId = "ai.dialog",

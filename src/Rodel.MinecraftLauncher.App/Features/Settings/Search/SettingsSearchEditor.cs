@@ -61,7 +61,7 @@ internal sealed class SettingsSearchEditor : Control
     }
 
     /// <inheritdoc/>
-    public override void ReconcileFrom(Control source)
+    protected override void ReconcileFrom(Control source)
     {
         if (source is not SettingsSearchEditor next)
             return;
@@ -72,7 +72,7 @@ internal sealed class SettingsSearchEditor : Control
         var box = CreateBox();
         if (_mounted)
         {
-            _box.ReconcileFrom(box);
+            _box.Reconcile(box);
             ApplyChrome();
         }
         else

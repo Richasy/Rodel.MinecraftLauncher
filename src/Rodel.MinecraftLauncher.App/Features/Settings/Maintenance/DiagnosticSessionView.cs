@@ -21,7 +21,7 @@ internal readonly partial record struct DiagnosticSessionView(LauncherAppearance
         Border(Column([
             Text(Item.Session.Time)
                 .FontSize(14f).Foreground(Theme.Ink)
-                .Trim(TextTrimming.CharacterEllipsis).MaxLines(1).TooltipWhenTrimmed(),
+                .Trim(TextTrimming.CharacterEllipsis).MaxLines(1).ToolTipWhenTrimmed(),
             Text(Item.Session.Status)
                 .FontSize(12f).Foreground(Theme.Muted)
                 .Wrap(),

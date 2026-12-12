@@ -33,16 +33,15 @@ internal sealed partial class DiagnosticsSection(LauncherClient client, HomeCont
         var returnFocus = window.FocusedElement;
         DiagnosticsExportDialog? content = null;
         _popup = new Flyout(close => content = new(client, home, window, close, launcher))
-        {
-            Placement = PopupPlacement.Full,
-            IsModal = true,
-            IsLightDismissEnabled = false
-        }.LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup).Automation(new()
-        {
-            Name = launcher ? Resources.LauncherLogsTitle : Resources.GameLogsTitle,
-            AutomationId = "diagnostics.popup",
-            IsDialog = true
-        });
+            .Placement(PopupPlacement.Full)
+            .Modal(true)
+            .LightDismiss(false)
+            .LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup).Automation(new()
+            {
+                Name = launcher ? Resources.LauncherLogsTitle : Resources.GameLogsTitle,
+                AutomationId = "diagnostics.popup",
+                IsDialog = true
+            });
         _popup.Closing += e =>
         {
             e.Cancel = content?.CanClose == false;

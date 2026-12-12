@@ -251,7 +251,7 @@ internal sealed partial class SeedMarkerViewControl : Control
     private partial SeedExplorerSnapshot State { get; set; }
     private partial Action Open { get; set; }
     /// <inheritdoc/>
-    public override void ReconcileFrom(Control source) { if (source is SeedMarkerViewControl other) { Marker = other.Marker; State = other.State; Open = other.Open; } }
+    protected override void ReconcileFrom(Control source) { if (source is SeedMarkerViewControl other) { Marker = other.Marker; State = other.State; Open = other.Open; } }
 
     private SeedPosition Position => Marker.Positions[0];
     private string Label => State.UseSavedMap && State.PreviewPositions.Any(position => position.Id == Position.Id && position.X == Position.X && position.Z == Position.Z)

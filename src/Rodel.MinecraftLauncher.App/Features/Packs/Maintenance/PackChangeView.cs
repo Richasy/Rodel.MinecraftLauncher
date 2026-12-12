@@ -69,7 +69,7 @@ internal readonly partial record struct PackChangeView(LauncherAppearance Theme,
                                 AutomationId = "pack.update.change." + Row.Index
                             })
                             .NoWrap()
-                            .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed()),
+                            .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed()),
                     Flow(
                         FlowDirection.LeftToRight,
                         Sprout.Markup.Row([

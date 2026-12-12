@@ -21,10 +21,10 @@ internal readonly partial record struct JavaCatalogRow(LauncherAppearance Theme,
         Border(Column([
             Text(Item.Label)
                 .FontSize(14f).Foreground(Theme.Ink)
-                .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed(),
+                .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed(),
             Text(Item.Component)
                 .FontSize(11f).Foreground(Theme.Muted)
-                .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed()
+                .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed()
                 .FlowDirection(FlowDirection.LeftToRight),
         ])
             .Spacing(5f))

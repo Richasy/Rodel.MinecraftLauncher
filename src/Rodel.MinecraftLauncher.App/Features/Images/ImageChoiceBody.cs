@@ -35,7 +35,7 @@ LauncherAppearance.Capture(),                preset,
             Column([
                 Text(owner._name)
                     .FontSize(14f).FontWeight(600)
-                    .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed(),
+                    .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed(),
                 Text(owner.Label)
                     .FontSize(12f).Foreground(LauncherTheme.Muted),
             ])

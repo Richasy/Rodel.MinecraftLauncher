@@ -37,7 +37,7 @@ internal sealed partial class AccountAvatar : Control
     }
 
     /// <inheritdoc/>
-    public override void ReconcileFrom(Control source)
+    protected override void ReconcileFrom(Control source)
     {
         if (source is not AccountAvatar next)
             return;

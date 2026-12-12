@@ -72,7 +72,7 @@ internal sealed partial class FileSystemPathInput : Control
         : Input.SaveName is not null ? Resources.PathSavePlaceholder : Resources.PathFilePlaceholder);
 
     /// <inheritdoc/>
-    public override void ReconcileFrom(Control source)
+    protected override void ReconcileFrom(Control source)
     {
         if (source is FileSystemPathInput other)
             Input = other.Input;

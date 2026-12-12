@@ -26,7 +26,7 @@ return SproutApp.CreateBuilder(args)
     .ConfigureStyles(static styles =>
     {
         // Edge-filling rows must retain their whole keyboard ring inside the scroll viewport.
-        FocusVisualStyle.Default = new(Margin: 0f);
+        styles.Add(new FocusVisualStyle(Margin: 0f));
         styles.Add(LauncherStyles.Text);
         // Application defaults are immutable; keep live product colors in tracked controls and views.
         styles.Add(LauncherButtons.Geometry);

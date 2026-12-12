@@ -43,7 +43,7 @@ internal sealed partial class AiModelRow : Control
     }
 
     /// <inheritdoc/>
-    public override void ReconcileFrom(Control source)
+    protected override void ReconcileFrom(Control source)
     {
         if (source is AiModelRow row)
         {
@@ -78,14 +78,16 @@ internal sealed partial class AiModelRowContent(AiModelRow row) : Control
                         .Automation(new() { AutomationId = "ai.model.name." + row.CurrentModel.Id }),
                     Text(row.CurrentModel.Code)
                         .FontSize(12f).Foreground(LauncherTheme.Muted)
-                        .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed()
+                        .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed()
                         .Visible(row.Protocol == AiProtocols.RodelInference || row.CurrentModel.Name != row.CurrentModel.Code)
                         .Automation(new() { AutomationId = "ai.model.path." + row.CurrentModel.Id }),
                 ])
                     .Spacing(4f)
                     .VAlign(VerticalAlignment.Center)
                     .Cell(0, 0),
-                Opacity(Row([
+                Opacity(
+                    row.Hovered || row.Focused ? 1f : 0f,
+                    Row([
                         LauncherControls.OutlineCommand(
                             Row([
                                 LauncherIcons.Line("edit", 16f)
@@ -118,7 +120,6 @@ internal sealed partial class AiModelRowContent(AiModelRow row) : Control
                             }),
                     ])
                         .Spacing(4f))
-                    .Opacity(row.Hovered || row.Focused ? 1f : 0f)
                     .Cell(1, 0),
             ])
             .ColumnSpacing(12f),

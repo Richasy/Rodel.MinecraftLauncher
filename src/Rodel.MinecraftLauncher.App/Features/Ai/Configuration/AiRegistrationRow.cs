@@ -78,7 +78,7 @@ internal sealed partial class AiRegistrationRow(AiSettingsSection owner, AiUiReg
                         .FontSize(13f).Foreground(LauncherTheme.Ink),
                     Text(CurrentItem.Path)
                         .FontSize(11f).Foreground(LauncherTheme.Muted)
-                        .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed(),
+                        .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed(),
                 ])
                     .Spacing(5f)
                     .VAlign(VerticalAlignment.Center)

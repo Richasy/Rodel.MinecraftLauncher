@@ -36,7 +36,7 @@ internal sealed partial class WallpaperText : Control
         Sprout.Markup.Text(Value)
             .FontSize(FontSize).Foreground(Ink).FontWeight(Heading ? 700 : 500)
             .LetterSpacing(Heading ? 3f : 0f)
-            .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed()
+            .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed()
             .Outline(Paint)
     ]);
     internal TextWidget? Widget => FindText(ReconcileRender);
@@ -50,7 +50,7 @@ internal sealed partial class WallpaperText : Control
         return found;
     }
 
-    public override void ReconcileFrom(Control source)
+    protected override void ReconcileFrom(Control source)
     {
         var next = (WallpaperText)source;
         Value = next.Value;

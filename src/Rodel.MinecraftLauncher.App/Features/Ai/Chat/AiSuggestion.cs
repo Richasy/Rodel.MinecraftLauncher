@@ -58,7 +58,7 @@ internal sealed partial class AiSuggestionButton(AiSuggestionOptions initial) : 
     private AiSuggestionOptions Value => Configuration ?? initial;
 
     /// <inheritdoc/>
-    public override void ReconcileFrom(Control source)
+    protected override void ReconcileFrom(Control source)
     {
         if (source is AiSuggestionButton next)
             Configuration = next.Value;

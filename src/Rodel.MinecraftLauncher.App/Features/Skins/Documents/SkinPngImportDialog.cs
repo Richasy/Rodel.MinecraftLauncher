@@ -195,7 +195,7 @@ internal sealed partial class SkinPngImportFields(SkinPngImportDialog dialog) : 
     private Ui Body => Column([
         Text(dialog.FileName)
             .FontSize(12f).Foreground(LauncherTheme.Muted)
-            .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed(),
+            .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed(),
         Column([
             Text(Resources.SkinTextureSize)
                 .FontSize(12f),

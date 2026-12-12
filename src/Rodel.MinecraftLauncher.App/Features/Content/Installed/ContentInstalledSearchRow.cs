@@ -32,12 +32,12 @@ internal readonly partial record struct ContentInstalledSearchRow(ContentRowStat
                 Column([
                     Text(Item.Name)
                         .FontSize(14f).FontWeight(600).Foreground(Data.Appearance.Ink)
-                        .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed(),
+                        .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed(),
                     Text(Data.Kind.Title())
                         .FontSize(11f).Foreground(Data.Appearance.Muted),
                     Text(Item.FileName)
                         .FontSize(11f).Foreground(Data.Appearance.Muted)
-                        .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed(),
+                        .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed(),
                 ])
                     .Spacing(5f)
                     .VAlign(VerticalAlignment.Center)

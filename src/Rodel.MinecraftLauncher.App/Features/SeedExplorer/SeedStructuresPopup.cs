@@ -64,7 +64,7 @@ internal sealed partial class SeedStructureRow : Control
     private string Distance => string.Format(Resources.SeedStructureDistanceFormat, Math.Sqrt(Math.Pow((double)Position.X - (State.StructureResult?.CenterX ?? 0), 2)
         + Math.Pow((double)Position.Z - (State.StructureResult?.CenterZ ?? 0), 2)));
     /// <inheritdoc/>
-    public override void ReconcileFrom(Control source) { if (source is SeedStructureRow other) { Position = other.Position; State = other.State; Select = other.Select; } }
+    protected override void ReconcileFrom(Control source) { if (source is SeedStructureRow other) { Position = other.Position; State = other.State; Select = other.Select; } }
     /// <summary>Displays a native assembled witness with the shared pin visual, coordinates and distance from the frozen query center.</summary>
     public Ui Body => Button(Row([
         new SeedVisual(SeedAppearance.For(Position), SeedAppearance.Symbols, 32f),

@@ -93,7 +93,7 @@ internal sealed partial class SeedSavedContainerPrediction : Control
         return result;
     }
     /// <inheritdoc/>
-    public override void ReconcileFrom(Control source)
+    protected override void ReconcileFrom(Control source)
     {
         if (source is not SeedSavedContainerPrediction other) return;
         _state = other._state; Container = other.Container; Region = other.Region;

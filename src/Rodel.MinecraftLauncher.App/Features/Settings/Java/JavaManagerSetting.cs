@@ -39,7 +39,7 @@ internal sealed partial class JavaManagerSetting : Control
     {
         get
         {
-            _card.ReconcileFrom(SettingsCard(Resources.SettingsJavaManagerTitle).Description(Resources.SettingsJavaManagerHelp).OnClick(_open).Automation(new()
+            _card.Reconcile(SettingsCard(Resources.SettingsJavaManagerTitle).Description(Resources.SettingsJavaManagerHelp).OnClick(_open).Automation(new()
             {
                 Name = Resources.SettingsJavaManagerTitle,
                 AutomationId = "settings.java.manager"

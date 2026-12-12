@@ -559,7 +559,7 @@ internal sealed partial class ContentPage : Control
 
     private MenuFlyout CreateToolsMenu()
     {
-        var menu = new MenuFlyout { Placement = PopupPlacement.BottomEdgeAlignedRight }.Style(LauncherMenus.CommandMenu);
+        var menu = new MenuFlyout().Placement(PopupPlacement.BottomEdgeAlignedRight).Style(LauncherMenus.CommandMenu);
         var entries = new List<MenuFlyoutItemBase>
         {
             new MenuFlyoutItem(Resources.ContentRefresh, () =>
@@ -921,16 +921,15 @@ internal sealed partial class ContentPage : Control
     {
         returnFocus ??= Window.FocusedElement;
         var popup = new Flyout(close => content(close))
-        {
-            Placement = PopupPlacement.Full,
-            IsModal = true,
-            IsLightDismissEnabled = false
-        }.LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup).Automation(new()
-        {
-            Name = title,
-            AutomationId = id,
-            IsDialog = true
-        });
+            .Placement(PopupPlacement.Full)
+            .Modal(true)
+            .LightDismiss(false)
+            .LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup).Automation(new()
+            {
+                Name = title,
+                AutomationId = id,
+                IsDialog = true
+            });
         _popup = popup;
         if (opened is not null)
             popup.Opened += opened;

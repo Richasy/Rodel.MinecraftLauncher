@@ -165,11 +165,10 @@ internal sealed class SkinPaletteController
         if (ModalPopup.IsOpen(window) || _editor.FileActive)
             return;
         var popup = new Flyout(close => new SkinPaletteDialog(_editor, close, mode, reference))
-        {
-            Placement = PopupPlacement.Full,
-            IsModal = true,
-            IsLightDismissEnabled = false
-        }.LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup.Padding(0f).MaxWidth(620f));
+            .Placement(PopupPlacement.Full)
+            .Modal(true)
+            .LightDismiss(false)
+            .LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup.Padding(0f).MaxWidth(620f));
         ModalPopup.TryShow(window, popup);
     }
 

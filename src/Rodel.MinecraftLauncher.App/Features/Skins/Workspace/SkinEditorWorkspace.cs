@@ -140,7 +140,7 @@ internal sealed partial class SkinViewFilter : Control
         }, ];
 
     /// <inheritdoc/>
-    public override void ReconcileFrom(Control source)
+    protected override void ReconcileFrom(Control source)
     {
         if (source is SkinViewFilter other)
         {

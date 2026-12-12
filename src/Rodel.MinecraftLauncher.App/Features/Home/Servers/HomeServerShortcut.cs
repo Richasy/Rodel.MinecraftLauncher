@@ -47,11 +47,11 @@ Theme,            Overlay([
                         Column([
                             Text(Data.Name)
                                 .FontSize(14f).FontWeight(700)
-                                .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed()
+                                .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed()
                                 .Margin(new Thickness(0f, 0f, 12f, 0f)),
                             Flow(FlowDirection.LeftToRight, Text(Data.Address)
                                     .FontSize(11f)
-                                    .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed()
+                                    .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed()
                                     .Align(Data.RightToLeft ? TextAlignment.Trailing : TextAlignment.Leading)),
                         ])
                             .Spacing(7f)

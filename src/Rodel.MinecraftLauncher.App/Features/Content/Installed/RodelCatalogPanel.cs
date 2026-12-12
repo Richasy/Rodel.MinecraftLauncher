@@ -471,7 +471,7 @@ internal sealed partial class RodelCatalogFilters : Control
 
     private partial RodelCatalogPanel Panel { get; set; }
 
-    public override void ReconcileFrom(Control source)
+    protected override void ReconcileFrom(Control source)
     {
         if (source is RodelCatalogFilters other)
             Panel = other.Panel;

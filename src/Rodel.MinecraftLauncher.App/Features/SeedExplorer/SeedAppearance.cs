@@ -176,7 +176,7 @@ internal sealed class SeedSymbol(string shape, Color color, float size) : Contro
         SetProjection(new LineIconWidget(Geometry.GetValueOrDefault(_shape, Geometry["origin"]), _size, false, _color), null, null);
     }
     /// <inheritdoc/>
-    public override void ReconcileFrom(Control source)
+    protected override void ReconcileFrom(Control source)
     {
         if (source is SeedSymbol other && Render is LineIconWidget widget)
             widget.Configure(Geometry.GetValueOrDefault(other._shape, Geometry["origin"]), other._size, false, other._color);

@@ -24,7 +24,7 @@ internal sealed partial class HomeServerStatusDot : Control
         .CornerRadius(4f)
         .Width(8f).Height(8f);
 
-    public override void ReconcileFrom(Control source)
+    protected override void ReconcileFrom(Control source)
     {
         if (source is HomeServerStatusDot other)
         {

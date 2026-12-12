@@ -91,7 +91,9 @@ internal sealed partial class MultiplayerPage : Control
         if (ModalPopup.IsOpen(_window)) return;
         MultiplayerDialog? content = null;
         _popup = new Flyout(close => content = new MultiplayerDialog(_controller, _window, close, action))
-        { Placement = PopupPlacement.Full, IsLightDismissEnabled = false, IsModal = true };
+            .Placement(PopupPlacement.Full)
+            .LightDismiss(false)
+            .Modal(true);
         _popup.LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup).Automation(new() { Name = Resources.MultiplayerHeading, AutomationId = "multiplayer.popup", IsDialog = true });
         _popup.Closing += args =>
         {
@@ -136,7 +138,7 @@ internal sealed partial class MultiplayerPage : Control
 
     private void ShowInfo()
     {
-        _info = new Flyout(() => new MultiplayerAbout()) { Placement = PopupPlacement.BottomEdgeAlignedRight };
+        _info = new Flyout(() => new MultiplayerAbout()).Placement(PopupPlacement.BottomEdgeAlignedRight);
         _info.LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup.Padding(20f));
         if (_aboutButton.Interaction is { } target) _info.ShowAt(_window, target);
         else _info.ShowAt(_window);

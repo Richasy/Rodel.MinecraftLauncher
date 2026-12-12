@@ -41,7 +41,7 @@ internal sealed partial class AiReferenceRow : Control
     }
 
     /// <inheritdoc/>
-    public override void ReconcileFrom(Control source)
+    protected override void ReconcileFrom(Control source)
     {
         if (source is AiReferenceRow row)
             Update(row.Item, row.Remove, row.Enabled);
@@ -57,7 +57,7 @@ internal sealed partial class AiReferenceRow : Control
                 Column([
                     Text(Item.Name)
                         .FontSize(11f).Foreground(LauncherTheme.Muted)
-                        .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed(),
+                        .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed(),
                     Text(Error ?? string.Empty)
                         .FontSize(11f).Foreground(LauncherTheme.Error)
                         .Wrap()

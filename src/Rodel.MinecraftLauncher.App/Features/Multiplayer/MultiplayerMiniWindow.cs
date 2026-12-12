@@ -107,11 +107,9 @@ internal sealed class MultiplayerMiniWindow : IDisposable
         if (_members?.IsOpen == true) { _members.Hide(); return; }
 
         _members = new Flyout(() => new MultiplayerMiniMembers(_controller, Math.Max(120f, Math.Min(340f, _main.DisplayWorkArea.Size.Height - 180f))))
-        {
-            Placement = PopupPlacement.TopEdgeAlignedRight,
-            ShouldConstrainToRootBounds = false,
-            Gap = 8f,
-        };
+            .Placement(PopupPlacement.TopEdgeAlignedRight)
+            .ConstrainToRootBounds(false)
+            .Gap(8f);
         _members.LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup.Padding(0f)).Automation(new() { Name = Resources.MultiplayerMembers, AutomationId = "multiplayer.mini.members.flyout" });
         _members.ShowAt(window, Rect.FromXywh(0f, 0f, 320f, 64f));
     }

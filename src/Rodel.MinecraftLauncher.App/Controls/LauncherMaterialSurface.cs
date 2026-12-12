@@ -24,5 +24,5 @@ internal sealed partial class LauncherMaterialSurface : Control
     ]);
 
     /// <inheritdoc/>
-    public override void ReconcileFrom(Control source) => Material = ((LauncherMaterialSurface)source).Material;
+    protected override void ReconcileFrom(Control source) => Material = ((LauncherMaterialSurface)source).Material;
 }

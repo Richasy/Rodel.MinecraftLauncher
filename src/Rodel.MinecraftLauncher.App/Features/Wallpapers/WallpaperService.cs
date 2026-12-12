@@ -87,11 +87,9 @@ internal sealed class WallpaperService : IDisposable
             return;
         _ = RefreshCustomFilesAsync();
         var popup = new Flyout(close => PickerContent = new WallpaperPicker(this, light, close))
-        {
-            Placement = PopupPlacement.Full,
-            IsModal = true,
-            IsLightDismissEnabled = false
-        };
+            .Placement(PopupPlacement.Full)
+            .Modal(true)
+            .LightDismiss(false);
         popup.Closing += e =>
         {
             if (!Enabled)
@@ -119,11 +117,9 @@ internal sealed class WallpaperService : IDisposable
                 var content = new WallpaperRenamePopup(this, light, close);
                 return content;
             })
-        {
-            Placement = PopupPlacement.Full,
-            IsModal = true,
-            IsLightDismissEnabled = false,
-        };
+            .Placement(PopupPlacement.Full)
+            .Modal(true)
+            .LightDismiss(false);
         _rename = popup;
         popup.LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup.Padding(0f).MaxWidth(480f));
         popup.Automation(new()

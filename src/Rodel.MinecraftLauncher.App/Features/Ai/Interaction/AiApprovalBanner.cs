@@ -81,7 +81,7 @@ internal sealed partial class AiApprovalBanner(AiPage owner) : Control
                             .FontSize(12f).FontWeight(500).Foreground(Appearance.Ink),
                         Flow(FlowDirection.LeftToRight, Text(Name)
                                 .FontSize(11f).Foreground(LauncherTheme.Muted)
-                                .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed()
+                                .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed()
                                 .Automation(new()
                                 {
                                     Name = Name,

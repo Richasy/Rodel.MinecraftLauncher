@@ -26,10 +26,10 @@ internal readonly partial record struct SkinHistoryRow(LauncherAppearance Theme,
             Column([
                 Text(SkinHistoryList.Label(Entry))
                     .FontSize(12f).Foreground(Future ? Theme.Quiet : Theme.Ink)
-                    .Trim(TextTrimming.CharacterEllipsis).MaxLines(1).TooltipWhenTrimmed(),
+                    .Trim(TextTrimming.CharacterEllipsis).MaxLines(1).ToolTipWhenTrimmed(),
                 Text(string.Format(Resources.SkinRecentDetails, Entry.Model == SkinModel.Slim ? Resources.SkinSlimModel : Resources.SkinClassicModel, Entry.Size))
                     .FontSize(10f).Foreground(Future ? Theme.Quiet : Theme.Muted)
-                    .Trim(TextTrimming.CharacterEllipsis).MaxLines(1).TooltipWhenTrimmed(),
+                    .Trim(TextTrimming.CharacterEllipsis).MaxLines(1).ToolTipWhenTrimmed(),
             ])
                 .Spacing(4f)
                 .Cell(1, 0),

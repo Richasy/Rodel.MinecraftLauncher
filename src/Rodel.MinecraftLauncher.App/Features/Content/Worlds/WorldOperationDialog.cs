@@ -134,7 +134,7 @@ internal sealed partial class WorldOperationDialog : Control
                             .Cell(0, 0),
                         Text(_world?.Name ?? string.Empty)
                             .FontSize(12f).Foreground(LauncherTheme.Muted)
-                            .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed()
+                            .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed()
                             .MaxWidth(240f)
                             .VAlign(VerticalAlignment.Center)
                             .Cell(1, 0),

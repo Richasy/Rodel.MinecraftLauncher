@@ -25,7 +25,7 @@ public sealed class LauncherLineIcon(
         SetProjection(new LineIconWidget(_data, _size, _filled, _foreground), null, null);
     }
 
-    public override void ReconcileFrom(Control source)
+    protected override void ReconcileFrom(Control source)
     {
         if (source is LauncherLineIcon icon && Render is LineIconWidget widget)
         {

@@ -39,10 +39,10 @@ internal sealed partial class LauncherSettingsCard : Control
     }
 
     /// <inheritdoc/>
-    public override void ReconcileFrom(Control source)
+    protected override void ReconcileFrom(Control source)
     {
         if (source is LauncherSettingsCard card)
-            _card.ReconcileFrom(card._card);
+            _card.Reconcile(card._card);
     }
 
     private SettingsCardStyle Appearance
@@ -52,7 +52,7 @@ internal sealed partial class LauncherSettingsCard : Control
             if (_localizedHeader is not null)
             {
                 var title = _localizedHeader();
-                _card.ReconcileFrom(new SettingsCard(title, _content).ContentAlignment(SettingsCardContentAlignment.Left));
+                _card.Reconcile(new SettingsCard(title, _content).ContentAlignment(SettingsCardContentAlignment.Left));
                 _card.Automation(new() { Name = title });
             }
 

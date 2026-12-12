@@ -87,7 +87,7 @@ Theme,                Row([
                         .LetterSpacing(2f)
                         .FontSize(21f).FontWeight(700)
                         .HAlign(HorizontalAlignment.Stretch).VAlign(VerticalAlignment.Center)
-                        .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed()
+                        .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed()
                         .Weight(1f)
                         .Shrink(1f)
                         .MinContentWidth(0f),

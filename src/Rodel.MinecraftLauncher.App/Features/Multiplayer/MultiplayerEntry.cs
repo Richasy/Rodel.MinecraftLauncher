@@ -60,7 +60,7 @@ internal sealed class MultiplayerEntryArtwork(bool host, Brush ink) : Control
     protected override void OnMount() => SetProjection(new MultiplayerArtworkWidget(_host, _ink), null, null);
 
     /// <inheritdoc/>
-    public override void ReconcileFrom(Control source)
+    protected override void ReconcileFrom(Control source)
     {
         if (source is MultiplayerEntryArtwork artwork && Render is MultiplayerArtworkWidget widget)
         {

@@ -101,7 +101,7 @@ Theme,                                                Row([
                                                 .Cell(0, 0),
                                             Text(ConversationTitle)
                                                 .FontSize(12f).Foreground(Ink)
-                                                .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed()
+                                                .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed()
                                                 .VAlign(VerticalAlignment.Center)
                                                 .Automation(new()
                                                 {

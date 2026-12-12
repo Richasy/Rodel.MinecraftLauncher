@@ -36,7 +36,7 @@ internal sealed partial class WorldRowControl : Control
     private partial WorldItem Data { get; set; }
     private partial WorldsPanel Panel { get; set; }
 
-    public override void ReconcileFrom(Control source)
+    protected override void ReconcileFrom(Control source)
     {
         if (source is WorldRowControl other)
         {
@@ -62,7 +62,7 @@ internal sealed partial class WorldRowControl : Control
                 Column([
                     Text(Data.Name)
                         .FontSize(14f).FontWeight(600).Foreground(LauncherTheme.Ink)
-                        .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed()
+                        .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed()
                         .Automation(new()
                         {
                             Name = Data.Name,

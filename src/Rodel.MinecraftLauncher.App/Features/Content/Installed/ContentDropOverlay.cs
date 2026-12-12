@@ -52,7 +52,7 @@ internal sealed class DropFrame(Color color) : Control
 {
     protected override void OnMount() => SetProjection(new DropFrameWidget(color), null, null);
 
-    public override void ReconcileFrom(Control source)
+    protected override void ReconcileFrom(Control source)
     {
         if (source is DropFrame frame && Render is DropFrameWidget widget)
             widget.Configure(frame.Color);

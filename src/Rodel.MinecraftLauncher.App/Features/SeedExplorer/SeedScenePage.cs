@@ -25,14 +25,14 @@ internal sealed partial class SeedScenePage : Control
     internal SeedScenePage(SeedExplorerState state)
     {
         _state = state; _viewport = new(state); _inspector = new(new SeedSceneInspector(state));
-        _missing = new Flyout(_ => new SeedMissingModelsPopup(state)) { Placement = PopupPlacement.TopEdgeAlignedRight, ShouldConstrainToRootBounds = true };
+        _missing = new Flyout(_ => new SeedMissingModelsPopup(state))
+            .Placement(PopupPlacement.TopEdgeAlignedRight)
+            .ConstrainToRootBounds(true)
+            .ChromeResolver(theme => LauncherMenus.ResolvePopupChrome(theme, 0f));
         _options = new Flyout(close => new SeedSceneOptions(state, close))
-        {
-            Placement = PopupPlacement.BottomEdgeAlignedRight,
-            ShouldConstrainToRootBounds = true,
-            ChromeResolver = theme => LauncherMenus.ResolvePopupChrome(theme, 12f)
-        };
-        _missing.ChromeResolver = theme => LauncherMenus.ResolvePopupChrome(theme, 0f);
+            .Placement(PopupPlacement.BottomEdgeAlignedRight)
+            .ConstrainToRootBounds(true)
+            .ChromeResolver(theme => LauncherMenus.ResolvePopupChrome(theme, 12f));
     }
     private SeedExplorerSnapshot Current => _state.Current;
     private bool ShowingProgressCard => Current.SceneBusy || (Current.SceneMesh is null && Current.SceneError.Length == 0);
@@ -81,7 +81,7 @@ internal sealed partial class SeedScenePage : Control
             Border(_inspector).BorderBrush(LauncherTheme.Edge).BorderThickness(1f, 0, 0, 0).Background(LauncherTheme.Background).Cell(1, 1),
         ]).Cell(0, 0),
         Border(Grid([GridLength.Star(), GridLength.Auto, GridLength.Auto], [GridLength.Star()], [
-            Text(Summary).Style(LauncherStyles.Text.FontSize(10f).MaxLines(1).Trimming(TextTrimming.CharacterEllipsis)).Foreground(LauncherTheme.Muted).VAlign(VerticalAlignment.Center).TooltipWhenTrimmed()
+            Text(Summary).Style(LauncherStyles.Text.FontSize(10f).MaxLines(1).Trimming(TextTrimming.CharacterEllipsis)).Foreground(LauncherTheme.Muted).VAlign(VerticalAlignment.Center).ToolTipWhenTrimmed()
                 .Automation(new() { Name = Summary, AutomationId = "seed.scene.summary" }).Visible(!ShowingProgressCard).Cell(0, 0),
             Text(ClipboardStatus).FontSize(10f).Foreground(LauncherTheme.Muted).Wrap().Visible(ClipboardStatus.Length > 0).VAlign(VerticalAlignment.Center)
                 .Automation(new() { Name = ClipboardStatus, AutomationId = "seed.scene.feedback" }).Cell(1, 0),
@@ -166,7 +166,7 @@ internal sealed partial class SeedContainerRowControl : Control
     private partial Action Open { get; set; }
     private partial string ScopeName { get; set; }
     /// <inheritdoc/>
-    public override void ReconcileFrom(Control source) { if (source is SeedContainerRowControl other) { State = other.State; Container = other.Container; Open = other.Open; ScopeName = other.ScopeName; } }
+    protected override void ReconcileFrom(Control source) { if (source is SeedContainerRowControl other) { State = other.State; Container = other.Container; Open = other.Open; ScopeName = other.ScopeName; } }
     private ImageSource? PreviewImage(int index) => Container.Items.Length > index ? State.ItemImages.GetValueOrDefault(Container.Items[index].Id) : null;
     /// <summary>Displays an actual native container with its coordinates and retained original items.</summary>
     private Ui Body => Button(Column([

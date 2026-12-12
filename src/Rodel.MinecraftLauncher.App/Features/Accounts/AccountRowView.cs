@@ -85,14 +85,14 @@ Theme,                Overlay([
             Column([
                 Text(Name)
                     .FontSize(13f).FontWeight(600).Foreground(Theme.Ink)
-                    .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed(),
+                    .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed(),
                 Text(Account.Type == "external"
                         ? string.Format(Resources.ExternalAccountState, Account.AuthServerName ?? Resources.AccountExternal, Expired
                             ? Resources.AccountSignInAgain
                             : Account.Status == "profile-removed" ? Resources.ExternalRoleRemoved : Resources.ExternalReady)
                         : Microsoft ? (Expired ? Resources.AccountSignInAgain : Resources.AccountReady) : Resources.AccountLocalReady)
                     .FontSize(12f).Foreground(Expired || Account.Status == "profile-removed" ? Theme.Error : Theme.Muted)
-                    .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed(),
+                    .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed(),
             ])
                 .Spacing(4f)
                 .Weight(1f)

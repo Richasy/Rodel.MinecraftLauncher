@@ -69,7 +69,7 @@ internal sealed partial class ContentInstallDialog : Control
                     [
                         Text(Title)
                             .FontSize(19f).FontWeight(600).Foreground(LauncherTheme.Ink)
-                            .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed()
+                            .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed()
                             .VAlign(VerticalAlignment.Center)
                             .Cell(0, 0),
                         LauncherControls.OutlineCommand(Row([LauncherIcons.Line("minimize", 18f)]), () => Minimize())

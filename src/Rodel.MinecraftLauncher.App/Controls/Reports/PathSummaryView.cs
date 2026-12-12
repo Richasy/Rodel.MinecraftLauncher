@@ -21,7 +21,7 @@ internal readonly partial record struct PathSummaryView(
                 .FontSize(11f).Foreground(Appearance.Label),
             Text(Path)
                 .FontSize(11f).Foreground(Appearance.Value)
-                .Wrap().MaxLines(MaxLines).Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed()
+                .Wrap().MaxLines(MaxLines).Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed()
                 .Automation(new()
                 {
                     Name = string.Format(Resources.ImportPathAccessible, Label, Path),

@@ -18,12 +18,10 @@ namespace Rodel.MinecraftLauncher.App.Features.Skins;
 /// <summary>Groups lightweight tool selectors separately from the bottom foreground-color entry.</summary>
 internal sealed partial class SkinEditorToolRail(SkinEditorState editor) : Control
 {
-    private readonly Flyout _color = new(close => new SkinEditorColorPopup(editor, close))
-    {
-        Placement = PopupPlacement.RightEdgeAlignedBottom,
-        ShowMode = FlyoutShowMode.Standard,
-        ShouldConstrainToRootBounds = true,
-    };
+    private readonly Flyout _color = new Flyout(close => new SkinEditorColorPopup(editor, close))
+        .Placement(PopupPlacement.RightEdgeAlignedBottom)
+        .ShowMode(FlyoutShowMode.Standard)
+        .ConstrainToRootBounds(true);
 
     private Ui Body => Overlay([
         new LauncherMaterialSurface(LauncherMaterials.Acrylic).Margin(new Thickness(0f, 0f, 1f, 0f)),

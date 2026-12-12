@@ -121,16 +121,15 @@ internal sealed class LaunchErrorPresenter : IDisposable
                     content.SetReport(report.ToString(), JsonSerializer.Serialize(diagnosis, ApplicationJsonContext.Default.SessionDiagnosis));
                 return content;
             })
-        {
-            Placement = PopupPlacement.Full,
-            IsLightDismissEnabled = false,
-            IsModal = true,
-        }.LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup).Automation(new()
-        {
-            Name = Resources.FullLaunchError,
-            AutomationId = "launch.error.popup",
-            IsDialog = true
-        });
+            .Placement(PopupPlacement.Full)
+            .LightDismiss(false)
+            .Modal(true)
+            .LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup).Automation(new()
+            {
+                Name = Resources.FullLaunchError,
+                AutomationId = "launch.error.popup",
+                IsDialog = true
+            });
         popup.Closing += e => e.Cancel = content?.Exporting == true;
         _popup = popup;
         ModalPopup.TryShow(_window, popup);

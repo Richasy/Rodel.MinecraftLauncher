@@ -99,7 +99,7 @@ internal sealed partial class ContentFilesDialog : Control
                             .Cell(0, 0),
                         Border(Text(TargetName)
                                 .FontSize(12f).Foreground(LauncherTheme.Muted)
-                                .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed())
+                                .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed())
                             .Background(LauncherTheme.ControlBackground)
                             .BorderBrush(LauncherTheme.Edge)
                             .BorderThickness(1f)

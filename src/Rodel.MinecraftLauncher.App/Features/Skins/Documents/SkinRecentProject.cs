@@ -42,7 +42,7 @@ Theme, Grid(
                 Column([
                     Text(Project?.Name ?? string.Empty)
                         .FontSize(12f)
-                        .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed(),
+                        .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed(),
                     Grid(
                         [GridLength.Star(), GridLength.Auto],
                         [GridLength.Auto],
@@ -51,7 +51,7 @@ Theme, Grid(
                                         ? Resources.SkinCape
                                         : Project.Model == Rodel.Minecraft.Skins.SkinModel.Slim ? Resources.SkinSlimModel : Resources.SkinClassicModel, Project.Size, Rodel.Minecraft.Skins.SkinLayout.Height(Project.Model, Project.Size)))
                                 .FontSize(10f).Foreground(Theme.Muted)
-                                .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed()
+                                .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed()
                                 .Cell(0, 0),
                             Text(Project is null ? string.Empty : SkinRecentTime.Format(Project.ModifiedAt, Now))
                                 .FontSize(10f).Foreground(Theme.Muted)

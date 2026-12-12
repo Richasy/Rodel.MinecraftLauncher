@@ -87,7 +87,7 @@ internal sealed partial class AiProviderCommands : Control
     }
 
     /// <inheritdoc/>
-    public override void ReconcileFrom(Control source)
+    protected override void ReconcileFrom(Control source)
     {
         if (source is AiProviderCommands commands)
             Provider = commands.Provider;

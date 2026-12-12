@@ -109,11 +109,10 @@ internal sealed class SkinEditorController(SkinService service, Window window, S
                 var confirmed = false;
                 ContentDialog? dialog = null;
                 var content = new SkinPartCopyDialog(value => { confirmed = value; dialog?.Hide(); });
-                dialog = new ContentDialog
-                {
-                    ContentComponent = () => content,
-                    InitialFocus = () => content.CancelFocus,
-                }.Style(LauncherMenus.Confirmation.ContentPadding(0f).MinWidth(320f))
+                dialog = new ContentDialog()
+                    .Content(() => content)
+                    .InitialFocus(() => content.CancelFocus)
+                    .Style(LauncherMenus.Confirmation.ContentPadding(0f).MinWidth(320f))
                     .Automation(new() { Name = Resources.SkinCopyOpposite, AutomationId = "skin.copy-opposite.confirmation", IsDialog = true });
                 await dialog.ShowAsync(window);
                 if (!confirmed)
@@ -359,11 +358,10 @@ internal sealed class SkinEditorController(SkinService service, Window window, S
         if ((Session?.HasDraft == true) || HasDeferredStroke || state.Busy)
             return;
         var popup = new Flyout(close => new SkinNewProject(this, close, template))
-        {
-            Placement = PopupPlacement.Full,
-            IsModal = true,
-            IsLightDismissEnabled = false
-        }.LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup.Padding(24f).MaxWidth(820f));
+            .Placement(PopupPlacement.Full)
+            .Modal(true)
+            .LightDismiss(false)
+            .LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup.Padding(24f).MaxWidth(820f));
         ModalPopup.TryShow(window, popup);
     }
 
@@ -375,11 +373,10 @@ internal sealed class SkinEditorController(SkinService service, Window window, S
             return;
         var snapshot = Session.Render();
         var popup = new Flyout(close => new SkinAnimationDialog(state, snapshot, close))
-        {
-            Placement = PopupPlacement.Full,
-            IsModal = true,
-            IsLightDismissEnabled = false
-        }.LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup.Background(popupAppearance.Background).Padding(0f).MaxWidth(840f));
+            .Placement(PopupPlacement.Full)
+            .Modal(true)
+            .LightDismiss(false)
+            .LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup.Background(popupAppearance.Background).Padding(0f).MaxWidth(840f));
         ModalPopup.TryShow(window, popup);
     }
 

@@ -64,7 +64,7 @@ internal sealed partial class DependencyRepairRowControl : Control
                 Column([
                     Text(Data.Name)
                         .FontSize(14f).FontWeight(600).Foreground(LauncherTheme.Ink)
-                        .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed()
+                        .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed()
                         .Automation(new()
                         {
                             Name = Data.Name,
@@ -109,7 +109,7 @@ internal sealed partial class DependencyRepairRowControl : Control
         .BorderBrush(LauncherTheme.Edge)
         .BorderThickness(0f, 0f, 0f, 1f);
 
-    public override void ReconcileFrom(Control source)
+    protected override void ReconcileFrom(Control source)
     {
         if (source is DependencyRepairRowControl row)
             Data = row.Data;

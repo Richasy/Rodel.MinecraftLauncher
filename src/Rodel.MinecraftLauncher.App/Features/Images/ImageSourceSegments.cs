@@ -60,7 +60,7 @@ internal sealed partial class ImageSourceFilter : Control
         }, ];
 
     /// <inheritdoc/>
-    public override void ReconcileFrom(Control source)
+    protected override void ReconcileFrom(Control source)
     {
         if (source is ImageSourceFilter other)
         {

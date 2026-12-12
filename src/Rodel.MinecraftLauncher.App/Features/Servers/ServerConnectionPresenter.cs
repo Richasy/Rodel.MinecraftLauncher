@@ -74,16 +74,15 @@ internal sealed class ServerConnectionPresenter(
                                 recovery,
                                 close,
                                 ExternalSignIn))
-                        {
-                            Placement = PopupPlacement.Full,
-                            IsModal = true,
-                            IsLightDismissEnabled = false
-                        }.LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup.MaxWidth(440f).Padding(0f)).Automation(new()
-                        {
-                            Name = Resources.ExternalVerifyFailed,
-                            AutomationId = "external-launch.popup",
-                            IsDialog = true
-                        });
+                            .Placement(PopupPlacement.Full)
+                            .Modal(true)
+                            .LightDismiss(false)
+                            .LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup.MaxWidth(440f).Padding(0f)).Automation(new()
+                            {
+                                Name = Resources.ExternalVerifyFailed,
+                                AutomationId = "external-launch.popup",
+                                IsDialog = true
+                            });
                         ModalPopup.TryShow(window, external);
                         return;
                     }
@@ -111,16 +110,15 @@ internal sealed class ServerConnectionPresenter(
                     RepairRequested,
                     launch,
                     address is null && home.State.SelectedId == instanceId ? home.State.ActionError : null))
-            {
-                Placement = PopupPlacement.Full,
-                IsModal = true,
-                IsLightDismissEnabled = false
-            }.LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup.MaxWidth(480f).Padding(0f)).Automation(new()
-            {
-                Name = Resources.ProblemOriginalHeading,
-                AutomationId = "recovery.popup",
-                IsDialog = true
-            });
+                .Placement(PopupPlacement.Full)
+                .Modal(true)
+                .LightDismiss(false)
+                .LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup.MaxWidth(480f).Padding(0f)).Automation(new()
+                {
+                    Name = Resources.ProblemOriginalHeading,
+                    AutomationId = "recovery.popup",
+                    IsDialog = true
+                });
             popup.Closing += args => args.Cancel = content?.CanClose == false;
             ModalPopup.TryShow(window, popup);
         }
@@ -183,16 +181,15 @@ internal sealed class ServerConnectionPresenter(
                     afterClose = () => _ = ConnectAsync(request);
                     close();
                 }))
-        {
-            Placement = PopupPlacement.Full,
-            IsModal = true,
-            IsLightDismissEnabled = false
-        }.LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup.MaxWidth(480f).Padding(0f)).Automation(new()
-        {
-            Name = favorite?.Name ?? Resources.ServersTab,
-            AutomationId = "servers.dialog",
-            IsDialog = true
-        });
+            .Placement(PopupPlacement.Full)
+            .Modal(true)
+            .LightDismiss(false)
+            .LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup.MaxWidth(480f).Padding(0f)).Automation(new()
+            {
+                Name = favorite?.Name ?? Resources.ServersTab,
+                AutomationId = "servers.dialog",
+                IsDialog = true
+            });
         popup.Closing += args =>
         {
             args.Cancel = content?.CanClose == false;

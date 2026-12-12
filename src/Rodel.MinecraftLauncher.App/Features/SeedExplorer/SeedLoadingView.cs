@@ -28,7 +28,7 @@ internal readonly partial record struct SeedLoadingView(LauncherAppearance Theme
             Column([
                 Text(Title).FontSize(14f).Wrap().Automation(new() { Name = Title, AutomationId = Id }),
                 Text(Phase).Style(LauncherStyles.Text.FontSize(11f).MaxLines(1).Trimming(TextTrimming.CharacterEllipsis))
-                    .Foreground(Theme.Muted).TooltipWhenTrimmed().Automation(new() { Name = Phase, AutomationId = Id + ".phase" }),
+                    .Foreground(Theme.Muted).ToolTipWhenTrimmed().Automation(new() { Name = Phase, AutomationId = Id + ".phase" }),
             ]).Spacing(5f).Cell(1, 0),
         ]).ColumnSpacing(12f),
         ProgressBar().Indeterminate(Progress is null).Value(Math.Clamp(Progress ?? 0, 0, 100)).Thickness(3f).Foreground(Theme.ProgressAccent)

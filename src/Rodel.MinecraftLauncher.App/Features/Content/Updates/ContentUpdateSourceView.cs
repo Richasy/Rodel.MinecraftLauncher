@@ -41,10 +41,10 @@ internal readonly partial record struct ContentUpdateSourceView(LauncherAppearan
             Column([
                 Text(Source?.Title ?? string.Empty)
                     .FontSize(14f)
-                    .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed(),
+                    .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed(),
                 Flow(FlowDirection.LeftToRight, Text(Source?.Slug ?? Source?.ProjectId ?? string.Empty)
                     .FontSize(11f).Foreground(Theme.Muted)
-                    .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed()
+                    .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed()
                     .Align(RightToLeft ? TextAlignment.Trailing : TextAlignment.Leading)),
             ]).Spacing(2f).VAlign(VerticalAlignment.Center).Cell(1, 0),
         ]).ColumnSpacing(12f).Visible(Source is not null),

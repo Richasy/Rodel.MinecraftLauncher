@@ -167,7 +167,7 @@ internal sealed partial class SeedScenePinsControl : Control
     private partial SeedSceneFrame? Frame { get; set; }
     private partial Action<SeedContainer> Select { get; set; }
     /// <inheritdoc/>
-    public override void ReconcileFrom(Control source) { if (source is SeedScenePinsControl other) { State = other.State; Frame = other.Frame; Select = other.Select; } }
+    protected override void ReconcileFrom(Control source) { if (source is SeedScenePinsControl other) { State = other.State; Frame = other.Frame; Select = other.Select; } }
     private SeedScenePin[] Pins
     {
         get

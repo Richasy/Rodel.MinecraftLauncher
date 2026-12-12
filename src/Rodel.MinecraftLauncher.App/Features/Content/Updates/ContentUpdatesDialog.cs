@@ -122,13 +122,13 @@ internal sealed partial class ContentUpdatesDialog : Control
                         [
                             Text(Resources.ContentUpdatesTitle)
                                 .FontSize(20f).FontWeight(700).Foreground(LauncherTheme.Ink)
-                                .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed()
+                                .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed()
                                 .VAlign(VerticalAlignment.Center)
                                 .Automation(new() { Name = Resources.ContentUpdatesTitle, AutomationId = "content.updates.title" })
                                 .Cell(0, 0),
                             Text(Context)
                                 .FontSize(12f).Foreground(LauncherTheme.Muted)
-                                .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed()
+                                .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed()
                                 .Automation(new() { Name = Context, AutomationId = "content.updates.context" })
                                 .Cell(0, 1),
                             LauncherControls.OutlineCommand(Resources.ContentOperationDetails, () => ShowDetails())

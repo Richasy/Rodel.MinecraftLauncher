@@ -84,7 +84,7 @@ internal sealed partial class SeedSegmentFilter : Control
     private partial float SegmentHeight { get; set; }
     private SegmentedItem[] Items => [.. Labels.Select((label, index) => new SegmentedItem(label) { IsEnabled = Availability is null || (index < Availability.Length && Availability[index]), Automation = new() { AutomationId = Id + "." + index } })];
     /// <inheritdoc/>
-    public override void ReconcileFrom(Control source)
+    protected override void ReconcileFrom(Control source)
     {
         if (source is SeedSegmentFilter other) { Labels = other.Labels; Index = other.Index; Choose = other.Choose; Id = other.Id; SegmentWidth = other.SegmentWidth; Availability = other.Availability; SegmentHeight = other.SegmentHeight; }
     }
@@ -123,7 +123,7 @@ internal sealed partial class SeedNumberControl : Control
     private partial bool Enabled { get; set; }
     private partial float FieldHeight { get; set; }
     /// <inheritdoc/>
-    public override void ReconcileFrom(Control source) { if (source is SeedNumberControl other) { Label = other.Label; Value = other.Value; Minimum = other.Minimum; Maximum = other.Maximum; Change = other.Change; Id = other.Id; Enabled = other.Enabled; FieldHeight = other.FieldHeight; } }
+    protected override void ReconcileFrom(Control source) { if (source is SeedNumberControl other) { Label = other.Label; Value = other.Value; Minimum = other.Minimum; Maximum = other.Maximum; Change = other.Change; Id = other.Id; Enabled = other.Enabled; FieldHeight = other.FieldHeight; } }
 
     /// <summary>Edits a bounded integer using the shared native number editor and its validation.</summary>
     public Ui Body => new LauncherNumberBox().Value(Value).Minimum(Minimum).Maximum(Maximum).SmallChange(1).LargeChange(16)

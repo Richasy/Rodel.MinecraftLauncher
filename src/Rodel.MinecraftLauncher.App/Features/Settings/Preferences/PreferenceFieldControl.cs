@@ -34,7 +34,7 @@ internal sealed partial class PreferenceFieldControl : Control
     }
 
     /// <inheritdoc/>
-    public override void ReconcileFrom(Control source)
+    protected override void ReconcileFrom(Control source)
     {
         if (source is PreferenceFieldControl other)
         {

@@ -151,11 +151,10 @@ internal sealed class SkinEditorFiles(SkinService service, SkinEditorController 
                     snapshots,
                     file.Path,
                     close))
-            {
-                Placement = PopupPlacement.Full,
-                IsModal = true,
-                IsLightDismissEnabled = false
-            }.LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup.Padding(24f).MaxWidth(820f));
+                .Placement(PopupPlacement.Full)
+                .Modal(true)
+                .LightDismiss(false)
+                .LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup.Padding(24f).MaxWidth(820f));
             popup.Closing += args => args.Cancel = state.Busy;
             popup.Closed += () => FinishImport();
             state.Busy = false;

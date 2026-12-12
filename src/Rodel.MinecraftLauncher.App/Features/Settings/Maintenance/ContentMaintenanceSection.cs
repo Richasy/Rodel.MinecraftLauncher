@@ -70,16 +70,15 @@ internal sealed partial class ContentMaintenanceSection : Control
         var returnFocus = _window.FocusedElement;
         CacheCleanupDialog? content = null;
         _popup = new Flyout(close => content = new(_client, _home, _window, close))
-        {
-            Placement = PopupPlacement.Full,
-            IsModal = true,
-            IsLightDismissEnabled = false
-        }.LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup).Automation(new()
-        {
-            Name = Resources.CacheCleanupTitle,
-            AutomationId = "settings.cleanup.popup",
-            IsDialog = true
-        });
+            .Placement(PopupPlacement.Full)
+            .Modal(true)
+            .LightDismiss(false)
+            .LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup).Automation(new()
+            {
+                Name = Resources.CacheCleanupTitle,
+                AutomationId = "settings.cleanup.popup",
+                IsDialog = true
+            });
         _popup.Closing += e =>
         {
             e.Cancel = content?.CanClose == false;

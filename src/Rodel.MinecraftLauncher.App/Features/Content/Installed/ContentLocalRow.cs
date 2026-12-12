@@ -53,7 +53,7 @@ internal sealed partial class ContentLocalRowControl : Control
                 Column([
                     Text(Item.Name)
                         .FontSize(14f).FontWeight(600).Foreground(Data.Appearance.Ink)
-                        .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed()
+                        .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed()
                         .Automation(new()
                         {
                             Name = Item.Name,
@@ -61,7 +61,7 @@ internal sealed partial class ContentLocalRowControl : Control
                         }),
                     Text(Item.FileName)
                         .FontSize(11f).Foreground(Data.Appearance.Muted)
-                        .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed()
+                        .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed()
                         .Visible(Item.Name != Item.FileName),
                     Text(Resources.ContentMetadataWarning)
                         .FontSize(11f).Foreground(Data.Appearance.Muted)
@@ -82,7 +82,7 @@ internal sealed partial class ContentLocalRowControl : Control
                     .Cell(1, 0),
                 Text(Item.Version)
                     .FontSize(11f).Foreground(Data.Appearance.Muted)
-                    .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed()
+                    .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed()
                     .FlowDirection(FlowDirection.DetectFromContent)
                     .Align(Data.RightToLeft ? TextAlignment.Trailing : TextAlignment.Leading)
                     .Automation(new()
@@ -95,7 +95,7 @@ internal sealed partial class ContentLocalRowControl : Control
                     .Cell(2, 0),
                 Text(Status)
                     .FontSize(11f).Foreground(Data.Appearance.Muted)
-                    .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed()
+                    .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed()
                     .Automation(new()
                     {
                         Name = Status,
@@ -139,7 +139,7 @@ internal sealed partial class ContentLocalRowControl : Control
         .BorderBrush(Data.Appearance.Edge)
         .BorderThickness(0f, 0f, 0f, 1f);
 
-    public override void ReconcileFrom(Control source)
+    protected override void ReconcileFrom(Control source)
     {
         if (source is ContentLocalRowControl other)
             Data = other.Data;

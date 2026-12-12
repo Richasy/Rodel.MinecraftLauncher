@@ -33,7 +33,7 @@ internal readonly partial record struct NavItem(
                     .FontSize(11f)
                     .WrapWholeWords()
                     .MaxLines(Label.Contains(' ') ? 2 : 1)
-                    .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed()
+                    .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed()
                     .Align(TextAlignment.Center)
                     .MaxWidth(LauncherLayout.NavigationLabelWidth / .8f))
                 .Stretch(ImageStretch.Uniform)

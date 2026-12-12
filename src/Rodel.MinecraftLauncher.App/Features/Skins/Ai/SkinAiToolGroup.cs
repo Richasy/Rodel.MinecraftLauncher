@@ -102,7 +102,7 @@ internal sealed partial class SkinAiToolSteps(SkinEditorAiPanel owner, AiUiTurn 
     private SkinAiActivityBlock CurrentBlock => Block ?? initialBlock;
 
     /// <inheritdoc/>
-    public override void ReconcileFrom(Control source)
+    protected override void ReconcileFrom(Control source)
     {
         if (source is SkinAiToolSteps other)
         {

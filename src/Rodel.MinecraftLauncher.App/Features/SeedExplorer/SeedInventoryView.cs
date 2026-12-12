@@ -21,7 +21,7 @@ internal sealed partial class SeedInventoryView : Control
     private partial SeedContainer Container { get; set; }
     private SeedExplorerSnapshot Current => state.Current;
     /// <inheritdoc/>
-    public override void ReconcileFrom(Control source) { if (source is SeedInventoryView other) { state = other.state; Container = other.Container; Region = other.Region; } }
+    protected override void ReconcileFrom(Control source) { if (source is SeedInventoryView other) { state = other.state; Container = other.Container; Region = other.Region; } }
     private Ui Body => Column([
         new SeedInventoryHeader(LauncherAppearance.Capture(),Current, Container, Region, () => state.Current = Current with { RegionContainer = null, RegionItem = null }, () => state.Controller.Regions.CopyContainer(Container)),
         new SeedInventoryContents(state, Container, Region),
@@ -41,7 +41,7 @@ internal sealed partial class SeedRegionInventory : Control
     }
     internal SeedExplorerState State { get; private set; }
     /// <inheritdoc/>
-    public override void ReconcileFrom(Control source) { if (source is SeedRegionInventory other) State = other.State; }
+    protected override void ReconcileFrom(Control source) { if (source is SeedRegionInventory other) State = other.State; }
     private SeedExplorerSnapshot Current => State.Current;
     private SeedContainer Container => Current.RegionContainer ?? new();
     private Ui Body => Column([
@@ -106,7 +106,7 @@ internal sealed partial class SeedInventoryContents : Control
     private SeedLootItem? Selected => Region ? Current.RegionItem : Current.SceneItem;
     private partial SeedContainer Container { get; set; }
     /// <inheritdoc/>
-    public override void ReconcileFrom(Control source) { if (source is SeedInventoryContents other) { state = other.state; Container = other.Container; Region = other.Region; } }
+    protected override void ReconcileFrom(Control source) { if (source is SeedInventoryContents other) { state = other.state; Container = other.Container; Region = other.Region; } }
     private SeedExplorerSnapshot Current => state.Current;
     private string Details => Selected is { } item ? SeedRegionText.Components(Current, item) : string.Empty;
     private string Label => Selected is { } item ? string.Format(Resources.SeedItemCountFormat, SeedRegionText.Name(Current, item.Id, true), item.Count) : Resources.SeedSelectItem;
@@ -135,7 +135,7 @@ internal sealed partial class SeedInventoryGrid : Control
     private SeedLootItem? Selected => Region ? Current.RegionItem : Current.SceneItem;
     private void Select(SeedLootItem? item) => state.Current = Region ? Current with { RegionItem = item } : Current with { SceneItem = item };
     /// <inheritdoc/>
-    public override void ReconcileFrom(Control source) { if (source is SeedInventoryGrid other) { state = other.state; Container = other.Container; Region = other.Region; } }
+    protected override void ReconcileFrom(Control source) { if (source is SeedInventoryGrid other) { state = other.state; Container = other.Container; Region = other.Region; } }
     private SeedInventorySlot[] Slots => [.. Enumerable.Range(0, Container.Slots).Select(index =>
     {
         var item = Container.Items.FirstOrDefault(value => value.Slot == index);

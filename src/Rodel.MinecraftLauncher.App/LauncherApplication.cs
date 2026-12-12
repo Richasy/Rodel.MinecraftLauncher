@@ -11,6 +11,7 @@ using Rodel.MinecraftLauncher.Core.Application;
 using Rodel.MinecraftLauncher.Core.Storage;
 using Sprout;
 using Sprout.Graphics;
+using Sprout.Hosting;
 using Sprout.WindowsAppSDK;
 
 namespace Rodel.MinecraftLauncher.App;

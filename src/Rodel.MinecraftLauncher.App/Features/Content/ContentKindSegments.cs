@@ -30,7 +30,7 @@ internal sealed partial class ContentKindFilters : Control
     private partial ContentPage Page { get; set; }
     private partial bool Search { get; set; }
 
-    public override void ReconcileFrom(Control source)
+    protected override void ReconcileFrom(Control source)
     {
         if (source is ContentKindFilters other)
         {

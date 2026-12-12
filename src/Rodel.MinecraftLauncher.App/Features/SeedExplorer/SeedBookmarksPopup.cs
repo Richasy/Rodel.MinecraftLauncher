@@ -53,7 +53,7 @@ internal sealed partial class SeedBookmarkRowControl : Control
     private partial Action Copy { get; set; }
     private partial Action Remove { get; set; }
     /// <inheritdoc/>
-    public override void ReconcileFrom(Control source) { if (source is SeedBookmarkRowControl other) { Bookmark = other.Bookmark; State = other.State; Open = other.Open; Copy = other.Copy; Remove = other.Remove; } }
+    protected override void ReconcileFrom(Control source) { if (source is SeedBookmarkRowControl other) { Bookmark = other.Bookmark; State = other.State; Open = other.Open; Copy = other.Copy; Remove = other.Remove; } }
 
     private string Name => Bookmark.SavedWorld is not null ? Bookmark.Name : Bookmark.Kind == "seed" ? Bookmark.Seed : Bookmark.Position is { } position ? SeedText.Position(position, State) : Bookmark.Name;
     /// <summary>Restores a record's own version/world context and keeps copy/remove separate from its primary navigation.</summary>
@@ -71,6 +71,6 @@ internal sealed partial class SeedBookmarkRowControl : Control
 internal sealed partial class SeedBookmarkList(SeedExplorerState state, Action close) : Control
 {
     private SeedBookmark[] Items => [.. state.Current.Bookmarks.Where(item => item.Kind == (state.Current.BookmarkSegment == 0 ? "seed" : "place"))];
-    private Ui Body => Column([ItemsRepeater(Items, keySelector: item => state.Controller.Bookmarks.Key(item.Id), template: item => new SeedBookmarkRow(item, state.Current,
+    private Ui Body => Column([ItemsRepeater(Items, keySelector: item => state.Controller.Bookmarks.Key(item.Id), itemTemplate: item => new SeedBookmarkRow(item, state.Current,
         () => { close(); _ = state.Controller.Bookmarks.OpenAsync(item); }, () => state.Controller.Bookmarks.Copy(item), () => _ = state.Controller.Bookmarks.RemoveAsync(item.Id))).KeyboardNavigation()]);
 }

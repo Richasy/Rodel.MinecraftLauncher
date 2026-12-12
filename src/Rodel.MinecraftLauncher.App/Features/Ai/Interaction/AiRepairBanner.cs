@@ -50,7 +50,7 @@ internal sealed partial class AiRepairBanner(AiPage owner) : Control
             Text(Status)
                 .FontSize(13f).Foreground(LauncherTheme.Ink)
                 .VAlign(VerticalAlignment.Center)
-                .Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed()
+                .Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed()
                 .Automation(new()
                 {
                     Name = Status,

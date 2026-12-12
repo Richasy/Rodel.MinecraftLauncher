@@ -359,14 +359,13 @@ internal sealed partial class ExternalAccountPopup : Control
         }
 
         _details = new Flyout(() => new AccountErrorDetails(Feature.Window, Original))
-        {
-            Placement = PopupPlacement.BottomEdgeAlignedRight,
-            ShowMode = FlyoutShowMode.Transient
-        }.LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup.Padding(0f).MaxWidth(360f)).Automation(new()
-        {
-            Name = Resources.ExternalErrorDetails,
-            AutomationId = "accounts.external.error.flyout"
-        });
+            .Placement(PopupPlacement.BottomEdgeAlignedRight)
+            .ShowMode(FlyoutShowMode.Transient)
+            .LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup.Padding(0f).MaxWidth(360f)).Automation(new()
+            {
+                Name = Resources.ExternalErrorDetails,
+                AutomationId = "accounts.external.error.flyout"
+            });
         var before = Feature.Window.FocusedElement;
         _details.Closed += () =>
         {

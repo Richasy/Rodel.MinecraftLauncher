@@ -68,7 +68,7 @@ internal sealed partial class MultiplayerPackSummary : Control
             Column([
                 Text(Title).FontSize(18f).FontWeight(600).Foreground(LauncherTheme.Ink).Wrap()
                     .Automation(new() { Name = Title, AutomationId = "multiplayer.pack.title" }),
-                Text(FileName).FontSize(11f).Foreground(LauncherTheme.Muted).Trim(TextTrimming.CharacterEllipsis).TooltipWhenTrimmed()
+                Text(FileName).FontSize(11f).Foreground(LauncherTheme.Muted).Trim(TextTrimming.CharacterEllipsis).ToolTipWhenTrimmed()
                     .Automation(new() { Name = FileName, AutomationId = "multiplayer.pack.file" }),
             ]).Spacing(6f).Cell(0, 0),
             Text(Format).FontSize(11f).Foreground(LauncherTheme.Muted).VAlign(VerticalAlignment.Center).Cell(1, 0),
