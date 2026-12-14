@@ -5637,7 +5637,7 @@ Kesehatan: {4:0.0} · Waktu: {5} berdetak</value>
     <value>Pilih mod atau paket sumber daya untuk dipasang; dependensi yang cocok disertakan secara otomatis.</value>
   </data>
   <data name="ContentBundledIncompatible" xml:space="preserve">
-    <value>Tidak ada paket katalog yang cocok dengan instans ini. Tersedia: {0}.</value>
+    <value>Tidak ada mod atau paket sumber daya yang cocok dengan instans ini. Versi dan pemuat yang didukung: {0}.</value>
   </data>
   <data name="ContentBundledInstall" xml:space="preserve">
     <value>Instal dipilih</value>
@@ -5646,13 +5646,13 @@ Kesehatan: {4:0.0} · Waktu: {5} berdetak</value>
     <value>Terpasang</value>
   </data>
   <data name="ContentBundledLoading" xml:space="preserve">
-    <value>Memuat katalog sumber terbuka…</value>
+    <value>Memuat mod dari pengembang…</value>
   </data>
   <data name="ContentBundledMods" xml:space="preserve">
-    <value>Katalog sumber terbuka</value>
+    <value>Mod dari pengembang</value>
   </data>
   <data name="ContentBundledReadFailed" xml:space="preserve">
-    <value>Gagal memuat katalog sumber terbuka: {0}</value>
+    <value>Gagal memuat mod dari pengembang: {0}</value>
   </data>
   <data name="ContentBundledReplace" xml:space="preserve">
     <value>{0} → {1}</value>

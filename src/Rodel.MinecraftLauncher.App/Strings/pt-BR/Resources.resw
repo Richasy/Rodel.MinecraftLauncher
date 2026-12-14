@@ -5643,7 +5643,7 @@ Saúde: {4:0.0} · Tempo: {5} ticks</value>
     <value>Selecione mods ou pacotes de recursos para instalar; dependências compatíveis são incluídas automaticamente.</value>
   </data>
   <data name="ContentBundledIncompatible" xml:space="preserve">
-    <value>Nenhum pacote do catálogo corresponde a esta instância. Disponível: {0}.</value>
+    <value>Não há mods ou pacotes de recursos compatíveis com esta instância. Versões e carregadores compatíveis: {0}.</value>
   </data>
   <data name="ContentBundledInstall" xml:space="preserve">
     <value>Instalação selecionada</value>
@@ -5652,13 +5652,13 @@ Saúde: {4:0.0} · Tempo: {5} ticks</value>
     <value>Instalado</value>
   </data>
   <data name="ContentBundledLoading" xml:space="preserve">
-    <value>Carregando catálogo open source…</value>
+    <value>Carregando os mods do desenvolvedor…</value>
   </data>
   <data name="ContentBundledMods" xml:space="preserve">
-    <value>Catálogo open source</value>
+    <value>Mods do desenvolvedor</value>
   </data>
   <data name="ContentBundledReadFailed" xml:space="preserve">
-    <value>Não foi possível carregar o catálogo open source: {0}</value>
+    <value>Não foi possível carregar os mods do desenvolvedor: {0}</value>
   </data>
   <data name="ContentBundledReplace" xml:space="preserve">
     <value>{0} → {1}</value>
