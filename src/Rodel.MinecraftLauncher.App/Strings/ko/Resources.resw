@@ -5628,7 +5628,7 @@ Minecraft {2} · {3}</value>
     <value>설치할 모드나 리소스 팩을 선택하세요. 필요한 의존성은 자동으로 포함됩니다.</value>
   </data>
   <data name="ContentBundledIncompatible" xml:space="preserve">
-    <value>이 인스턴스에 맞는 카탈로그 패키지가 없습니다. 지원 대상: {0}.</value>
+    <value>이 인스턴스와 호환되는 모드나 리소스 팩이 없습니다. 지원 버전 및 로더: {0}.</value>
   </data>
   <data name="ContentBundledInstall" xml:space="preserve">
     <value>설치 선택됨</value>
@@ -5637,13 +5637,13 @@ Minecraft {2} · {3}</value>
     <value>설치됨</value>
   </data>
   <data name="ContentBundledLoading" xml:space="preserve">
-    <value>오픈소스 카탈로그를 불러오는 중…</value>
+    <value>개발자의 모드를 불러오는 중…</value>
   </data>
   <data name="ContentBundledMods" xml:space="preserve">
-    <value>오픈소스 카탈로그</value>
+    <value>개발자의 모드</value>
   </data>
   <data name="ContentBundledReadFailed" xml:space="preserve">
-    <value>오픈소스 카탈로그를 불러오지 못했습니다: {0}</value>
+    <value>개발자의 모드를 불러오지 못했습니다: {0}</value>
   </data>
   <data name="ContentBundledReplace" xml:space="preserve">
     <value>{0} → {1}</value>

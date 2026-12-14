@@ -5643,7 +5643,7 @@ Salute: {4:0.0} · Ora: {5} tick</value>
     <value>Seleziona mod o pacchetti di risorse da installare; le dipendenze compatibili vengono incluse automaticamente.</value>
   </data>
   <data name="ContentBundledIncompatible" xml:space="preserve">
-    <value>Nessun pacchetto del catalogo corrisponde a questa istanza. Disponibili: {0}.</value>
+    <value>Non ci sono mod o pacchetti di risorse compatibili con questa istanza. Versioni e loader supportati: {0}.</value>
   </data>
   <data name="ContentBundledInstall" xml:space="preserve">
     <value>Installazione selezionata</value>
@@ -5652,13 +5652,13 @@ Salute: {4:0.0} · Ora: {5} tick</value>
     <value>Installato</value>
   </data>
   <data name="ContentBundledLoading" xml:space="preserve">
-    <value>Caricamento del catalogo open source…</value>
+    <value>Caricamento delle mod dello sviluppatore…</value>
   </data>
   <data name="ContentBundledMods" xml:space="preserve">
-    <value>Catalogo open source</value>
+    <value>Mod dello sviluppatore</value>
   </data>
   <data name="ContentBundledReadFailed" xml:space="preserve">
-    <value>Impossibile caricare il catalogo open source: {0}</value>
+    <value>Impossibile caricare le mod dello sviluppatore: {0}</value>
   </data>
   <data name="ContentBundledReplace" xml:space="preserve">
     <value>{0} → {1}</value>

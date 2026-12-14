@@ -5629,7 +5629,7 @@ Gesundheit: {4:0.0} · Zeit: {5} Ticks</value>
     <value>Mods oder Ressourcenpakete auswählen; passende Abhängigkeiten werden automatisch ergänzt.</value>
   </data>
   <data name="ContentBundledIncompatible" xml:space="preserve">
-    <value>Kein Katalogpaket passt zu dieser Instanz. Verfügbar: {0}.</value>
+    <value>Keine Mods oder Ressourcenpakete passen zu dieser Instanz. Unterstützte Versionen und Loader: {0}.</value>
   </data>
   <data name="ContentBundledInstall" xml:space="preserve">
     <value>Installieren ausgewählt</value>
@@ -5638,13 +5638,13 @@ Gesundheit: {4:0.0} · Zeit: {5} Ticks</value>
     <value>Installiert</value>
   </data>
   <data name="ContentBundledLoading" xml:space="preserve">
-    <value>Open-Source-Katalog wird geladen…</value>
+    <value>Mods des Entwicklers werden geladen…</value>
   </data>
   <data name="ContentBundledMods" xml:space="preserve">
-    <value>Open-Source-Katalog</value>
+    <value>Mods des Entwicklers</value>
   </data>
   <data name="ContentBundledReadFailed" xml:space="preserve">
-    <value>Open-Source-Katalog konnte nicht geladen werden: {0}</value>
+    <value>Mods des Entwicklers konnten nicht geladen werden: {0}</value>
   </data>
   <data name="ContentBundledReplace" xml:space="preserve">
     <value>{0} → {1}</value>

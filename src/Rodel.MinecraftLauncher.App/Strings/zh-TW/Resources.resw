@@ -5628,7 +5628,7 @@ Minecraft {2} · {3}</value>
     <value>勾選要安裝的模組或資源包，所需相依項目將依實例版本與載入器自動補齊。</value>
   </data>
   <data name="ContentBundledIncompatible" xml:space="preserve">
-    <value>目前實例沒有相符的開源目錄套件。已提供：{0}。</value>
+    <value>沒有適用於目前實例的模組或資源包。支援的版本與載入器：{0}。</value>
   </data>
   <data name="ContentBundledInstall" xml:space="preserve">
     <value>安裝所選</value>
@@ -5637,13 +5637,13 @@ Minecraft {2} · {3}</value>
     <value>已安装</value>
   </data>
   <data name="ContentBundledLoading" xml:space="preserve">
-    <value>正在載入開源目錄…</value>
+    <value>正在載入開發者的模組…</value>
   </data>
   <data name="ContentBundledMods" xml:space="preserve">
-    <value>開源目錄</value>
+    <value>開發者的模組</value>
   </data>
   <data name="ContentBundledReadFailed" xml:space="preserve">
-    <value>無法載入開源目錄：{0}</value>
+    <value>無法載入開發者的模組：{0}</value>
   </data>
   <data name="ContentBundledReplace" xml:space="preserve">
     <value>{0} → {1}</value>

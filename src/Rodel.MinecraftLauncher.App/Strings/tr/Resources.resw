@@ -5628,7 +5628,7 @@ Sağlık: {4:0.0} · Zaman: {5} işaretler</value>
     <value>Yüklenecek modları veya kaynak paketlerini seçin; gerekli bağımlılıklar otomatik eklenir.</value>
   </data>
   <data name="ContentBundledIncompatible" xml:space="preserve">
-    <value>Bu örnekle eşleşen katalog paketi yok. Mevcut: {0}.</value>
+    <value>Bu örnekle uyumlu mod veya kaynak paketi yok. Desteklenen sürümler ve yükleyiciler: {0}.</value>
   </data>
   <data name="ContentBundledInstall" xml:space="preserve">
     <value>Seçileni yükle</value>
@@ -5637,13 +5637,13 @@ Sağlık: {4:0.0} · Zaman: {5} işaretler</value>
     <value>Yüklendi</value>
   </data>
   <data name="ContentBundledLoading" xml:space="preserve">
-    <value>Açık kaynak kataloğu yükleniyor…</value>
+    <value>Geliştiricinin modları yükleniyor…</value>
   </data>
   <data name="ContentBundledMods" xml:space="preserve">
-    <value>Açık kaynak kataloğu</value>
+    <value>Geliştiricinin modları</value>
   </data>
   <data name="ContentBundledReadFailed" xml:space="preserve">
-    <value>Açık kaynak kataloğu yüklenemedi: {0}</value>
+    <value>Geliştiricinin modları yüklenemedi: {0}</value>
   </data>
   <data name="ContentBundledReplace" xml:space="preserve">
     <value>{0} → {1}</value>

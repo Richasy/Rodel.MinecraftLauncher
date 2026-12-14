@@ -48,7 +48,7 @@ release-note.json
 
 构建环境须设置公开的 `RODEL_MICROSOFT_CLIENT_ID` 并安装 Inno Setup 7.1.1 或更新版本；必要时通过 `Compiler`、`WindowsSdkVersion`、`JavaHome`、`LegacyJavaHome`、`ObservationJavaHome` 指定已安装工具。默认NuGet使用v2及Sprout Azure feed。输出在 `artifacts\release\<version>\win-<architecture>\exe`。
 
-安装包自包含NativeAOT、Windows App SDK、背景、三个固定MCP与许可、陶瓦、矩阵中登记的内置模组及Fabric API；不携带CLI、Rodel UI、本地推理、JDK或开发目录。`Assets/AiMcp`依实际目标架构准备，不将x64文件当作ARM64。安装器不做Authenticode签名；同源SHA256用于下载完整性校验，不冒充独立出版者签名。
+安装包自包含NativeAOT、Windows App SDK、背景、三个固定MCP与许可、陶瓦；不携带CLI、本地推理、JDK或开发目录。“开发者的模组”从 `Richasy/Rodel.MinecraftMods` 的最新正式版读取 `catalog.json`，按需下载模组、资源包及依赖，不随启动器打包。`Assets/AiMcp`依实际目标架构准备，不将x64文件当作ARM64。安装器不做Authenticode签名；同源SHA256用于下载完整性校验，不冒充独立出版者签名。
 
 默认安装到 `%LOCALAPPDATA%\Programs\RMCL-<architecture>`，不需要管理员权限、.NET或信任MSIX证书。卸载不删除游戏、存档或App偏好。
 
@@ -58,7 +58,7 @@ release-note.json
 
 ## App 更新契约
 
-正式版本沿用`0.0.x.0`序列，当前为`0.0.6.0`。旧`0.2611.x.0`测试安装在数值上更高，需从GitHub手动下载EXE覆盖一次；不为此改变数值比较或自动推荐降级。后续版本按正常递增检查更新。
+正式版本沿用`0.0.x.0`序列，当前为`0.0.7.0`。旧`0.2611.x.0`测试安装在数值上更高，需从GitHub手动下载EXE覆盖一次；不为此改变数值比较或自动推荐降级。后续版本按正常递增检查更新。
 
 启动后异步读取固定仓库的GitHub latest稳定发行版，20秒内完成元数据检查；404、限流、离线、损坏JSON、旧版／跳过版本、缺少精确附件均安静忽略，不阻止窗口或普通业务。仅下载小型说明清单，不预下载安装包。`release-note.json`的版本必须与tag一致，schema为1，含源码SHA、`notes`语言映射、`installers`按x64／arm64映射的`fileName`、`size`与`sha256`。缺少当前语言时使用英文，简繁中文沿用LauncherLanguages。
 
