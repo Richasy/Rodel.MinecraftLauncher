@@ -35,14 +35,13 @@ internal sealed partial class ImportPopup : Control
         _close = close;
         _closing = new(close, () => State.Active, () => CanClose, () => !State.CancelRequested && State.Error.Length > 0);
         State = controller.State;
-        Viewport = window.ClientSize;
         _fields = new(controller, kind => _ = PickAsync(kind));
         _report = new(
             window,
             Resources.ImportDetails,
             string.Empty,
             _close,
-            ContentWidth,
+            520f,
             "import.details",
             Resources.ImportDetails,
             exporting =>
@@ -56,20 +55,15 @@ internal sealed partial class ImportPopup : Control
     }
 
     internal partial ImportState State { get; private set; }
-    public partial Size Viewport { get; private set; }
     public partial bool DetailsOpen { get; private set; }
     public partial bool Picking { get; private set; }
     private bool _exporting;
     internal bool CanClose { get => !State.Active && !_exporting && !Picking; private set => _exporting = value; }
-    private float ContentWidth => Math.Min(520f, Viewport.Width - 80f);
     private bool Editable => !State.Active && !Picking && State.RegisteredId is null;
 
     private Ui Body => Overlay([
         _report.Visible(DetailsOpen),
-        Grid(
-            [GridLength.Star()],
-            [GridLength.Auto, GridLength.Auto, GridLength.Auto],
-            [
+        Column([
                 Border(Grid(
                         [GridLength.Star(), GridLength.Auto],
                         [GridLength.Auto],
@@ -94,16 +88,15 @@ internal sealed partial class ImportPopup : Control
                         .ColumnSpacing(16f))
                     .Padding(new Thickness(24f, 20f, 24f, 16f))
                     .BorderBrush(LauncherTheme.Edge)
-                    .BorderThickness(0f, 0f, 0f, 1f)
-                    .Cell(0, 0),
-                ScrollView(new ImportDialogBody(LauncherAppearance.Capture(),_fields, State, State.Status, State.ErrorSummary))
-                    .MaxHeight(Math.Max(100f, Viewport.Height - 200f))
+                    .BorderThickness(0f, 0f, 0f, 1f),
+                ScrollView(new ImportDialogBody(LauncherAppearance.Capture(), _fields, State, State.Status, State.ErrorSummary))
+                    .Shrink(1f)
+                    .MinContentHeight(0f)
                     .Automation(new()
                     {
                         Name = Resources.ImportInstance,
                         AutomationId = "import.form.scroll"
-                    })
-                    .Cell(0, 1),
+                    }),
                 Border(Grid(
                         [GridLength.Star(), GridLength.Star()],
                         [GridLength.Auto],
@@ -137,10 +130,8 @@ internal sealed partial class ImportPopup : Control
                         .ColumnSpacing(12f))
                     .Padding(new Thickness(24f, 16f, 24f, 20f))
                     .BorderBrush(LauncherTheme.Edge)
-                    .BorderThickness(0f, 1f, 0f, 0f)
-                    .Cell(0, 2),
+                    .BorderThickness(0f, 1f, 0f, 0f),
             ])
-            .Width(ContentWidth + 24f)
             .Visible(!DetailsOpen),
     ]);
 
@@ -238,7 +229,6 @@ internal sealed partial class ImportPopup : Control
     protected override IDisposable? OnMounted()
     {
         _controller.StateChanged += OnStateChanged;
-        _window.SizeChanged += OnSizeChanged;
         State = _controller.State;
         return PopupKeyboardClose.Bind(_window, RequestClose, () => !Picking && !_exporting);
     }
@@ -270,8 +260,6 @@ internal sealed partial class ImportPopup : Control
         return true;
     }
 
-    private void OnSizeChanged(object? sender, WindowSizeChangedEventArgs e) => Viewport = e.Size;
-
     protected override void OnDispose()
     {
         _closing.Dispose();
@@ -279,7 +267,6 @@ internal sealed partial class ImportPopup : Control
         _focus.Dispose();
         _pickerRevision++;
         _controller.StateChanged -= OnStateChanged;
-        _window.SizeChanged -= OnSizeChanged;
         base.OnDispose();
     }
 }

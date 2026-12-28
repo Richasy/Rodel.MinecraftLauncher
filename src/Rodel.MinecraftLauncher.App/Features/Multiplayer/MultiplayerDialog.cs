@@ -35,8 +35,6 @@ internal sealed partial class MultiplayerDialog : Control
 
     private partial int Revision { get; set; }
 
-    private partial Size Viewport { get; set; }
-
     private bool Active => _controller.Preparing;
     private bool Cancelable { get { _ = Revision; return _controller.CanCancelPreparation; } }
 
@@ -74,8 +72,7 @@ internal sealed partial class MultiplayerDialog : Control
     {
         _forms = new(controller, window, action); _body = new(controller, _forms); _controller = controller; _window = window; _close = close; _action = action;
         _closing = new(close, () => _controller.CanCancelPreparation, () => CanClose, () => _controller.PreparationCancellationFailed);
-        Viewport = window.ClientSize;
-        controller.Changed += OnChanged; window.SizeChanged += OnSizeChanged;
+        controller.Changed += OnChanged;
     }
 
     internal bool CanClose => !Active && !_forms.PickingPack;
@@ -93,27 +90,25 @@ internal sealed partial class MultiplayerDialog : Control
         Revision++;
     }
 
-    private void OnSizeChanged(object? sender, WindowSizeChangedEventArgs e) => Viewport = e.Size;
-
-    private Ui Body => Grid([GridLength.Star()], [GridLength.Auto, GridLength.Auto, GridLength.Auto], [
+    private Ui Body => Column([
         Row([
             LauncherControls.OutlineCommand(Row([LauncherIcons.Line("back", 18f)]), () => _controller.ShowStage("room"))
                 .Style(LauncherButtons.IconButton).Width(32f).Visible(_action == "room" && Stage != "room").Enabled(!Active)
                 .Automation(new() { Name = Resources.MultiplayerBack, AutomationId = "multiplayer.dialog.back" }),
-            Text(Title).FontSize(21f).FontWeight(600).Foreground(LauncherTheme.Ink).Wrap().Weight(1f),
+            Text(Title).FontSize(21f).FontWeight(600).Foreground(LauncherTheme.Ink).Wrap().Weight(1f).Shrink(1f).MinContentWidth(0f),
             LauncherControls.OutlineCommand(Row([LauncherIcons.Line("close", 18f)]), RequestClose)
                 .Style(LauncherButtons.IconButton).Width(32f)
                 .Automation(new() { Name = Resources.CloseLaunchSettings, AutomationId = "multiplayer.dialog.close" }),
-        ]).Spacing(12f).Margin(new Thickness(24f, 20f, 24f, 16f)).Cell(0, 0),
-        ScrollView(_body).MaxHeight(Math.Max(120f, Viewport.Height - 220f)).Cell(0, 1),
+        ]).Spacing(12f).Margin(new Thickness(24f, 20f, 24f, 16f)),
+        ScrollView(_body).Shrink(1f).MinContentHeight(0f),
         Border(Grid([GridLength.Star(), GridLength.Star()], [GridLength.Auto], [
             LauncherControls.Command(Primary, Confirm).Style(LauncherButtons.DialogPrimary).Enabled(CanConfirm)
                 .Visible(!Cancelable).Automation(new() { Name = Primary, AutomationId = "multiplayer.dialog.confirm" }).Cell(1, 0),
             LauncherControls.OutlineCommand(CancelRequested ? Resources.LaunchCanceling : Resources.MultiplayerCancelPreparation, () => _ = _controller.CancelPreparationAsync())
                 .Style(LauncherButtons.DialogSecondary).Enabled(!CancelRequested).Visible(Cancelable)
                 .Automation(new() { Name = CancelRequested ? Resources.LaunchCanceling : Resources.MultiplayerCancelPreparation, AutomationId = "multiplayer.dialog.cancel" }).Cell(1, 0),
-        ]).ColumnSpacing(12f)).Padding(24f, 16f).BorderBrush(LauncherTheme.Edge).BorderThickness(0f, 1f, 0f, 0f).Cell(0, 2),
-    ]).Width(Math.Min(600f, Viewport.Width - 72f));
+        ]).ColumnSpacing(12f)).Padding(24f, 16f).BorderBrush(LauncherTheme.Edge).BorderThickness(0f, 1f, 0f, 0f),
+    ]);
 
     private async void Confirm()
     {
@@ -144,7 +139,7 @@ internal sealed partial class MultiplayerDialog : Control
     protected override void OnDispose()
     {
         _closing.Dispose();
-        _controller.Changed -= OnChanged; _window.SizeChanged -= OnSizeChanged; base.OnDispose();
+        _controller.Changed -= OnChanged; base.OnDispose();
     }
 }
 

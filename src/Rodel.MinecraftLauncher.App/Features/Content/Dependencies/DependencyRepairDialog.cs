@@ -89,10 +89,7 @@ internal sealed partial class DependencyRepairDialog : Control
         return key;
     }
 
-    private Ui Body => Grid(
-        [GridLength.Star()],
-        [GridLength.Auto, GridLength.Auto, GridLength.Auto],
-        [
+    private Ui Body => Column([
             Border(Column([
                     Text(Resources.DependencyRepairTitle)
                         .FontSize(19f).FontWeight(600).Foreground(LauncherTheme.Ink)
@@ -104,16 +101,15 @@ internal sealed partial class DependencyRepairDialog : Control
                     .Spacing(5f))
                 .Padding(24f, 20f, 24f, 16f)
                 .BorderBrush(LauncherTheme.Edge)
-                .BorderThickness(0f, 0f, 0f, 1f)
-                .Cell(0, 0),
+                .BorderThickness(0f, 0f, 0f, 1f),
             ScrollView(_body)
-                .MaxHeight(Math.Max(100f, Viewport.Height - 220f))
+                .Shrink(1f)
+                .MinContentHeight(0f)
                 .Automation(new()
                 {
                     Name = Resources.DependencyRepairTitle,
                     AutomationId = "content.repair.review"
-                })
-                .Cell(0, 1),
+                }),
             Border(Grid(
                     [GridLength.Star(), GridLength.Star()],
                     [GridLength.Auto],
@@ -148,10 +144,8 @@ internal sealed partial class DependencyRepairDialog : Control
                     .ColumnSpacing(12f))
                 .Padding(24f, 16f, 24f, 20f)
                 .BorderBrush(LauncherTheme.Edge)
-                .BorderThickness(0f, 1f, 0f, 0f)
-                .Cell(0, 2),
-        ])
-        .Width(DialogWidth);
+                .BorderThickness(0f, 1f, 0f, 0f),
+        ]);
 
     private void Choose(string project, int index)
     {

@@ -51,7 +51,7 @@ internal sealed partial class PackMaintenanceDialog : Control
             Resources.FeatureTaskDetails,
             string.Empty,
             RequestClose,
-            ContentWidth,
+            MaximumWidth,
             "pack.update.report",
             back: () =>
             {
@@ -61,18 +61,14 @@ internal sealed partial class PackMaintenanceDialog : Control
             canClose: () => CanClose,
             showCloseButton: false);
         Confirmation = string.Empty;
-        Viewport = window.ClientSize;
     }
 
     internal partial PackMaintenanceState State { get; private set; }
-    private partial Size Viewport { get; set; }
     private partial bool Picking { get; set; }
     private partial bool Details { get; set; }
     private partial string Confirmation { get; set; }
     internal bool CanClose => !_controller.State.Active && !Picking && !_report.Exporting;
     internal const float MaximumWidth = 560f;
-    private float ContentWidth => Math.Min(MaximumWidth, Math.Max(0f, Viewport.Width - 48f));
-    private static GridLength[] Rows => [GridLength.Auto, GridLength.Auto, GridLength.Auto];
     private string Primary => Confirmation == "rollback"
         ? Resources.PackUpdateConfirmRollback
         : Confirmation == "detach"
@@ -128,10 +124,7 @@ internal sealed partial class PackMaintenanceDialog : Control
 
     private Ui Body => Overlay([
         _report.Visible(Details),
-        Grid(
-            [GridLength.Star()],
-            Rows,
-            [
+        Column([
                 Border(Grid(
                         [GridLength.Star(), GridLength.Auto, GridLength.Auto],
                         [GridLength.Auto],
@@ -175,8 +168,7 @@ internal sealed partial class PackMaintenanceDialog : Control
                         .ColumnSpacing(10f))
                     .Padding(24f, 20f, 24f, 16f)
                     .BorderBrush(LauncherTheme.Edge)
-                    .BorderThickness(0f, 0f, 0f, 1f)
-                    .Cell(0, 0),
+                    .BorderThickness(0f, 0f, 0f, 1f),
                 ScrollView(new PackMaintenanceBody(
 LauncherAppearance.Capture(),                        State,
                         Confirmation,
@@ -187,13 +179,13 @@ LauncherAppearance.Capture(),                        State,
                         CanClose,
                         Changes.Length > 0,
                         ChangeSummary))
-                    .MaxHeight(Math.Max(80f, Viewport.Height - 220f))
+                    .Shrink(1f)
+                    .MinContentHeight(0f)
                     .Automation(new()
                     {
                         Name = Resources.PackUpdateHeading,
                         AutomationId = "pack.update.body"
-                    })
-                    .Cell(0, 1),
+                    }),
                 Border(Grid(
                         [GridLength.Star(), GridLength.Star()],
                         [GridLength.Auto],
@@ -221,12 +213,10 @@ LauncherAppearance.Capture(),                        State,
                         .ColumnSpacing(12f))
                     .Padding(24f, 16f, 24f, 20f)
                     .BorderBrush(LauncherTheme.Edge)
-                    .BorderThickness(0f, 1f, 0f, 0f)
-                    .Cell(0, 2),
+                    .BorderThickness(0f, 1f, 0f, 0f),
             ])
             .Visible(!Details),
-    ])
-        .Width(ContentWidth);
+    ]);
 
     internal void RequestClose()
     {
@@ -454,14 +444,11 @@ LauncherAppearance.Capture(),                        State,
         }
     }
 
-    private void OnSizeChanged(object? sender, WindowSizeChangedEventArgs args) => Viewport = args.Size;
-
     protected override IDisposable? OnMounted()
     {
         _controller.Changed += OnChanged;
         State = _controller.State;
         _ = OpenAsync();
-        _window.SizeChanged += OnSizeChanged;
         return PopupKeyboardClose.Bind(_window, RequestClose, () => !Picking && !_report.Exporting);
     }
 
@@ -478,7 +465,6 @@ LauncherAppearance.Capture(),                        State,
         _controller.Dispose();
         _focus.Dispose();
         _menu?.Hide();
-        _window.SizeChanged -= OnSizeChanged;
         base.OnDispose();
     }
 }

@@ -65,16 +65,12 @@ internal sealed partial class JavaOperationDialog : Control
         ? _target?.Id is not null
         : _operation == JavaOperation.Download ? State.Component >= 0 && State.Component < State.Components.Length : !string.IsNullOrWhiteSpace(State.Source));
 
-    private Ui Body => Grid(
-        [GridLength.Star()],
-        [GridLength.Auto, GridLength.Auto, GridLength.Auto],
-        [
+    private Ui Body => Column([
             Border(Text(Title)
                     .FontSize(20f).FontWeight(600).Foreground(LauncherTheme.Ink))
                 .Padding(24f, 20f, 24f, 16f)
                 .BorderBrush(LauncherTheme.Edge)
-                .BorderThickness(0f, 0f, 0f, 1f)
-                .Cell(0, 0),
+                .BorderThickness(0f, 0f, 0f, 1f),
             ScrollView(new JavaOperationBody(
 LauncherAppearance.Capture(),                    State,
                     BrowseError,
@@ -84,14 +80,14 @@ LauncherAppearance.Capture(),                    State,
                     () => _ = BrowseAsync(),
                     () => _ = _controller.LoadCatalogAsync(),
                     _catalog,
-                    Math.Clamp(_window.ClientSize.Height - 380f, 120f, 240f)))
-                .MaxHeight(Math.Max(100f, _window.ClientSize.Height - 260f))
+                    200f))
+                .Shrink(1f)
+                .MinContentHeight(0f)
                 .Automation(new()
                 {
                     Name = Title,
                     AutomationId = "java.operation.scroll"
-                })
-                .Cell(0, 1),
+                }),
             Border(Grid(
                     [GridLength.Star(), GridLength.Star()],
                     [GridLength.Auto],
@@ -125,10 +121,8 @@ LauncherAppearance.Capture(),                    State,
                     .ColumnSpacing(12f))
                 .Padding(24f, 16f, 24f, 20f)
                 .BorderBrush(LauncherTheme.Edge)
-                .BorderThickness(0f, 1f, 0f, 0f)
-                .Cell(0, 2),
-        ])
-        .Width(Math.Min(560f, _window.ClientSize.Width - 48f));
+                .BorderThickness(0f, 1f, 0f, 0f),
+        ]);
 
     private async Task BrowseAsync()
     {

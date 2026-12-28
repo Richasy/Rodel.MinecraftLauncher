@@ -42,7 +42,7 @@ internal sealed partial class InstanceOperationPopup : Control
             DetailsLabel,
             string.Empty,
             close,
-            ContentWidth - 24f,
+            456f,
             "instances.report",
             accessibleName: DetailsLabel,
             exportStateChanged: value =>
@@ -58,8 +58,6 @@ internal sealed partial class InstanceOperationPopup : Control
     internal partial InstanceManagementState State { get; private set; }
     public partial bool DetailsOpen { get; private set; }
     public partial bool Picking { get; private set; }
-    private float ContentWidth => Math.Min(480f, _window.ClientSize.Width - 48f);
-    private float BodyMaxHeight => Math.Max(80f, _window.ClientSize.Height - 64f - (State.Action == InstanceAction.Rename ? 140f : 164f));
     internal bool CanClose => !State.Active && !Picking && !_exporting;
     private bool ReadOnly => State.Action == InstanceAction.Content;
     private string ConfirmLabel => State.Action == InstanceAction.Configure
@@ -72,10 +70,7 @@ internal sealed partial class InstanceOperationPopup : Control
 
     private Ui Body => Overlay([
         _report.Visible(DetailsOpen),
-        Grid(
-            [GridLength.Star()],
-            [GridLength.Auto, GridLength.Auto, GridLength.Auto],
-            [
+        Column([
                 Border(Grid(
                         [GridLength.Star(), GridLength.Auto],
                         [GridLength.Auto],
@@ -106,8 +101,7 @@ internal sealed partial class InstanceOperationPopup : Control
                         .ColumnSpacing(16f))
                     .Padding(new Thickness(24f, 20f, 24f, 16f))
                     .BorderBrush(LauncherTheme.Edge)
-                    .BorderThickness(0f, 0f, 0f, 1f)
-                    .Cell(0, 0),
+                    .BorderThickness(0f, 0f, 0f, 1f),
                 ScrollView(new InstanceOperationBody(
 LauncherAppearance.Capture(),                        _window,
                         State,
@@ -118,13 +112,13 @@ LauncherAppearance.Capture(),                        _window,
                         State.Progress,
                         State.Percent,
                         _controller))
-                    .MaxHeight(BodyMaxHeight)
+                    .Shrink(1f)
+                    .MinContentHeight(0f)
                     .Automation(new()
                     {
                         Name = State.Title,
                         AutomationId = "instances.operation.scroll"
-                    })
-                    .Cell(0, 1),
+                    }),
                 Border(Grid(
                         [GridLength.Star(), GridLength.Star()],
                         [GridLength.Auto],
@@ -161,10 +155,8 @@ LauncherAppearance.Capture(),                        _window,
                     .Padding(new Thickness(24f, 16f, 24f, 20f))
                     .BorderBrush(LauncherTheme.Edge)
                     .BorderThickness(0f, 1f, 0f, 0f)
-                    .Visible(State.Action != InstanceAction.Configure)
-                    .Cell(0, 2),
+                    .Visible(State.Action != InstanceAction.Configure),
             ])
-            .Width(ContentWidth)
             .Visible(!DetailsOpen),
     ]);
 

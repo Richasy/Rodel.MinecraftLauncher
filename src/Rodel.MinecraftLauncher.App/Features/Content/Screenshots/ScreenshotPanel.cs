@@ -317,7 +317,7 @@ internal sealed partial class ScreenshotPanel : Control
             }
 
             if (!_disposed && InstanceId == id) await _store.SelectAsync(id, true);
-        }, close), () => dialog?.CanClose != false,
+        }, close), rename ? 500f : 620f, () => dialog?.CanClose != false,
             rename ? Resources.ScreenshotRename : Resources.ScreenshotDeleteTitle, "screenshot.dialog",
             opened: () => dialog?.FocusInitial(), requestClose: () => dialog?.RequestClose());
     }
@@ -354,10 +354,10 @@ internal sealed partial class ScreenshotPanel : Control
         _page.ShowPopup(close =>
         {
             report = new(_page.Window, Resources.ContentOperationDetails, readable, close,
-                Math.Min(600f, _page.Window.ClientSize.Width - 72f), "screenshot.report");
+                600f, "screenshot.report");
             report.SetReport(readable, raw);
             return report;
-        }, () => report?.Exporting != true, Resources.ContentOperationDetails, "screenshot.report.popup");
+        }, 624f, () => report?.Exporting != true, Resources.ContentOperationDetails, "screenshot.report.popup");
     }
 
     internal static string ErrorMessage(Exception error) => error is LauncherOperationException operation

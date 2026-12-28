@@ -19,7 +19,7 @@ internal sealed partial class InstanceOperationPresenter : IDisposable
     private readonly Window _window;
     private readonly InstanceManagementController _operations;
     private readonly CancellationTokenSource _lifetime = new();
-    private Flyout? _popup;
+    private PopupHandle? _popup;
     private MenuFlyout? _contextMenu;
 
     internal InstanceOperationPresenter(LauncherClient client, HomeController home, Window window)
@@ -118,26 +118,28 @@ internal sealed partial class InstanceOperationPresenter : IDisposable
             var accessibleName = _operations.State.Instance is { } instance
                 ? string.Format(Resources.InstanceManageAction, _operations.State.Title, instance.Name)
                 : _operations.State.Title;
-            _popup = new Flyout(close => content = new InstanceOperationPopup(_operations, _window, close))
-                .Placement(PopupPlacement.Full)
-                .Modal(action != InstanceAction.Configure)
-                .LightDismiss(action == InstanceAction.Configure)
-                .LauncherStyle(appearance => appearance.Menus.ErrorPopup).Automation(new()
+            _popup = ModalPopup.Show(_window, close => content = new InstanceOperationPopup(_operations, _window, close), new()
+            {
+                PreferredWidth = 480f,
+                Modal = action != InstanceAction.Configure,
+                LightDismiss = action == InstanceAction.Configure,
+                Automation = new()
                 {
                     Name = accessibleName,
                     AutomationId = "instances.operation.popup",
                     IsDialog = true
-                });
-            _popup.Closing += e =>
-            {
-                e.Cancel = action == InstanceAction.Configure
-                    ? content?.ConfigurationCloseReady != true
-                    : content?.CanClose == false;
-                if (e.Cancel)
-                    content?.RequestClose();
-            };
-            _popup.Closed += () => closed?.Invoke();
-            ModalPopup.TryShow(_window, _popup);
+                },
+                OnClosing = () =>
+                {
+                    var cancel = action == InstanceAction.Configure
+                        ? content?.ConfigurationCloseReady != true
+                        : content?.CanClose == false;
+                    if (cancel)
+                        content?.RequestClose();
+                    return cancel;
+                },
+                Closed = () => closed?.Invoke(),
+            });
         }
         catch (OperationCanceledException) when (_lifetime.IsCancellationRequested)
         {
@@ -159,7 +161,7 @@ internal sealed partial class InstanceOperationPresenter : IDisposable
         _lifetime.Cancel();
         _operations.Dispose();
         _contextMenu?.Hide();
-        _popup?.Hide();
+        _popup?.Close();
         _lifetime.Dispose();
     }
 }

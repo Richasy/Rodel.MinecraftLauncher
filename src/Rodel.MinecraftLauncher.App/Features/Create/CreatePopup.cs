@@ -42,13 +42,12 @@ internal sealed partial class CreatePopup : Control
         _launch = launch;
         State = controller.State;
         _fields = new(controller, window);
-        Viewport = window.ClientSize;
         _report = new(
             window,
             Resources.CreateDetails,
             string.Empty,
             _close,
-            ContentWidth,
+            520f,
             "create.report",
             Resources.CreateDetails,
             value =>
@@ -62,10 +61,8 @@ internal sealed partial class CreatePopup : Control
     }
 
     internal partial CreateState State { get; private set; }
-    public partial Size Viewport { get; private set; }
     public partial bool DetailsOpen { get; private set; }
     internal bool CanClose => !State.Active && !_exporting;
-    private float ContentWidth => Math.Min(520f, Viewport.Width - 80f);
     private string Primary => State.Succeeded
         ? _controller.ServerId is null ? Resources.CreateLaunchGame : Resources.ServerConnect
         : State.InstanceId is not null ? Resources.CreateRetry : Resources.CreateConfirm;
@@ -75,10 +72,7 @@ internal sealed partial class CreatePopup : Control
 
     private Ui Body => Overlay([
         _report.Visible(DetailsOpen),
-        Grid(
-            [GridLength.Star()],
-            [GridLength.Auto, GridLength.Star(), GridLength.Auto],
-            [
+        Column([
                 Border(Grid(
                         [GridLength.Star(), GridLength.Auto],
                         [GridLength.Auto],
@@ -103,8 +97,7 @@ internal sealed partial class CreatePopup : Control
                         .ColumnSpacing(16f))
                     .Padding(new Thickness(24f, 20f, 24f, 16f))
                     .BorderBrush(LauncherTheme.Edge)
-                    .BorderThickness(0f, 0f, 0f, 1f)
-                    .Cell(0, 0),
+                    .BorderThickness(0f, 0f, 0f, 1f),
                 ScrollView(new CreateDialogBody(
 LauncherAppearance.Capture(),                        _fields,
                         State,
@@ -113,12 +106,13 @@ LauncherAppearance.Capture(),                        _fields,
                         State.FileProgress,
                         State.CurrentFileProgress,
                         State.Warning))
+                    .Shrink(1f)
+                    .MinContentHeight(0f)
                     .Automation(new()
                     {
                         Name = Resources.CreateInstance,
                         AutomationId = "create.form.scroll"
-                    })
-                    .Cell(0, 1),
+                    }),
                 Border(Grid(
                         [GridLength.Star(), GridLength.Star()],
                         [GridLength.Auto],
@@ -147,11 +141,8 @@ LauncherAppearance.Capture(),                        _fields,
                         .ColumnSpacing(12f))
                     .Padding(new Thickness(24f, 16f, 24f, 20f))
                     .BorderBrush(LauncherTheme.Edge)
-                    .BorderThickness(0f, 1f, 0f, 0f)
-                    .Cell(0, 2),
+                    .BorderThickness(0f, 1f, 0f, 0f),
             ])
-            .Width(ContentWidth + 24f)
-            .MaxHeight(Math.Max(0f, Viewport.Height - 48f))
             .Visible(!DetailsOpen),
     ]);
 
@@ -204,7 +195,6 @@ LauncherAppearance.Capture(),                        _fields,
     protected override IDisposable? OnMounted()
     {
         _controller.StateChanged += OnStateChanged;
-        _window.SizeChanged += OnSizeChanged;
         State = _controller.State;
         return PopupKeyboardClose.Bind(_window, RequestClose, () => !_exporting);
     }
@@ -237,8 +227,6 @@ LauncherAppearance.Capture(),                        _fields,
         return true;
     }
 
-    private void OnSizeChanged(object? sender, WindowSizeChangedEventArgs e) => Viewport = e.Size;
-
     private void BackToForm()
     {
         DetailsOpen = false;
@@ -251,7 +239,6 @@ LauncherAppearance.Capture(),                        _fields,
         _disposed = true;
         _focus.Dispose();
         _controller.StateChanged -= OnStateChanged;
-        _window.SizeChanged -= OnSizeChanged;
         base.OnDispose();
     }
 }

@@ -65,7 +65,6 @@ internal sealed partial class ContentFilesDialog : Control
         Issues = string.Empty;
         Ready = false;
         Planning = false;
-        Viewport = window.ClientSize;
     }
 
     internal partial ContentState State { get; private set; }
@@ -75,7 +74,6 @@ internal sealed partial class ContentFilesDialog : Control
     internal partial string Issues { get; private set; }
     internal partial bool Ready { get; private set; }
     internal partial bool Planning { get; private set; }
-    private partial Size Viewport { get; set; }
     internal Func<ContentFileReviewRow, ContentFileReviewView> CreateRow { get; }
     internal bool CanClose => !_controller.State.Active;
     internal bool Editable => !State.Active;
@@ -84,10 +82,7 @@ internal sealed partial class ContentFilesDialog : Control
     internal string TargetName => Instances.FirstOrDefault(instance => instance.Id == TargetId)?.DisplayName ?? Resources.ContentNoTarget;
     private string ConfirmLabel => Rows.Count > 0 ? string.Format(Resources.ContentFilesConfirm, Rows.Count) : Resources.ContentReviewConfirm;
 
-    private Ui Body => Grid(
-        [GridLength.Star()],
-        [GridLength.Auto, GridLength.Auto, GridLength.Auto],
-        [
+    private Ui Body => Column([
             Border(Grid(
                     [GridLength.Star(), GridLength.Auto],
                     [GridLength.Auto],
@@ -104,7 +99,7 @@ internal sealed partial class ContentFilesDialog : Control
                             .BorderBrush(LauncherTheme.Edge)
                             .BorderThickness(1f)
                             .Padding(8f, 4f)
-                            .MaxWidth(Math.Min(220f, Math.Max(80f, (Viewport.Width - 96f) * 0.35f)))
+                            .MaxWidth(220f)
                             .VAlign(VerticalAlignment.Center)
                             .Visible(HasTarget && !string.IsNullOrWhiteSpace(TargetName))
                             .Cell(1, 0),
@@ -112,16 +107,15 @@ internal sealed partial class ContentFilesDialog : Control
                     .ColumnSpacing(HasTarget && !string.IsNullOrWhiteSpace(TargetName) ? 12f : 0f))
                 .Padding(24f, 20f, 24f, 16f)
                 .BorderBrush(LauncherTheme.Edge)
-                .BorderThickness(0f, 0f, 0f, 1f)
-                .Cell(0, 0),
+                .BorderThickness(0f, 0f, 0f, 1f),
             ScrollView(_body)
-                .MaxHeight(Math.Max(100f, Viewport.Height - 260f))
+                .Shrink(1f)
+                .MinContentHeight(0f)
                 .Automation(new()
                 {
                     Name = Resources.ContentFromFiles,
                     AutomationId = "content.files.scroll"
-                })
-                .Cell(0, 1),
+                }),
             Border(Grid(
                     [GridLength.Star(), GridLength.Star()],
                     [GridLength.Auto],
@@ -150,10 +144,8 @@ internal sealed partial class ContentFilesDialog : Control
                     .ColumnSpacing(12f))
                 .Padding(24f, 16f, 24f, 20f)
                 .BorderBrush(LauncherTheme.Edge)
-                .BorderThickness(0f, 1f, 0f, 0f)
-                .Cell(0, 2),
-        ])
-        .Width(Math.Min(680f, Viewport.Width - 48f));
+                .BorderThickness(0f, 1f, 0f, 0f),
+        ]);
 
     private void ChooseKind(string source, int index)
     {
@@ -332,8 +324,6 @@ internal sealed partial class ContentFilesDialog : Control
         }
     }
 
-    private void OnSizeChanged(object? sender, WindowSizeChangedEventArgs e) => Viewport = e.Size;
-
     internal void RequestClose()
     {
         if (_closing.Request())
@@ -344,7 +334,6 @@ internal sealed partial class ContentFilesDialog : Control
     {
         _controller.Changed += OnChanged;
         _home.StateChanged += OnHomeChanged;
-        _window.SizeChanged += OnSizeChanged;
         State = _controller.State;
         Home = _home.State;
         _ = ReviewAsync();
@@ -357,7 +346,6 @@ internal sealed partial class ContentFilesDialog : Control
         _disposed = true;
         _controller.Changed -= OnChanged;
         _home.StateChanged -= OnHomeChanged;
-        _window.SizeChanged -= OnSizeChanged;
         _lifetime.Cancel();
         _planning?.Cancel();
         _planning?.Dispose();

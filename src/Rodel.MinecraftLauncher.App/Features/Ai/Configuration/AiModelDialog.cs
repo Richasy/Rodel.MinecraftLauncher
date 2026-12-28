@@ -40,7 +40,6 @@ internal sealed partial class AiModelDialog : Control
         DefaultContextLength = AiServiceStore.DefaultLocalContextLength;
         _fields = new(this);
         Error = string.Empty;
-        ViewportHeight = window.ClientSize.Height;
     }
 
     internal partial string Name { get; set; }
@@ -79,9 +78,8 @@ internal sealed partial class AiModelDialog : Control
     internal partial bool Working { get; private set; }
     internal Window Window { get; }
     internal bool Local => Provider.Protocol == AiProtocols.RodelInference;
-    private partial float ViewportHeight { get; set; }
     // Two fields need a compact body; failures add reading space without moving the fixed actions out of view.
-    private float DialogHeight => Math.Min((Local ? 488f : 312f) + (Error.Length > 0 ? 72f : 0f), Math.Max(0f, ViewportHeight - 64f));
+    private float DialogHeight => (Local ? 488f : 312f) + (Error.Length > 0 ? 72f : 0f);
     private Action SaveAction => () => _ = SaveAsync();
     private Action CloseAction { get; }
     private static AiDialogAppearance Appearance => AiDialogAppearance.Capture();
@@ -119,11 +117,8 @@ LauncherAppearance.Capture(), Appearance,
             CloseAction();
     }
 
-    private void OnSizeChanged(object? sender, WindowSizeChangedEventArgs args) => ViewportHeight = args.Size.Height;
-
     protected override IDisposable? OnMounted()
     {
-        Window.SizeChanged += OnSizeChanged;
         if (Local)
             _ = InspectAsync();
         return null;
@@ -132,7 +127,6 @@ LauncherAppearance.Capture(), Appearance,
     protected override void OnDispose()
     {
         _disposed = true;
-        Window.SizeChanged -= OnSizeChanged;
         _metadataGeneration++;
         base.OnDispose();
     }

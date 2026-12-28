@@ -49,7 +49,7 @@ LauncherAppearance.Capture(), AiDialogAppearance.Capture(),
         string.Empty,
         CloseAction,
         false,
-        Math.Min(620f, _window.ClientSize.Height - 64f),
+        620f,
         SingleAction: true);
 
     private void Changed() => Revision++;

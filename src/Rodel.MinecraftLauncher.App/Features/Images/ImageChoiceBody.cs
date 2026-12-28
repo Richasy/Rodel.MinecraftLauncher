@@ -18,7 +18,7 @@ internal sealed partial class ImageChoiceBody(ImageChoicePopup owner) : Control
     private const float PresetSpacing = 8f;
     private readonly ImageCropSurface _surface = new(owner.Move);
     private readonly Action<int> _chooseSource = owner.ChooseSource;
-    private float PresetEdge => (owner.Width - 32f - ((PresetColumns - 1) * PresetSpacing)) / PresetColumns;
+    private const float PresetEdge = (440f - 32f - ((PresetColumns - 1) * PresetSpacing)) / PresetColumns;
     private ImageChoiceOption[] PresetOptions => [..owner._presets.Select(preset => new ImageChoiceOption(
 LauncherAppearance.Capture(),                preset,
                 owner.Selected == preset.Id,

@@ -41,29 +41,29 @@ internal sealed class ServerPackLaunchPresenter(LauncherClient client, HomeContr
         if (readError is not null)
             controller.ReportError(readError);
         PackMaintenanceDialog? content = null;
-        var popup = new Flyout(close => content ??= new PackMaintenanceDialog(controller, window, close, () =>
+        using var work = home.TrackManagementWork();
+        if (ModalPopup.Show(window, close => content ??= new PackMaintenanceDialog(controller, window, close, () =>
                 {
                     connect = true;
                     close();
-                }))
-            .Placement(PopupPlacement.Full)
-            .Modal(true)
-            .LightDismiss(false)
-            .LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup.MaxWidth(PackMaintenanceDialog.MaximumWidth).Padding(0f)).Automation(new()
-            {
-                Name = Resources.PackUpdateHeading,
-                AutomationId = "pack.update.popup",
-                IsDialog = true
-            });
-        popup.Closing += args =>
-        {
-            args.Cancel = content?.CanClose == false;
-            if (args.Cancel)
-                content?.RequestClose();
-        };
-        popup.Closed += () => completion.TrySetResult(connect);
-        using var work = home.TrackManagementWork();
-        if (!ModalPopup.TryShow(window, popup))
+                }), new()
+                {
+                    PreferredWidth = PackMaintenanceDialog.MaximumWidth,
+                    Automation = new()
+                    {
+                        Name = Resources.PackUpdateHeading,
+                        AutomationId = "pack.update.popup",
+                        IsDialog = true
+                    },
+                    OnClosing = () =>
+                    {
+                        if (content?.CanClose != false)
+                            return false;
+                        content.RequestClose();
+                        return true;
+                    },
+                    Closed = () => completion.TrySetResult(connect),
+                }) is null)
         {
             controller.Dispose();
             throw new InvalidOperationException(Resources.InstanceBusyConflict);

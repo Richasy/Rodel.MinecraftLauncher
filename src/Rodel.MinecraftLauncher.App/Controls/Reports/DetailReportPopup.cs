@@ -92,8 +92,7 @@ internal sealed partial class DetailReportPopup : Control
     public partial bool Copied { get; private set; }
     public partial string ExportPath { get; private set; }
     private bool FixedViewport => ViewHeight > 0f;
-    private float MaximumHeight => Math.Max(120f, _window.ClientSize.Height - 48f);
-    private float DialogHeight => Math.Min(MaximumHeight, Math.Max(360f, FixedViewport ? ViewHeight : 480f));
+    private float DialogHeight => Math.Max(360f, FixedViewport ? ViewHeight : 480f);
     private static GridLength[] DialogRows => [GridLength.Auto, GridLength.Star(), GridLength.Auto];
     private static GridLength[] ReportRows => [GridLength.Star(), GridLength.Auto];
     private static TextBoxPalette ReportPalette => LauncherStyles.InputPalette with
@@ -270,8 +269,7 @@ internal sealed partial class DetailReportPopup : Control
                 .BorderThickness(0f, 1f, 0f, 0f)
                 .Cell(0, 2),
         ])
-        .Width(ViewWidth > 0f ? Math.Min(ViewWidth, _window.ClientSize.Width - 48f) : Math.Min(_contentWidth + 24f, _window.ClientSize.Width - 48f))
-        .Height(DialogHeight);
+        .MaxHeight(DialogHeight);
 
     private void ToggleRaw()
     {

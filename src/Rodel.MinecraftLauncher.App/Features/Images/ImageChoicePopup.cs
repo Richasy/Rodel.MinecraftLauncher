@@ -45,7 +45,6 @@ internal sealed partial class ImageChoicePopup : Control, IDropHandler
     internal partial string Label { get; set; }
     internal partial ImageSource Preview { get; set; }
     internal partial double Zoom { get; set; }
-    internal partial Size Viewport { get; set; }
     internal bool CanClose => !Saving;
     internal IDropHandler DropHandler => this;
 
@@ -73,12 +72,10 @@ internal sealed partial class ImageChoicePopup : Control, IDropHandler
         Custom = selected is null;
         Error = error ?? string.Empty;
         Zoom = 1;
-        Viewport = window.ClientSize;
         _focus = new(window);
         _body = new(this);
     }
 
-    internal float Width => Math.Min(440f, Viewport.Width - 48f);
     private bool Changed => Selected != _original || (Selected is null && _crop is not null);
 
     private Ui Body => Column([
@@ -88,7 +85,8 @@ internal sealed partial class ImageChoicePopup : Control, IDropHandler
             .BorderBrush(LauncherTheme.Edge)
             .BorderThickness(0f, 0f, 0f, 1f),
         ScrollView(_body)
-            .MaxHeight(Math.Max(100f, Viewport.Height - 200f))
+            .Shrink(1f)
+            .MinContentHeight(0f)
             .Automation(new()
             {
                 Name = _avatar ? Resources.ImageAvatarTitle : Resources.InstanceIcon,
@@ -117,8 +115,7 @@ internal sealed partial class ImageChoicePopup : Control, IDropHandler
             .Padding(new Thickness(16f, 12f, 16f, 12f))
             .BorderBrush(LauncherTheme.Edge)
             .BorderThickness(0f, 1f, 0f, 0f),
-    ])
-        .Width(Width);
+    ]);
 
     internal void Select(ImagePreset preset)
     {
@@ -282,12 +279,9 @@ internal sealed partial class ImageChoicePopup : Control, IDropHandler
         }
     }
 
-    private void SizeChanged(object? sender, WindowSizeChangedEventArgs args) => Viewport = args.Size;
-
     protected override IDisposable? OnMounted()
     {
         _images = Sprout.Theming.Environment.Resolve(ImageLoadServices.Key);
-        _window.SizeChanged += SizeChanged;
         return PopupKeyboardClose.Bind(_window, _close, () => CanClose);
     }
 
@@ -297,7 +291,6 @@ internal sealed partial class ImageChoicePopup : Control, IDropHandler
         _lifetime.Cancel();
         _lifetime.Dispose();
         _focus.Dispose();
-        _window.SizeChanged -= SizeChanged;
         base.OnDispose();
     }
 

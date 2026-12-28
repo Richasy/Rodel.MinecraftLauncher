@@ -41,7 +41,7 @@ internal sealed partial class InstancesPage : Control
     private readonly InstanceVirtualList _list;
     private readonly Features.Runtime.RuntimePage _runtime;
     private partial bool RuntimeVisible { get; set; }
-    private Flyout? _popup;
+    private PopupHandle? _popup;
     private MenuFlyout? _menu;
     private long _observedRevision = -1;
     private readonly InstanceListStore _rows;
@@ -392,30 +392,30 @@ internal sealed partial class InstancesPage : Control
         }
 
         Features.Packs.PackImportDialog? content = null;
-        _popup = new Flyout(close => content = new Features.Packs.PackImportDialog(controller, _window, close, Launch))
-            .Placement(PopupPlacement.Full)
-            .Modal(true)
-            .LightDismiss(false)
-            .LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup.MaxWidth(Features.Packs.PackImportDialog.MaximumWidth)).Automation(new()
+        _popup = Controls.ModalPopup.Show(_window, close => content = new Features.Packs.PackImportDialog(controller, _window, close, Launch), new()
+        {
+            PreferredWidth = Features.Packs.PackImportDialog.MaximumWidth,
+            Automation = new()
             {
                 Name = Resources.PackImport,
                 AutomationId = "pack.import.popup",
                 IsDialog = true
-            });
-        _popup.Closing += e =>
-        {
-            e.Cancel = content?.CanClose == false;
-            if (e.Cancel)
-                content?.RequestClose();
-        };
-        _popup.Closed += () =>
-        {
-            if (content?.Succeeded == true)
-                _restoreListFocus = true;
-            else
-                _restoreImportFocus = true;
-        };
-        Controls.ModalPopup.TryShow(_window, _popup);
+            },
+            OnClosing = () =>
+            {
+                if (content?.CanClose != false)
+                    return false;
+                content.RequestClose();
+                return true;
+            },
+            Closed = () =>
+            {
+                if (content?.Succeeded == true)
+                    _restoreListFocus = true;
+                else
+                    _restoreImportFocus = true;
+            },
+        });
     }
 
     internal void Select(string id)
@@ -594,18 +594,17 @@ internal sealed partial class InstancesPage : Control
             }, cancellation);
             if (cancellation.IsCancellationRequested || Controls.ModalPopup.IsOpen(_window))
                 return;
-            _popup = new Flyout(close => new GameBridgeDialog(_client, instance, enabled, _window, close))
-                .Placement(PopupPlacement.Full)
-                .Modal(true)
-                .LightDismiss(false)
-                .LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup).Automation(new()
+            _popup = Controls.ModalPopup.Show(_window, close => new GameBridgeDialog(_client, instance, enabled, _window, close), new()
+            {
+                PreferredWidth = 480f,
+                Automation = new()
                 {
                     Name = Resources.BridgeTitle,
                     AutomationId = "game.bridge.popup",
                     IsDialog = true
-                });
-            _popup.Closed += () => _restoreListFocus = true;
-            Controls.ModalPopup.TryShow(_window, _popup);
+                },
+                Closed = () => _restoreListFocus = true,
+            });
         }
         catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
         {
@@ -630,24 +629,24 @@ internal sealed partial class InstancesPage : Control
             return;
         var controller = new Features.Packs.PackMaintenanceController(_client, _home, instanceId);
         Features.Packs.PackMaintenanceDialog? content = null;
-        _popup = new Flyout(close => content = new Features.Packs.PackMaintenanceDialog(controller, _window, close))
-            .Placement(PopupPlacement.Full)
-            .Modal(true)
-            .LightDismiss(false)
-            .LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup.MaxWidth(Features.Packs.PackMaintenanceDialog.MaximumWidth)).Automation(new()
+        _popup = Controls.ModalPopup.Show(_window, close => content = new Features.Packs.PackMaintenanceDialog(controller, _window, close), new()
+        {
+            PreferredWidth = Features.Packs.PackMaintenanceDialog.MaximumWidth,
+            Automation = new()
             {
                 Name = Resources.PackUpdateHeading,
                 AutomationId = "pack.update.popup",
                 IsDialog = true
-            });
-        _popup.Closing += args =>
-        {
-            args.Cancel = content?.CanClose == false;
-            if (args.Cancel)
-                content?.RequestClose();
-        };
-        _popup.Closed += () => _restoreListFocus = true;
-        Controls.ModalPopup.TryShow(_window, _popup);
+            },
+            OnClosing = () =>
+            {
+                if (content?.CanClose != false)
+                    return false;
+                content.RequestClose();
+                return true;
+            },
+            Closed = () => _restoreListFocus = true,
+        });
     }
 
     private void OpenFolder(ManagedInstance item, bool runtime)
@@ -749,7 +748,7 @@ internal sealed partial class InstancesPage : Control
         _lifetime.Cancel();
         _lifetime.Dispose();
         _menu?.Hide();
-        _popup?.Hide();
+        _popup?.Close();
         base.OnDispose();
     }
 }

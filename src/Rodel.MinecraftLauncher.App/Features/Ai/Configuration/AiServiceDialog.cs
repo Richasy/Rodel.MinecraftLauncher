@@ -152,9 +152,9 @@ LauncherAppearance.Capture(), Appearance,
             : Step == 0 ? Resources.AiNext : Resources.AiAdd,
         SubmitAction,
         CanSubmit,
-        Math.Min(Step == 0
-                ? 620f
-                : Manual || Code.Length > 0 ? 600f : 420f, Window.ClientSize.Height - 64f),
+        Step == 0
+            ? 620f
+            : Manual || Code.Length > 0 ? 600f : 420f,
         Step == 0 ? Resources.AiCancel : Resources.AiPrevious,
         PreviousAction,
         HeaderAction: Step == 1 ? () => _ = DiscoverAsync() : null,

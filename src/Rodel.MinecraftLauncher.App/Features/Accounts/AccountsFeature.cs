@@ -14,7 +14,7 @@ namespace Rodel.MinecraftLauncher.App.Features.Accounts;
 
 internal sealed class AccountsFeature(LauncherClient client, Window window, Action showSkinEditor, Action showSeedExplorer) : IDisposable
 {
-    private Flyout? _popup;
+    private PopupHandle? _popup;
     private MenuFlyout? _menu;
     private bool _disposed;
     private bool _openingMenu;
@@ -185,7 +185,7 @@ internal sealed class AccountsFeature(LauncherClient client, Window window, Acti
             var closed = new TaskCompletionSource();
             void Closed() => closed.TrySetResult();
             old.Closed += Closed;
-            old.Hide();
+            old.Close();
             try
             {
                 await closed.Task;
@@ -213,7 +213,8 @@ internal sealed class AccountsFeature(LauncherClient client, Window window, Acti
         if (_disposed || ModalPopup.IsOpen(window))
             return;
         ImageChoicePopup? content = null;
-        var popup = new Flyout(close => content = new ImageChoicePopup(
+        PopupHandle? popup = null;
+        popup = ModalPopup.Show(window, close => content = new ImageChoicePopup(
                 window,
                 account.Name ?? string.Empty,
                 true,
@@ -232,31 +233,30 @@ internal sealed class AccountsFeature(LauncherClient client, Window window, Acti
                     NotifyChanged();
                 },
                 close,
-                error))
-            .Placement(PopupPlacement.Full)
-            .Modal(true)
-            .LightDismiss(false)
-            .LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup.MaxWidth(440f).Padding(0f)).Automation(new()
-            {
-                Name = Resources.ImageAvatarTitle,
-                AutomationId = "accounts.avatar.popup",
-                IsDialog = true
-            });
-        popup.Closing += e => e.Cancel = content?.CanClose == false;
-        popup.Closed += () =>
-        {
-            if (ReferenceEquals(_popup, popup))
-                _popup = null;
-            if (!_disposed)
-            {
-                if (returnToList)
-                    Show("list");
-                else
-                    ShowMenu();
-            }
-        };
+                error), new()
+                {
+                    PreferredWidth = 440f,
+                    Automation = new()
+                    {
+                        Name = Resources.ImageAvatarTitle,
+                        AutomationId = "accounts.avatar.popup",
+                        IsDialog = true
+                    },
+                    OnClosing = () => content?.CanClose == false,
+                    Closed = () =>
+                    {
+                        if (ReferenceEquals(_popup, popup))
+                            _popup = null;
+                        if (!_disposed)
+                        {
+                            if (returnToList)
+                                Show("list");
+                            else
+                                ShowMenu();
+                        }
+                    },
+                });
         _popup = popup;
-        ModalPopup.TryShow(window, popup);
     }
 
     internal async Task SelectAsync(string id)
@@ -311,7 +311,7 @@ internal sealed class AccountsFeature(LauncherClient client, Window window, Acti
         {
             using var cancellation = ct.Register(() => completion.TrySetCanceled(ct));
             var accountId = await completion.Task;
-            popup.Hide();
+            popup.Close();
             await closed.Task.WaitAsync(ct);
             return accountId;
         }
@@ -319,7 +319,7 @@ internal sealed class AccountsFeature(LauncherClient client, Window window, Acti
         {
             Changed -= Selected;
             popup.Closed -= Closed;
-            popup.Hide();
+            popup.Close();
         }
     }
 
@@ -360,29 +360,30 @@ internal sealed class AccountsFeature(LauncherClient client, Window window, Acti
         if (_disposed)
             return;
         if (_popup?.IsOpen == true)
-            _popup.Hide();
+            _popup.Close();
         if (ModalPopup.IsOpen(window))
             return;
         AccountPopup? content = null;
-        var popup = new Flyout(close => content = new AccountPopup(this, page, close))
-            .Placement(PopupPlacement.Full)
-            .Modal(false)
-            .LightDismiss(true)
-            .LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup.MaxWidth(440f).Padding(0f));
-        popup.Automation(new()
+        PopupHandle? popup = null;
+        popup = ModalPopup.Show(window, close => content = new AccountPopup(this, page, close), new()
         {
-            Name = page == "types" ? Resources.AccountAdd : Resources.AccountManage,
-            AutomationId = "accounts.popup",
-            IsDialog = true
+            PreferredWidth = 440f,
+            Modal = false,
+            LightDismiss = true,
+            Automation = new()
+            {
+                Name = page == "types" ? Resources.AccountAdd : Resources.AccountManage,
+                AutomationId = "accounts.popup",
+                IsDialog = true
+            },
+            OnClosing = () => content?.Busy == true,
+            Closed = () =>
+            {
+                if (ReferenceEquals(_popup, popup))
+                    _popup = null;
+            },
         });
-        popup.Closing += e => e.Cancel = content?.Busy == true;
-        popup.Closed += () =>
-        {
-            if (ReferenceEquals(_popup, popup))
-                _popup = null;
-        };
         _popup = popup;
-        ModalPopup.TryShow(window, popup);
     }
 
     internal void ShowExternal(IdentityRecord? account = null, bool refresh = false) => _ = ShowExternalAsync(account, refresh);
@@ -398,7 +399,7 @@ internal sealed class AccountsFeature(LauncherClient client, Window window, Acti
             var closed = new TaskCompletionSource();
             void Closed() => closed.TrySetResult();
             previous.Closed += Closed;
-            previous.Hide();
+            previous.Close();
             try
             {
                 await closed.Task;
@@ -411,23 +412,23 @@ internal sealed class AccountsFeature(LauncherClient client, Window window, Acti
 
         if (_disposed || ModalPopup.IsOpen(window))
             return;
-        var popup = new Flyout(close => new ExternalAccountPopup(this, account, refresh, close))
-            .Placement(PopupPlacement.Full)
-            .Modal(true)
-            .LightDismiss(false)
-            .LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup.MaxWidth(440f).Padding(0f)).Automation(new()
+        PopupHandle? popup = null;
+        popup = ModalPopup.Show(window, close => new ExternalAccountPopup(this, account, refresh, close), new()
+        {
+            PreferredWidth = 440f,
+            Automation = new()
             {
                 Name = Resources.AccountExternal,
                 AutomationId = "accounts.external.popup",
                 IsDialog = true
-            });
-        popup.Closed += () =>
-        {
-            if (ReferenceEquals(_popup, popup))
-                _popup = null;
-        };
+            },
+            Closed = () =>
+            {
+                if (ReferenceEquals(_popup, popup))
+                    _popup = null;
+            },
+        });
         _popup = popup;
-        ModalPopup.TryShow(window, popup);
     }
 
     /// <summary>Detaches window events and ends account popups and optional skin queries.</summary>
@@ -439,7 +440,7 @@ internal sealed class AccountsFeature(LauncherClient client, Window window, Acti
         Skins.Dispose();
         _menuImages?.Cancel();
         _menuImages?.Dispose();
-        _popup?.Hide();
+        _popup?.Close();
         _menu?.Hide();
     }
 }

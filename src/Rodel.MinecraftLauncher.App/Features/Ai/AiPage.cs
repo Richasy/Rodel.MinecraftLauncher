@@ -33,6 +33,7 @@ internal sealed partial class AiPage : Control
     private AiHistoryPanel? _drawerHistory;
     private Flyout? _history;
     private Flyout? _dialog;
+    private PopupHandle? _modalDialog;
     private MenuFlyout? _menu;
     private readonly AiTranscriptScroll _scroll;
     private bool _active;
@@ -194,6 +195,7 @@ internal sealed partial class AiPage : Control
             _history?.Hide();
             _menu?.Hide();
             _dialog?.Hide();
+            _modalDialog?.Close();
         }
 
         _active = active;
@@ -425,43 +427,39 @@ LauncherAppearance.Capture(), Self,
     {
         if (ModalPopup.IsOpen(Window))
             return;
-        _dialog = new Flyout(close => new AiConversationDialog(
+        _modalDialog = ModalPopup.Show(Window, close => new AiConversationDialog(
                 State,
                 Window,
                 action,
                 conversation,
-                close))
-            .Placement(PopupPlacement.Full)
-            .Modal(true)
-            .LightDismiss(false)
-            .ConstrainToRootBounds(true)
-            .Transition(PopupTransition.None)
-            .LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup.MaxWidth(560f).Padding(0f));
-        _dialog.Automation(new()
-        {
-            AutomationId = "ai.dialog",
-            IsDialog = true
-        });
-        ModalPopup.TryShow(Window, _dialog);
+                close), new()
+                {
+                    PreferredWidth = 560f,
+                    EdgeInset = 32f,
+                    Transition = PopupTransition.None,
+                    Automation = new()
+                    {
+                        AutomationId = "ai.dialog",
+                        IsDialog = true
+                    },
+                });
     }
 
     internal void ShowReview(AiApproval approval)
     {
         if (ModalPopup.IsOpen(Window))
             return;
-        _dialog = new Flyout(close => new AiReviewDialog(State, approval, Window, close))
-            .Placement(PopupPlacement.Full)
-            .Modal(true)
-            .LightDismiss(false)
-            .ConstrainToRootBounds(true)
-            .Transition(PopupTransition.None)
-            .LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup.MaxWidth(680f).Padding(0f));
-        _dialog.Automation(new()
+        _modalDialog = ModalPopup.Show(Window, close => new AiReviewDialog(State, approval, Window, close), new()
         {
-            AutomationId = "ai.dialog",
-            IsDialog = true
+            PreferredWidth = 680f,
+            EdgeInset = 32f,
+            Transition = PopupTransition.None,
+            Automation = new()
+            {
+                AutomationId = "ai.dialog",
+                IsDialog = true
+            },
         });
-        ModalPopup.TryShow(Window, _dialog);
     }
 
     private InteractionNode? FindAnchor(string id) => Semantics is { } semantics && Interaction is { } interaction ? SettingsSearchLocator.Find(semantics, interaction, id) : null;
@@ -545,6 +543,7 @@ LauncherAppearance.Capture(), Self,
         _history?.Hide();
         _menu?.Hide();
         _dialog?.Hide();
+        _modalDialog?.Close();
         base.OnDispose();
     }
 }

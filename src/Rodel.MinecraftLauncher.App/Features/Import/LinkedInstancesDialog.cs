@@ -32,7 +32,6 @@ internal sealed partial class LinkedInstancesDialog : Control
         Source = string.Empty;
         Entries = [];
         Error = string.Empty;
-        Viewport = window.ClientSize;
     }
 
     private readonly CancellationTokenSource _lifetime = new();
@@ -43,27 +42,19 @@ internal sealed partial class LinkedInstancesDialog : Control
     private partial bool Scanning { get; set; }
     private partial string Error { get; set; }
     private partial bool HasNoVersions { get; set; }
-    private partial Size Viewport { get; set; }
     private bool CanConfirm => !Busy && !Scanning && Entries.Any(entry => entry.Selected)
         && Entries.Where(entry => entry.Selected).All(entry => !entry.Preview.NeedsGameDirectory || entry.GameDirectory is not null);
 
     internal static void Show(LauncherClient client, HomeController home, Window window)
     {
-        if (ModalPopup.IsOpen(window))
-            return;
         LinkedInstancesDialog? content = null;
-        var popup = new Flyout(close => content = new(client, home, window, close))
-            .Placement(PopupPlacement.Full)
-            .Modal(true)
-            .LightDismiss(false)
-            .LauncherStyle(appearance => appearance.Menus.ErrorPopup)
-            .Automation(new() { Name = Resources.LinkExisting, AutomationId = "link.popup", IsDialog = true });
-        void ThemeChanged(object? sender, EventArgs args) => popup.LauncherStyle(appearance => appearance.Menus.ErrorPopup);
-        window.ActualThemeChanged += ThemeChanged;
-        popup.Closed += () => window.ActualThemeChanged -= ThemeChanged;
-        popup.Closing += args => args.Cancel = content?.Busy == true;
-        if (!ModalPopup.TryShow(window, popup))
-            window.ActualThemeChanged -= ThemeChanged;
+        ModalPopup.Show(window, close => content = new(client, home, window, close), new()
+        {
+            PreferredWidth = 640f,
+            EdgeInset = 24f,
+            Automation = new() { Name = Resources.LinkExisting, AutomationId = "link.popup", IsDialog = true },
+            OnClosing = () => content?.Busy == true,
+        });
     }
 
     private Ui Body => Grid(
@@ -86,8 +77,7 @@ internal sealed partial class LinkedInstancesDialog : Control
                 .BorderBrush(LauncherTheme.Edge).BorderThickness(0f, 1f, 0f, 0f)
                 .Padding(24f).Cell(0, 2),
         ])
-        .Width(Math.Min(640f, Viewport.Width - 48f))
-        .Height(Math.Min(680f, Viewport.Height - 64f));
+        .MaxHeight(680f);
 
     private void UpdateEntry(LinkedInstanceEntry entry, bool selected, string? directory) =>
         Entries = [.. Entries.Select(item => item.Key == entry.Key ? item with { Selected = selected, GameDirectory = directory } : item)];
@@ -164,17 +154,10 @@ internal sealed partial class LinkedInstancesDialog : Control
         finally { if (!_lifetime.IsCancellationRequested) Busy = false; }
     }
 
-    protected override IDisposable? OnMounted()
-    {
-        window.SizeChanged += OnSizeChanged;
-        return PopupKeyboardClose.Bind(window, close, () => !Busy);
-    }
-
-    private void OnSizeChanged(object? sender, WindowSizeChangedEventArgs args) => Viewport = args.Size;
+    protected override IDisposable? OnMounted() => PopupKeyboardClose.Bind(window, close, () => !Busy);
 
     protected override void OnDispose()
     {
-        window.SizeChanged -= OnSizeChanged;
         _lifetime.Cancel();
         _scan?.Cancel();
         _scan?.Dispose();

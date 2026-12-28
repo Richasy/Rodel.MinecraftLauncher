@@ -68,7 +68,10 @@ internal sealed partial class WallpaperPicker : Control
         Row([
             Text(_light ? Resources.WallpaperChooseLight : Resources.WallpaperChooseDark)
                 .FontSize(22f).FontWeight(600).Foreground(Appearance.Ink)
-                .Weight(1f),
+                .Wrap()
+                .Weight(1f)
+                .Shrink(1f)
+                .MinContentWidth(0f),
             LauncherControls.OutlineCommand(Resources.WallpaperImport, () => _ = ImportAsync())
                 .Style(LauncherButtons.DialogHeaderButton)
                 .Enabled(!Busy)
@@ -94,7 +97,9 @@ internal sealed partial class WallpaperPicker : Control
         ])
             .Spacing(12f)
             .Padding(new Thickness(20f, 20f, 20f, 16f)),
-        DropTarget(Column([Gallery.MaxHeight(Math.Max(100f, Viewport.Height - 180f)), new FileDropHint(LauncherAppearance.Capture(),Dropping)]).Spacing(8f), Drop)
+        DropTarget(Column([Gallery.Shrink(1f).MinContentHeight(0f), new FileDropHint(LauncherAppearance.Capture(), Dropping)]).Spacing(8f), Drop)
+            .Shrink(1f)
+            .MinContentHeight(0f)
             .Margin(new Thickness(0f, 0f, 0f, 20f))
             .Automation(new()
             {
@@ -102,7 +107,8 @@ internal sealed partial class WallpaperPicker : Control
                 AutomationId = "wallpaper.gallery"
             }),
     ])
-        .Width(Width);
+        .Width(Width)
+        .MaxHeight(Math.Max(0f, Viewport.Height - 48f));
 
     private void Choose(string id)
     {

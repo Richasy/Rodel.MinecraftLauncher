@@ -84,7 +84,7 @@ LauncherAppearance.Capture(), Appearance,
         Reinstall ? Resources.AiReinstall : Resources.AiInstall,
         () => _ = ApplyAsync(),
         Ready && !Working,
-        Math.Min(620f, _window.ClientSize.Height - 64f));
+        620f);
 
     internal async Task LoadAsync()
     {

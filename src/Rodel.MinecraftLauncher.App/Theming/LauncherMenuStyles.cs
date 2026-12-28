@@ -16,7 +16,9 @@ internal readonly record struct LauncherMenuStyles(LauncherAppearance Theme)
 {
     internal static FlyoutStyle Flyout => default(FlyoutStyle).CornerRadius(0f);
     internal static ToolTipStyle ToolTip => default(ToolTipStyle).CornerRadius(0f).Padding(10f, 6f, 10f, 6f).MaxWidth(400f).FontSize(12f);
-    internal FlyoutStyle ErrorPopup => Theme.HighContrast ? default(FlyoutStyle).CornerRadius(0f).Padding(0f).MaxWidth(600f).NoShadow() : default(FlyoutStyle).CornerRadius(0f).Padding(0f).MaxWidth(600f).Shadow(Theme.ShadowColor, 6f, new(0f, 4f));
+    internal FlyoutStyle ErrorPopup => Theme.HighContrast
+        ? default(FlyoutStyle).CornerRadius(0f).Padding(0f).MaxWidth(0f).MaxHeight(0f).NoShadow()
+        : default(FlyoutStyle).CornerRadius(0f).Padding(0f).MaxWidth(0f).MaxHeight(0f).Shadow(Theme.ShadowColor, 6f, new(0f, 4f));
     internal ContentDialogStyle Confirmation => default(ContentDialogStyle).CornerRadius(0f).MaxWidth(440f).FontFamily(LauncherStyles.UiFontFamily).Background(Theme.Materials.Acrylic).Border(Theme.Edge).TitleForeground(Theme.Ink).ContentOverlay(Theme.ControlBackground).Divider(Theme.Edge);
 
     internal static readonly Action<ISceneRenderer, Sprout.Controls.ComboBoxSurface> ChoiceSurface = Controls.Buttons.LauncherChoiceSurface.Paint;

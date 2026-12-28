@@ -24,7 +24,7 @@ internal sealed partial class JavaManagerPage : Control
     private readonly JavaInstallationList _list;
     private readonly LauncherSettingsCard _defaultCard;
     private readonly PopupFocusRecovery _focus;
-    private Flyout? _popup;
+    private PopupHandle? _popup;
     private MenuFlyout? _addMenu;
     private MenuFlyout? _entryMenu;
     private InteractionNode? _addTrigger;
@@ -266,34 +266,35 @@ internal sealed partial class JavaManagerPage : Control
             ? Resources.JavaDownload
             : operation == JavaOperation.Remove ? Resources.JavaRemove : Resources.JavaAddLocal;
         JavaOperationDialog? content = null;
-        _popup = new Flyout(close => content = new(
+        _popup = Controls.ModalPopup.Show(_window, close => content = new(
                 _controller,
                 _window,
                 operation,
                 target,
-                close))
-            .Placement(PopupPlacement.Full)
-            .Modal(true)
-            .LightDismiss(false)
-            .LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup).Automation(new()
-            {
-                Name = title,
-                AutomationId = "java.operation.popup",
-                IsDialog = true
-            });
-        _popup.Closing += e =>
-        {
-            e.Cancel = content?.CanClose == false;
-            if (e.Cancel)
-                content?.RequestClose();
-        };
-        _popup.Closed += () =>
-        {
-            _popup = null;
-            DialogOpen = false;
-            _focus.Request(this, returnFocus);
-        };
-        DialogOpen = Controls.ModalPopup.TryShow(_window, _popup);
+                close), new()
+                {
+                    PreferredWidth = 560f,
+                    Automation = new()
+                    {
+                        Name = title,
+                        AutomationId = "java.operation.popup",
+                        IsDialog = true
+                    },
+                    OnClosing = () =>
+                    {
+                        if (content?.CanClose != false)
+                            return false;
+                        content.RequestClose();
+                        return true;
+                    },
+                    Closed = () =>
+                    {
+                        _popup = null;
+                        DialogOpen = false;
+                        _focus.Request(this, returnFocus);
+                    },
+                });
+        DialogOpen = _popup is not null;
         if (operation == JavaOperation.Download)
             _ = _controller.LoadCatalogAsync();
     }
@@ -312,24 +313,23 @@ internal sealed partial class JavaManagerPage : Control
         if (Controls.ModalPopup.IsOpen(_window))
             return;
         var returnFocus = preferredFocus ?? _window.FocusedElement;
-        _popup = new Flyout(close => new DetailReportPopup(
+        _popup = Controls.ModalPopup.Show(_window, close => new DetailReportPopup(
                 _window,
                 Resources.JavaDetails,
                 report,
                 close,
-                Math.Min(640f, _window.ClientSize.Width - 48f),
-                "java.details"))
-            .Placement(PopupPlacement.Full)
-            .Modal(true)
-            .LightDismiss(false)
-            .LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup);
-        _popup.Closed += () =>
-        {
-            _popup = null;
-            DialogOpen = false;
-            _focus.Request(this, returnFocus);
-        };
-        DialogOpen = Controls.ModalPopup.TryShow(_window, _popup);
+                640f,
+                "java.details"), new()
+                {
+                    PreferredWidth = 664f,
+                    Closed = () =>
+                    {
+                        _popup = null;
+                        DialogOpen = false;
+                        _focus.Request(this, returnFocus);
+                    },
+                });
+        DialogOpen = _popup is not null;
     }
 
     private void OnSizeChanged(object? sender, WindowSizeChangedEventArgs args) => ViewportHeight = args.Size.Height;
@@ -346,7 +346,7 @@ internal sealed partial class JavaManagerPage : Control
         _window.SizeChanged -= OnSizeChanged;
         _controller.Dispose();
         _focus.Dispose();
-        _popup?.Hide();
+        _popup?.Close();
         _addMenu?.Hide();
         _entryMenu?.Hide();
         base.OnDispose();

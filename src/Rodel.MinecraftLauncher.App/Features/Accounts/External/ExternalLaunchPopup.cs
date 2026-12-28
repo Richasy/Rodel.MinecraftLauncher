@@ -83,7 +83,7 @@ internal sealed partial class ExternalLaunchPopup : Control
             .Padding(16f, 12f)
             .BorderBrush(LauncherTheme.Edge)
             .BorderThickness(0f, 0f, 0f, 1f),
-        Column([
+        ScrollView(Column([
             Border(Grid(
                     [GridLength.Pixels(20f), GridLength.Star()],
                     [GridLength.Auto],
@@ -186,7 +186,9 @@ internal sealed partial class ExternalLaunchPopup : Control
                 .Visible(_recovery.CanUseCache && !Busy),
         ])
             .Spacing(16f)
-            .Padding(16f),
+            .Padding(16f))
+            .Shrink(1f)
+            .MinContentHeight(0f),
         Grid(
             [GridLength.Star(), GridLength.Star()],
             [GridLength.Auto],
@@ -218,8 +220,7 @@ internal sealed partial class ExternalLaunchPopup : Control
             .ColumnSpacing(12f)
             .Padding(16f, 0f, 16f, 16f)
             .Visible(!Busy),
-    ])
-        .Width(Math.Min(440f, _window.ClientSize.Width - 48f));
+    ]);
 
     private async Task RetryAsync(bool cached, string? file = null)
     {

@@ -39,7 +39,6 @@ internal sealed partial class LaunchRecoveryDialog : Control
     private partial string ReadError { get; set; }
     private partial bool Details { get; set; }
     private string InstanceName => _home.State.Instances.FirstOrDefault(item => item.Id == _instanceId)?.DisplayName ?? _instanceId;
-    private float ContentWidth => Math.Min(480f, _window.ClientSize.Width - 48f);
     private LaunchProblemReport CurrentProblem => Problem ?? new LaunchDiagnosisProblem("UNCLASSIFIED", null, "view-details")
     {
         Phase = "unconfirmed",
@@ -75,7 +74,7 @@ internal sealed partial class LaunchRecoveryDialog : Control
             Resources.ProblemOriginalHeading,
             string.Empty,
             close,
-            ContentWidth,
+            480f,
             "recovery.report",
             back: () =>
             {
@@ -87,10 +86,7 @@ internal sealed partial class LaunchRecoveryDialog : Control
 
     private Ui Body => Overlay([
         _report.Visible(Details),
-        Grid(
-            [GridLength.Star()],
-            [GridLength.Auto, GridLength.Auto, GridLength.Auto],
-            [
+        Column([
                 Border(Grid(
                         [GridLength.Star(), GridLength.Auto],
                         [GridLength.Auto],
@@ -111,8 +107,7 @@ internal sealed partial class LaunchRecoveryDialog : Control
                         .ColumnSpacing(12f))
                     .Padding(24f, 20f)
                     .BorderBrush(LauncherTheme.Edge)
-                    .BorderThickness(0f, 0f, 0f, 1f)
-                    .Cell(0, 0),
+                    .BorderThickness(0f, 0f, 0f, 1f),
                 ScrollView(new LaunchOriginalErrorBody(
 LauncherAppearance.Capture(),                        InstanceName,
                         LaunchProblemText.ProcessContext(CurrentProblem) ? null : _server,
@@ -123,8 +118,8 @@ LauncherAppearance.Capture(),                        InstanceName,
                         LaunchProblemText.Title(CurrentProblem),
                         LaunchProblemText.Detail(CurrentProblem),
                         ReadError))
-                    .MaxHeight(Math.Max(120f, _window.ClientSize.Height - 220f))
-                    .Cell(0, 1),
+                    .Shrink(1f)
+                    .MinContentHeight(0f),
                 Border(Grid(
                         [GridLength.Star(), GridLength.Star()],
                         [GridLength.Auto],
@@ -151,10 +146,8 @@ LauncherAppearance.Capture(),                        InstanceName,
                         .ColumnSpacing(12f))
                     .Padding(24f, 16f, 24f, 20f)
                     .BorderBrush(LauncherTheme.Edge)
-                    .BorderThickness(0f, 1f, 0f, 0f)
-                    .Cell(0, 2),
+                    .BorderThickness(0f, 1f, 0f, 0f),
             ])
-            .Width(ContentWidth)
             .Visible(!Details)
     ]);
 

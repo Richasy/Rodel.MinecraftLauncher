@@ -33,7 +33,7 @@ internal sealed partial class MultiplayerPage : Control
     private readonly MultiplayerRoomHeader _roomHeader;
     private readonly MultiplayerRoomColumn _membersColumn;
     private readonly MultiplayerAboutButton _aboutButton;
-    private Flyout? _popup;
+    private PopupHandle? _popup;
     private Flyout? _info;
     private partial int Revision { get; set; }
     private partial float ViewWidth { get; set; }
@@ -71,7 +71,6 @@ internal sealed partial class MultiplayerPage : Control
     }
     private void OnThemeChanged(object? sender, EventArgs e)
     {
-        _popup?.LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup);
         _info?.LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup.Padding(20f));
     }
 
@@ -90,20 +89,21 @@ internal sealed partial class MultiplayerPage : Control
     {
         if (ModalPopup.IsOpen(_window)) return;
         MultiplayerDialog? content = null;
-        _popup = new Flyout(close => content = new MultiplayerDialog(_controller, _window, close, action))
-            .Placement(PopupPlacement.Full)
-            .LightDismiss(false)
-            .Modal(true);
-        _popup.LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup).Automation(new() { Name = Resources.MultiplayerHeading, AutomationId = "multiplayer.popup", IsDialog = true });
-        _popup.Closing += args =>
+        _popup = ModalPopup.Show(_window, close => content = new MultiplayerDialog(_controller, _window, close, action), new()
         {
-            args.Cancel = content?.CanClose == false;
-            if (args.Cancel)
-                content?.RequestClose();
-        };
-        _popup.Opened += () => Revision++;
-        _popup.Closed += () => Revision++;
-        ModalPopup.TryShow(_window, _popup);
+            PreferredWidth = 600f,
+            EdgeInset = 36f,
+            Automation = new() { Name = Resources.MultiplayerHeading, AutomationId = "multiplayer.popup", IsDialog = true },
+            OnClosing = () =>
+            {
+                if (content?.CanClose != false)
+                    return false;
+                content.RequestClose();
+                return true;
+            },
+            Opened = () => Revision++,
+            Closed = () => Revision++,
+        });
     }
 
     private Ui Body => Grid([GridLength.Star()], [GridLength.Pixels(LauncherLayout.PageHeaderHeight), GridLength.Auto, GridLength.Star()], [
@@ -171,6 +171,6 @@ internal sealed partial class MultiplayerPage : Control
         _controller.Changed -= OnChanged; _window.SizeChanged -= OnSizeChanged;
         _window.ActualThemeChanged -= OnThemeChanged;
         _window.LayoutUpdated -= OnRoomLayoutUpdated;
-        _popup?.Hide(); _info?.Hide(); base.OnDispose();
+        _popup?.Close(); _info?.Hide(); base.OnDispose();
     }
 }
