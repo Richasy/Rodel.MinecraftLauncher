@@ -21,7 +21,6 @@ internal sealed partial class ExternalAccountBody(ExternalAccountPopup owner) : 
 {
     private readonly ExternalAccountContent _content = new(owner);
     private readonly ExternalAccountFooter _footer = new(owner);
-    private float Width => Math.Min(440f, owner.Feature.Window.ClientSize.Width - 48f);
 
     private Ui Body => Column([
         Border(Row([
@@ -43,6 +42,8 @@ internal sealed partial class ExternalAccountBody(ExternalAccountPopup owner) : 
                     .FontSize(16f).FontWeight(600).Foreground(LauncherTheme.Ink)
                     .Wrap()
                     .Weight(1f)
+                    .Shrink(1f)
+                    .MinContentWidth(0f)
                     .VAlign(VerticalAlignment.Center),
                 LauncherControls.Command(
                     Row([
@@ -64,15 +65,15 @@ internal sealed partial class ExternalAccountBody(ExternalAccountPopup owner) : 
             .BorderBrush(LauncherTheme.Edge)
             .BorderThickness(0f, 0f, 0f, 1f),
         ScrollView(_content)
-            .MaxHeight(Math.Max(100f, owner.Feature.Window.ClientSize.Height - 210f))
+            .Shrink(1f)
+            .MinContentHeight(0f)
             .Automation(new()
             {
                 Name = owner.Title,
                 AutomationId = "accounts.external.scroll"
             }),
         _footer.Visible(owner.Page is not ("sources" or "waiting")),
-    ])
-        .Width(Width);
+    ]);
 }
 
 internal sealed partial class ExternalAccountContent(ExternalAccountPopup owner) : Control

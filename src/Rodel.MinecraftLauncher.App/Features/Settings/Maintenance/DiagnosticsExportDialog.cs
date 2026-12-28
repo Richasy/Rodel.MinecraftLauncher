@@ -72,10 +72,7 @@ internal sealed partial class DiagnosticsExportDialog : Control
 
     private Ui Body => Overlay([
         _report.Visible(DetailsOpen),
-        Grid(
-            [GridLength.Star()],
-            [GridLength.Auto, GridLength.Auto, GridLength.Auto],
-            [
+        Column([
                 Grid(
                     [GridLength.Star(), GridLength.Auto],
                     [GridLength.Auto],
@@ -96,24 +93,23 @@ internal sealed partial class DiagnosticsExportDialog : Control
                             .Cell(1, 0),
                     ])
                     .ColumnSpacing(12f)
-                    .Padding(24f, 20f, 24f, 16f)
-                    .Cell(0, 0),
+                    .Padding(24f, 20f, 24f, 16f),
                 ScrollView(new DiagnosticsExportBody(
 LauncherAppearance.Capture(),                        State,
                         Picking,
                         _sessions,
-                        Math.Min(State.Sessions.Length * 64f, Math.Clamp(_window.ClientSize.Height * .25f, 120f, 200f)),
+                        Math.Min(State.Sessions.Length * 64f, 180f),
                         index => _controller.SetMode(index),
                         index => _controller.SelectInstance(index),
                         value => _controller.SetDestination(value),
                         () => _ = BrowseAsync()))
-                    .MaxHeight(Math.Max(100f, _window.ClientSize.Height - 210f))
+                    .Shrink(1f)
+                    .MinContentHeight(0f)
                     .Automation(new()
                     {
                         Name = Title,
                         AutomationId = "diagnostics.scroll"
-                    })
-                    .Cell(0, 1),
+                    }),
                 Border(Column([
                         Column([
                             Text(Resources.DiagnosticsExporting)
@@ -161,10 +157,8 @@ LauncherAppearance.Capture(),                        State,
                     ]))
                     .Padding(24f, 16f, 24f, 20f)
                     .BorderBrush(LauncherTheme.Edge)
-                    .BorderThickness(0f, 1f, 0f, 0f)
-                    .Cell(0, 2),
+                    .BorderThickness(0f, 1f, 0f, 0f),
             ])
-            .Width(Math.Min(680f, _window.ClientSize.Width - 48f))
             .Visible(!DetailsOpen),
     ]);
 

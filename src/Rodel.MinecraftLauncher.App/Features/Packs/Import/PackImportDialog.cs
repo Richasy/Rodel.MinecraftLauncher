@@ -46,7 +46,6 @@ internal sealed partial class PackImportDialog : Control
         _launch = launch;
         _focus = new(window);
         State = controller.State;
-        Viewport = window.ClientSize;
         _factory = data => new(data.Path, controller);
         _report = new(
             window,
@@ -71,7 +70,6 @@ internal sealed partial class PackImportDialog : Control
     }
 
     private partial PackImportState State { get; set; }
-    private partial Size Viewport { get; set; }
     private partial bool Picking { get; set; }
     private partial bool Exporting { get; set; }
     private partial bool Details { get; set; }
@@ -91,7 +89,6 @@ internal sealed partial class PackImportDialog : Control
         : State.Inspection is null && !State.Existing
         ? Resources.PackInspect
         : State.HasWorkflow ? Resources.PackResumePreparation : Resources.PackStartPreparation;
-    private float BodyMaximumHeight => Math.Max(100f, Viewport.Height - 208f);
 
     private void Confirm()
     {
@@ -137,10 +134,7 @@ internal sealed partial class PackImportDialog : Control
 
     private Ui Body => Overlay([
         _report.Visible(Details),
-        Grid(
-            [GridLength.Star()],
-            [GridLength.Auto, GridLength.Auto, GridLength.Auto],
-            [
+        Column([
                 Border(Grid(
                         [GridLength.Star(), GridLength.Auto, GridLength.Auto],
                         [GridLength.Auto],
@@ -181,14 +175,12 @@ internal sealed partial class PackImportDialog : Control
                         .ColumnSpacing(12f))
                     .Padding(24f, 20f, 24f, 16f)
                     .BorderBrush(LauncherTheme.Edge)
-                    .BorderThickness(0f, 0f, 0f, 1f)
-                    .Cell(0, 0),
+                    .BorderThickness(0f, 0f, 0f, 1f),
                 Grid(
                     [GridLength.Star(), GridLength.Star()],
-                    [GridLength.Auto],
+                    [GridLength.Star()],
                     [
-                        ScrollView(new PackPreparationTimeline(LauncherAppearance.Capture(),State))
-                            .MaxHeight(BodyMaximumHeight)
+                        ScrollView(new PackPreparationTimeline(LauncherAppearance.Capture(), State))
                             .VAlign(VerticalAlignment.Top)
                             .Automation(new()
                             {
@@ -205,19 +197,21 @@ LauncherAppearance.Capture(),                                State,
                                 () => ShowDetails(),
                                 CanClose,
                                 _window.FlowDirection == FlowDirection.RightToLeft))
-                            .MaxHeight(BodyMaximumHeight)
+                            .Shrink(1f)
+                            .MinContentHeight(0f)
                             .VAlign(VerticalAlignment.Top)
                             .Automation(new()
                             {
                                 Name = Resources.PackImport,
                                 AutomationId = "pack.import.scroll"
-                            }), new FileDropHint(LauncherAppearance.Capture(),Dropping)]).Spacing(8f), Drop)
+                            }), new FileDropHint(LauncherAppearance.Capture(), Dropping)]).Spacing(8f), Drop)
                             .Automation(new() { Name = Resources.PackArchive, AutomationId = "pack.import.drop" })
                             .Cell(1, 0),
                     ])
                     .ColumnSpacing(ColumnGap)
                     .Padding(ContentInset, 0f)
-                    .Cell(0, 1),
+                    .Shrink(1f)
+                    .MinContentHeight(0f),
                 Border(Grid(
                         [GridLength.Star(), GridLength.Star()],
                         [GridLength.Auto],
@@ -247,10 +241,8 @@ LauncherAppearance.Capture(),                                State,
                         .ColumnSpacing(ColumnGap))
                     .Padding(ContentInset, 16f, ContentInset, 20f)
                     .BorderBrush(LauncherTheme.Edge)
-                    .BorderThickness(0f, 1f, 0f, 0f)
-                    .Cell(0, 2),
+                    .BorderThickness(0f, 1f, 0f, 0f),
             ])
-            .Width(Math.Min(MaximumWidth, Viewport.Width - 48f)).MaxHeight(Math.Max(100f, Viewport.Height - 48f))
             .Visible(!Details),
     ]);
 
@@ -360,29 +352,16 @@ LauncherAppearance.Capture(),                                State,
         return true;
     }
 
-    private void OnSizeChanged(object? sender, WindowSizeChangedEventArgs e)
-    {
-        Viewport = e.Size;
-        if (Details)
-        {
-            _report.ViewWidth = Math.Min(MaximumWidth, e.Size.Width - 48f);
-            _report.ViewHeight = Math.Min(_reportViewHeight, Math.Max(100f, e.Size.Height - 48f));
-        }
-    }
-
     protected override IDisposable? OnMounted()
     {
         _controller.Changed += OnChanged;
-        _window.SizeChanged += OnSizeChanged;
         State = _controller.State;
-        Viewport = _window.ClientSize;
         return PopupKeyboardClose.Bind(_window, RequestClose, () => !Picking && !Exporting && !ClosingAfterCancel);
     }
 
     protected override void OnDispose()
     {
         _controller.Changed -= OnChanged;
-        _window.SizeChanged -= OnSizeChanged;
         _controller.Dispose();
         _focus.Dispose();
         base.OnDispose();

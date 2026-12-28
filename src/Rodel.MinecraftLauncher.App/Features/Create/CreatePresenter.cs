@@ -1,9 +1,7 @@
 // Copyright (c) Richasy. All rights reserved.
 
 using Rodel.MinecraftLauncher.App.Controls;
-using Rodel.MinecraftLauncher.App.Theming;
 using Sprout;
-using Sprout.Graphics;
 using Sprout.Popups;
 
 namespace Rodel.MinecraftLauncher.App.Features.Create;
@@ -12,7 +10,7 @@ internal sealed class CreatePresenter : IDisposable
 {
     private readonly Window _window;
     private readonly CreateController _controller;
-    private Flyout? _popup;
+    private PopupHandle? _popup;
     private readonly Action<string> _launch;
 
     internal CreatePresenter(Window window, CreateController controller, Action<string> launch)
@@ -20,7 +18,6 @@ internal sealed class CreatePresenter : IDisposable
         _window = window;
         _controller = controller;
         _launch = launch;
-        _window.ActualThemeChanged += OnThemeChanged;
     }
 
     internal void Show() => ShowFor(null);
@@ -31,31 +28,24 @@ internal sealed class CreatePresenter : IDisposable
             return;
         _controller.Open(instanceId, serverId);
         CreatePopup? content = null;
-        var popup = new Flyout(close => content = new CreatePopup(_controller, _window, close, _launch))
-            .Placement(PopupPlacement.Full)
-            .LightDismiss(false)
-            .Modal(true)
-            .LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup).Automation(new()
+        _popup = ModalPopup.Show(_window, close => content = new CreatePopup(_controller, _window, close, _launch), new()
+        {
+            PreferredWidth = 544f,
+            Automation = new()
             {
                 Name = Resources.CreateInstance,
                 AutomationId = "create.popup",
                 IsDialog = true
-            });
-        popup.Closing += e =>
-        {
-            e.Cancel = content?.CanClose == false;
-            if (e.Cancel)
-                content?.RequestClose();
-        };
-        _popup = popup;
-        ModalPopup.TryShow(_window, popup);
+            },
+            OnClosing = () =>
+            {
+                if (content?.CanClose != false)
+                    return false;
+                content.RequestClose();
+                return true;
+            },
+        });
     }
 
-    private void OnThemeChanged(object? sender, EventArgs e) => _popup?.LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup);
-
-    public void Dispose()
-    {
-        _window.ActualThemeChanged -= OnThemeChanged;
-        _popup?.Hide();
-    }
+    public void Dispose() => _popup?.Close();
 }

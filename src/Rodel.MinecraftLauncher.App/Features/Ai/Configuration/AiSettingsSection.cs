@@ -30,7 +30,7 @@ internal sealed partial class AiSettingsSection : Control
     private readonly SettingsRows _access;
     private readonly SettingsRows _external;
     private readonly LauncherSettingsGroup _folders;
-    private Flyout? _dialog;
+    private PopupHandle? _dialog;
 
     internal AiSettingsSection(AiConfigurationStore state, Window window)
     {
@@ -173,19 +173,17 @@ internal sealed partial class AiSettingsSection : Control
     {
         if (ModalPopup.IsOpen(Window))
             return;
-        _dialog = new Flyout(factory)
-            .Placement(PopupPlacement.Full)
-            .Modal(true)
-            .LightDismiss(false)
-            .ConstrainToRootBounds(true)
-            .Transition(PopupTransition.None)
-            .LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup.MaxWidth(560f).Padding(0f));
-        _dialog.Automation(new()
+        _dialog = ModalPopup.Show(Window, factory, new()
         {
-            AutomationId = "ai.dialog",
-            IsDialog = true
+            PreferredWidth = 560f,
+            EdgeInset = 32f,
+            Transition = PopupTransition.None,
+            Automation = new()
+            {
+                AutomationId = "ai.dialog",
+                IsDialog = true
+            },
         });
-        ModalPopup.TryShow(Window, _dialog);
     }
     // The virtualized provider owns its rows. Only model data may outlive that provider's mounted projection.
     internal SettingsExpanderItem ModelItem(AiUiProvider provider, AiUiModel model) => new(new AiModelRow(this, provider, model));
@@ -209,7 +207,7 @@ internal sealed partial class AiSettingsSection : Control
 
     protected override void OnDispose()
     {
-        _dialog?.Hide();
+        _dialog?.Close();
         base.OnDispose();
     }
 }

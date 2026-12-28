@@ -49,7 +49,8 @@ internal sealed partial class ScreenshotActionDialog : Control
             .BorderBrush(LauncherTheme.Edge).BorderThickness(0f, 0f, 0f, 1f),
         ScrollView(new ScreenshotDialogFields(LauncherAppearance.Capture(), _rename, Name, value => Name = value,
                 _files, Busy, Failure is null ? string.Empty : ScreenshotPanel.ErrorMessage(Failure)))
-            .MaxHeight(Math.Max(100f, _window.ClientSize.Height - 260f)),
+            .Shrink(1f)
+            .MinContentHeight(0f),
         Border(Grid(_rename ? [GridLength.Star(), GridLength.Star()] : [GridLength.Star(), GridLength.Star(), GridLength.Star()], [GridLength.Auto], [
             LauncherControls.Command(_rename ? Resources.DialogConfirm : Resources.DialogCancel, () => PrimaryAction())
                 .Style(LauncherButtons.DialogPrimary).AsPrimary()
@@ -78,7 +79,7 @@ internal sealed partial class ScreenshotActionDialog : Control
         ]).ColumnSpacing(12f))
             .Padding(24f, 16f)
             .BorderBrush(LauncherTheme.Edge).BorderThickness(0f, 1f, 0f, 0f),
-    ]).Width(Math.Min(_rename ? 500f : 620f, _window.ClientSize.Width - 64f));
+    ]);
 
     private void PrimaryAction()
     {

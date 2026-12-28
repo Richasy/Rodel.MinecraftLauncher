@@ -17,7 +17,7 @@ namespace Rodel.MinecraftLauncher.App.Features.Home;
 internal sealed class LaunchErrorPresenter : IDisposable
 {
     private readonly Window _window;
-    private Flyout? _popup;
+    private PopupHandle? _popup;
     private readonly Func<string, CancellationToken, Task<SessionDiagnosis>> _diagnose;
     private readonly Action<string, string> _findDependency;
     private readonly CancellationTokenSource _lifetime = new();
@@ -28,7 +28,6 @@ internal sealed class LaunchErrorPresenter : IDisposable
         _window = window;
         _diagnose = diagnose;
         _findDependency = findDependency;
-        window.ActualThemeChanged += OnThemeChanged;
     }
 
     internal async Task ShowAsync(HomePageState state, Action<Core.Application.AI.AiRepairCreate>? repair = null)
@@ -82,9 +81,9 @@ internal sealed class LaunchErrorPresenter : IDisposable
             report.AppendLine().AppendLine().AppendFormat(Resources.LaunchDependencySearchNotice, query);
         var size = _window.ClientSize;
         var layout = new LauncherLayout(size.Width, size.Height);
-        _popup?.Hide();
+        _popup?.Close();
         DetailReportPopup? content = null;
-        var popup = new Flyout(close =>
+        _popup = ModalPopup.Show(_window, close =>
             {
                 content = new DetailReportPopup(
                     _window,
@@ -120,28 +119,23 @@ internal sealed class LaunchErrorPresenter : IDisposable
                 if (diagnosis is not null)
                     content.SetReport(report.ToString(), JsonSerializer.Serialize(diagnosis, ApplicationJsonContext.Default.SessionDiagnosis));
                 return content;
-            })
-            .Placement(PopupPlacement.Full)
-            .LightDismiss(false)
-            .Modal(true)
-            .LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup).Automation(new()
+            }, new()
             {
-                Name = Resources.FullLaunchError,
-                AutomationId = "launch.error.popup",
-                IsDialog = true
+                PreferredWidth = layout.HeroWidth,
+                Automation = new()
+                {
+                    Name = Resources.FullLaunchError,
+                    AutomationId = "launch.error.popup",
+                    IsDialog = true
+                },
+                OnClosing = () => content?.Exporting == true,
             });
-        popup.Closing += e => e.Cancel = content?.Exporting == true;
-        _popup = popup;
-        ModalPopup.TryShow(_window, popup);
     }
-
-    private void OnThemeChanged(object? sender, EventArgs e) => _popup?.LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup);
 
     public void Dispose()
     {
-        _window.ActualThemeChanged -= OnThemeChanged;
         _lifetime.Cancel();
-        _popup?.Hide();
+        _popup?.Close();
         _lifetime.Dispose();
     }
 }

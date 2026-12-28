@@ -89,7 +89,7 @@ LauncherAppearance.Capture(), AiDialogAppearance.Capture(),
         SubmitLabel,
         () => _ = SubmitAsync(),
         CanSubmit,
-        Math.Min(Action == AiConversationAction.Rename ? 300f : 440f, Window.ClientSize.Height - 64f));
+        Action == AiConversationAction.Rename ? 300f : 440f);
 
     private async Task SubmitAsync()
     {

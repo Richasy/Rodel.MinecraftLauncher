@@ -30,10 +30,8 @@ internal sealed partial class ContentSearchPopup : Control
         _field = new(page);
         _focus = new(page.Window);
         _results = new(page);
-        Viewport = page.Window.ClientSize;
     }
 
-    private partial Size Viewport { get; set; }
     private static string Title => Resources.ContentUnifiedSearch;
     private bool HasSearchContext => _page.QueryActive && !_page.Online.Loading && (_page.Online.Error.Length == 0 || _page.Online.Error == _page.Online.LocalError);
     private string VersionFilter => _page.Online.MinecraftVersion is { Length: > 0 } version ? string.Format(Resources.ContentSearchTargetVersion, version) : Resources.ContentSearchAllVersions;
@@ -57,7 +55,7 @@ internal sealed partial class ContentSearchPopup : Control
                             .BorderBrush(LauncherTheme.Edge)
                             .BorderThickness(1f)
                             .Padding(8f, 4f)
-                            .MaxWidth(Math.Min(180f, Viewport.Width * .28f))
+                            .MaxWidth(180f)
                             .VAlign(VerticalAlignment.Center)
                             .Visible(_page.Home.Selected is not null)
                             .Cell(1, 0),
@@ -111,10 +109,7 @@ internal sealed partial class ContentSearchPopup : Control
                 .BorderThickness(0f, 0f, 0f, 1f)
                 .Cell(0, 1),
             _results.Cell(0, 2),
-        ])
-        .Width(Math.Min(760f, Viewport.Width - 48f)).Height(Math.Max(0f, Viewport.Height - 64f));
-
-    private void OnSizeChanged(object? sender, WindowSizeChangedEventArgs e) => Viewport = e.Size;
+        ]);
 
     internal void FocusSearch()
     {
@@ -123,15 +118,10 @@ internal sealed partial class ContentSearchPopup : Control
         _focus.Request(_field);
     }
 
-    protected override IDisposable? OnMounted()
-    {
-        _page.Window.SizeChanged += OnSizeChanged;
-        return PopupKeyboardClose.Bind(_page.Window, _close, () => true);
-    }
+    protected override IDisposable? OnMounted() => PopupKeyboardClose.Bind(_page.Window, _close, () => true);
 
     protected override void OnDispose()
     {
-        _page.Window.SizeChanged -= OnSizeChanged;
         _focus.Dispose();
         base.OnDispose();
     }

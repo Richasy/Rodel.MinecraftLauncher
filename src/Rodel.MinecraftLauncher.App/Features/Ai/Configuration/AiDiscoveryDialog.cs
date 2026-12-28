@@ -38,7 +38,6 @@ internal sealed partial class AiDiscoveryDialog : Control
             .OrderBy(model => model.Name, StringComparer.CurrentCultureIgnoreCase)
             .ThenBy(model => model.Code, StringComparer.Ordinal)];
         Error = string.Empty;
-        ViewportHeight = window.ClientSize.Height;
         Selected.UnionWith(provider.Models.Select(model => model.Code));
     }
 
@@ -46,7 +45,6 @@ internal sealed partial class AiDiscoveryDialog : Control
     internal partial string Error { get; private set; }
     internal partial bool Working { get; private set; }
     internal partial int Revision { get; private set; }
-    private partial float ViewportHeight { get; set; }
 
     internal void Toggle(string code)
     {
@@ -65,7 +63,7 @@ LauncherAppearance.Capture(), Appearance,
         Resources.AiSave,
         () => _ = SaveAsync(),
         !Working,
-        Math.Min(420f, Math.Max(1f, ViewportHeight - 64f)),
+        420f,
         HeaderAction: () => _ = LoadAsync(),
         HeaderLabel: Resources.AiRefreshModels,
         HeaderAutomationId: "ai.discovery.refresh",
@@ -114,11 +112,8 @@ LauncherAppearance.Capture(), Appearance,
             _close();
     }
 
-    private void OnSizeChanged(object? sender, WindowSizeChangedEventArgs args) => ViewportHeight = args.Size.Height;
-
     protected override IDisposable? OnMounted()
     {
-        _window.SizeChanged += OnSizeChanged;
         _ = LoadAsync();
         return null;
     }
@@ -126,7 +121,6 @@ LauncherAppearance.Capture(), Appearance,
     protected override void OnDispose()
     {
         _disposed = true;
-        _window.SizeChanged -= OnSizeChanged;
         base.OnDispose();
     }
 }

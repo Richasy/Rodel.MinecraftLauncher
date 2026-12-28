@@ -67,23 +67,22 @@ internal sealed class ServerConnectionPresenter(
                         return;
                     if (recovery is not null)
                     {
-                        var external = new Flyout(close => new Features.Accounts.ExternalLaunchPopup(
+                        ModalPopup.Show(window, close => new Features.Accounts.ExternalLaunchPopup(
                                 client,
                                 home,
                                 window,
                                 recovery,
                                 close,
-                                ExternalSignIn))
-                            .Placement(PopupPlacement.Full)
-                            .Modal(true)
-                            .LightDismiss(false)
-                            .LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup.MaxWidth(440f).Padding(0f)).Automation(new()
-                            {
-                                Name = Resources.ExternalVerifyFailed,
-                                AutomationId = "external-launch.popup",
-                                IsDialog = true
-                            });
-                        ModalPopup.TryShow(window, external);
+                                ExternalSignIn), new()
+                                {
+                                    PreferredWidth = 440f,
+                                    Automation = new()
+                                    {
+                                        Name = Resources.ExternalVerifyFailed,
+                                        AutomationId = "external-launch.popup",
+                                        IsDialog = true
+                                    },
+                                });
                         return;
                     }
                 }
@@ -99,7 +98,7 @@ internal sealed class ServerConnectionPresenter(
             if (cancellation.IsCancellationRequested || ModalPopup.IsOpen(window))
                 return;
             LaunchRecoveryDialog? content = null;
-            var popup = new Flyout(close => content ??= new LaunchRecoveryDialog(
+            ModalPopup.Show(window, close => content ??= new LaunchRecoveryDialog(
                     client,
                     home,
                     window,
@@ -109,18 +108,17 @@ internal sealed class ServerConnectionPresenter(
                     close,
                     RepairRequested,
                     launch,
-                    address is null && home.State.SelectedId == instanceId ? home.State.ActionError : null))
-                .Placement(PopupPlacement.Full)
-                .Modal(true)
-                .LightDismiss(false)
-                .LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup.MaxWidth(480f).Padding(0f)).Automation(new()
-                {
-                    Name = Resources.ProblemOriginalHeading,
-                    AutomationId = "recovery.popup",
-                    IsDialog = true
-                });
-            popup.Closing += args => args.Cancel = content?.CanClose == false;
-            ModalPopup.TryShow(window, popup);
+                    address is null && home.State.SelectedId == instanceId ? home.State.ActionError : null), new()
+                    {
+                        PreferredWidth = 480f,
+                        Automation = new()
+                        {
+                            Name = Resources.ProblemOriginalHeading,
+                            AutomationId = "recovery.popup",
+                            IsDialog = true
+                        },
+                        OnClosing = () => content?.CanClose == false,
+                    });
         }
         finally
         {
@@ -143,7 +141,7 @@ internal sealed class ServerConnectionPresenter(
         var draft = _drafts.GetValueOrDefault(key);
         if (instanceId is not null)
             draft = new(favorite?.Address ?? draft?.Address ?? string.Empty, instanceId, draft?.AccountId, draft?.Remember == true);
-        var popup = new Flyout(close => content ??= new ServerDialog(
+        ModalPopup.Show(window, close => content ??= new ServerDialog(
                 client,
                 home,
                 window,
@@ -180,29 +178,29 @@ internal sealed class ServerConnectionPresenter(
                 {
                     afterClose = () => _ = ConnectAsync(request);
                     close();
-                }))
-            .Placement(PopupPlacement.Full)
-            .Modal(true)
-            .LightDismiss(false)
-            .LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup.MaxWidth(480f).Padding(0f)).Automation(new()
-            {
-                Name = favorite?.Name ?? Resources.ServersTab,
-                AutomationId = "servers.dialog",
-                IsDialog = true
-            });
-        popup.Closing += args =>
-        {
-            args.Cancel = content?.CanClose == false;
-            if (args.Cancel)
-                content?.RequestClose();
-        };
-        popup.Closed += () =>
-        {
-            closed?.Invoke();
-            if (afterClose is { } next)
-                window.RequestAnimationFrame(_ => next());
-        };
-        ModalPopup.TryShow(window, popup);
+                }), new()
+                {
+                    PreferredWidth = 480f,
+                    Automation = new()
+                    {
+                        Name = favorite?.Name ?? Resources.ServersTab,
+                        AutomationId = "servers.dialog",
+                        IsDialog = true
+                    },
+                    OnClosing = () =>
+                    {
+                        if (content?.CanClose != false)
+                            return false;
+                        content.RequestClose();
+                        return true;
+                    },
+                    Closed = () =>
+                    {
+                        closed?.Invoke();
+                        if (afterClose is { } next)
+                            window.RequestAnimationFrame(_ => next());
+                    },
+                });
     }
 
     private async Task ConnectAsync(LaunchTask request)

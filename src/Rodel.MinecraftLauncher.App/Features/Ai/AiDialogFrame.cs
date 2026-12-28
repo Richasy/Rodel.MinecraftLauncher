@@ -34,10 +34,7 @@ internal readonly partial record struct AiDialogFrame(
     bool HeaderEnabled = true)
 {
     /// <summary>Builds the current localized AI presentation using the launcher control roles.</summary>
-    public Ui Body => Border(Grid(
-            [GridLength.Star()],
-            [GridLength.Auto, GridLength.Auto, GridLength.Auto],
-            [
+    public Ui Body => Border(Column([
                 Border(Grid(
                         [GridLength.Star(), GridLength.Auto],
                         [GridLength.Auto],
@@ -65,22 +62,21 @@ internal readonly partial record struct AiDialogFrame(
                                 .Cell(1, 0),
                         ])
                         .ColumnSpacing(12f))
-                    .Padding(20f, 16f)
-                    .Cell(0, 0),
+                    .Padding(20f, 16f),
                 ScrollView(Content)
                     .Padding(new Thickness(20f, 0f, 20f, 20f))
-                    .MaxHeight(Math.Max(1f, Height - (HeaderAction is null ? 136f : 152f)))
+                    .Shrink(1f)
+                    .MinContentHeight(0f)
                     .Automation(new()
                     {
                         Name = Title,
                         AutomationId = "ai.dialog.body"
-                    })
-                    .Cell(0, 1),
+                    }),
                 Border(Grid(
                         [GridLength.Star(), GridLength.Star()],
                         [GridLength.Auto],
                         [
-                            LauncherControls.Command(Theme,Primary, Submit)
+                            LauncherControls.Command(Theme, Primary, Submit)
                                 .Style(Appearance.Primary)
                                 .Enabled(Enabled)
                                 .Visible(!SingleAction)
@@ -90,7 +86,7 @@ internal readonly partial record struct AiDialogFrame(
                                     AutomationId = "ai.dialog.submit"
                                 })
                                 .Cell(0, 0),
-                            LauncherControls.OutlineCommand(Theme,SingleAction
+                            LauncherControls.OutlineCommand(Theme, SingleAction
                                     ? Resources.AiClose
                                     : Secondary.Length > 0 ? Secondary : Resources.AiCancel, Back ?? Close)
                                 .Style(Appearance.Secondary)
@@ -106,12 +102,11 @@ internal readonly partial record struct AiDialogFrame(
                         .ColumnSpacing(12f))
                     .Padding(20f, 14f, 20f, 18f)
                     .BorderBrush(Appearance.Edge)
-                    .BorderThickness(0f, 1f, 0f, 0f)
-                    .Cell(0, 2),
+                    .BorderThickness(0f, 1f, 0f, 0f),
             ]))
         .BorderBrush(Appearance.Edge)
         .BorderThickness(1f)
-        .MaxHeight(Height);
+        .MaxHeight(Math.Max(0f, Height));
 }
 
 /// <summary>Captures dialog material roles by value so an existing open form can follow a theme change.</summary>

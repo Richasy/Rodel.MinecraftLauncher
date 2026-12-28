@@ -17,7 +17,7 @@ namespace Rodel.MinecraftLauncher.App.Features.Settings;
 
 internal sealed partial class DiagnosticsSection(LauncherClient client, HomeController home, Window window) : Control
 {
-    private Flyout? _popup;
+    private PopupHandle? _popup;
     private PopupFocusRecovery? _focus;
     private partial bool Compact { get; set; }
 
@@ -32,28 +32,28 @@ internal sealed partial class DiagnosticsSection(LauncherClient client, HomeCont
             return;
         var returnFocus = window.FocusedElement;
         DiagnosticsExportDialog? content = null;
-        _popup = new Flyout(close => content = new(client, home, window, close, launcher))
-            .Placement(PopupPlacement.Full)
-            .Modal(true)
-            .LightDismiss(false)
-            .LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup).Automation(new()
+        _popup = ModalPopup.Show(window, close => content = new(client, home, window, close, launcher), new()
+        {
+            PreferredWidth = 680f,
+            Automation = new()
             {
                 Name = launcher ? Resources.LauncherLogsTitle : Resources.GameLogsTitle,
                 AutomationId = "diagnostics.popup",
                 IsDialog = true
-            });
-        _popup.Closing += e =>
-        {
-            e.Cancel = content?.CanClose == false;
-            if (e.Cancel)
-                content?.RequestClose();
-        };
-        _popup.Closed += () =>
-        {
-            _popup = null;
-            _focus?.Request(this, returnFocus);
-        };
-        ModalPopup.TryShow(window, _popup);
+            },
+            OnClosing = () =>
+            {
+                if (content?.CanClose != false)
+                    return false;
+                content.RequestClose();
+                return true;
+            },
+            Closed = () =>
+            {
+                _popup = null;
+                _focus?.Request(this, returnFocus);
+            },
+        });
     }
 
     private void OnSizeChanged(object? sender, WindowSizeChangedEventArgs args) => Compact = args.Size.Width < 1100f;

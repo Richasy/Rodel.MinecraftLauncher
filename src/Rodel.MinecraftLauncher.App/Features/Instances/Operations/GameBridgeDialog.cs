@@ -71,10 +71,7 @@ internal sealed partial class GameBridgeDialog : Control
         value.Health,
         value.DayTime) : string.Empty;
 
-    private Ui Body => Grid(
-        [GridLength.Star()],
-        [GridLength.Auto, GridLength.Auto, GridLength.Auto],
-        [
+    private Ui Body => Column([
             Column([
                 Text(Resources.BridgeTitle)
                     .FontSize(20f).FontWeight(700).Foreground(LauncherTheme.Ink),
@@ -83,8 +80,7 @@ internal sealed partial class GameBridgeDialog : Control
                     .Wrap(),
             ])
                 .Spacing(5f)
-                .Padding(24f, 20f, 24f, 16f)
-                .Cell(0, 0),
+                .Padding(24f, 20f, 24f, 16f),
             ScrollView(new GameBridgeBody(
 LauncherAppearance.Capture(),                    Self,
                     Enabled,
@@ -98,8 +94,8 @@ LauncherAppearance.Capture(),                    Self,
                     Kind,
                     Snapshot,
                     CanApply))
-                .MaxHeight(Math.Max(100f, _window.ClientSize.Height - 220f))
-                .Cell(0, 1),
+                .Shrink(1f)
+                .MinContentHeight(0f),
             Border(LauncherControls.OutlineCommand(Resources.CloseLaunchSettings, _close)
                     .Style(LauncherButtons.DialogSecondary)
                     .MinHeight(40f)
@@ -110,10 +106,8 @@ LauncherAppearance.Capture(),                    Self,
                     }))
                 .Padding(24f, 16f, 24f, 20f)
                 .BorderBrush(LauncherTheme.Edge)
-                .BorderThickness(0f, 1f, 0f, 0f)
-                .Cell(0, 2),
-        ])
-        .Width(Math.Min(480f, _window.ClientSize.Width - 48f));
+                .BorderThickness(0f, 1f, 0f, 0f),
+        ]);
 
     internal async Task SaveEnabledAsync(bool enabled)
     {

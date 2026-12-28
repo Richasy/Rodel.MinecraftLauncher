@@ -120,10 +120,7 @@ internal sealed partial class WorldOperationDialog : Control
         _ => string.Empty,
     };
 
-    private Ui Body => Grid(
-        [GridLength.Star()],
-        [GridLength.Auto, GridLength.Auto, GridLength.Auto],
-        [
+    private Ui Body => Column([
             Border(Grid(
                     [GridLength.Star(), GridLength.Auto],
                     [GridLength.Auto],
@@ -142,11 +139,12 @@ internal sealed partial class WorldOperationDialog : Control
                     .ColumnSpacing(12f))
                 .Padding(24f, 20f)
                 .BorderBrush(LauncherTheme.Edge)
-                .BorderThickness(0f, 0f, 0f, 1f)
-                .Cell(0, 0),
+                .BorderThickness(0f, 0f, 0f, 1f),
             DropTarget(Column([ScrollView(_body)
-                .MaxHeight(Math.Max(100f, _window.ClientSize.Height - 240f)), new FileDropHint(LauncherAppearance.Capture(),Dropping).Visible(Dropping && Importing)]).Spacing(8f), Drop)
-                .Cell(0, 1),
+                .Shrink(1f)
+                .MinContentHeight(0f), new FileDropHint(LauncherAppearance.Capture(), Dropping).Visible(Dropping && Importing)]).Spacing(8f), Drop)
+                .Shrink(1f)
+                .MinContentHeight(0f),
             Border(Grid(
                     [GridLength.Star(), GridLength.Star()],
                     [GridLength.Auto],
@@ -182,10 +180,8 @@ internal sealed partial class WorldOperationDialog : Control
                     .ColumnSpacing(12f))
                 .Padding(24f, 16f)
                 .BorderBrush(LauncherTheme.Edge)
-                .BorderThickness(0f, 1f, 0f, 0f)
-                .Cell(0, 2),
-        ])
-        .Width(Math.Min(600f, _window.ClientSize.Width - 48f));
+                .BorderThickness(0f, 1f, 0f, 0f),
+        ]);
 
     internal void Choose(int index)
     {

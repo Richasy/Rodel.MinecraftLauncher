@@ -28,8 +28,8 @@ internal sealed partial class AccountPopupBody : Control
 
     public Ui Body => Column([
         Column([
-            new AccountTypeChoice(LauncherAppearance.Capture(),true, _owner.ContentWidth - 116f, () => _owner._feature.Show("login")),
-            new AccountTypeChoice(LauncherAppearance.Capture(),false, _owner.ContentWidth - 116f, () => _owner._feature.Show("offline")),
+            new AccountTypeChoice(LauncherAppearance.Capture(), true, 440f - 116f, () => _owner._feature.Show("login")),
+            new AccountTypeChoice(LauncherAppearance.Capture(), false, 440f - 116f, () => _owner._feature.Show("offline")),
             LauncherControls.Command(
                 Row([
                     LauncherIcons.Line("globe", 28f)

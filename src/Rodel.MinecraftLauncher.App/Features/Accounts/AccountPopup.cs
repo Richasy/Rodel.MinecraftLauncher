@@ -52,7 +52,6 @@ internal sealed partial class AccountPopup : Control
     public partial bool AccountsLoaded { get; private set; }
     public partial IdentityRecord[] Accounts { get; private set; }
     public partial string CurrentId { get; private set; }
-    internal float ContentWidth => Math.Min(440f, _feature.Window.ClientSize.Width - 48f);
     private string Title => Page switch
     {
         "types" => Resources.AccountAdd,
@@ -105,6 +104,8 @@ internal sealed partial class AccountPopup : Control
                     .FontSize(16f).FontWeight(600).Foreground(LauncherTheme.Ink)
                     .Wrap()
                     .Weight(1f)
+                    .Shrink(1f)
+                    .MinContentWidth(0f)
                     .VAlign(VerticalAlignment.Center),
                 LauncherControls.Command(Resources.AccountAdd, () => _feature.Show("types"))
                     .Style(LauncherButtons.DialogPrimary)
@@ -135,14 +136,14 @@ internal sealed partial class AccountPopup : Control
             .BorderBrush(LauncherTheme.Edge)
             .BorderThickness(0f, 0f, 0f, 1f),
         ScrollView(_body)
-            .MaxHeight(Math.Max(100f, _feature.Window.ClientSize.Height - 180f))
+            .Shrink(1f)
+            .MinContentHeight(0f)
             .Automation(new()
             {
                 Name = Title,
                 AutomationId = "accounts.scroll"
             }),
-    ])
-        .Width(ContentWidth);
+    ]);
 
     internal void ShowActions(IdentityRecord account)
     {

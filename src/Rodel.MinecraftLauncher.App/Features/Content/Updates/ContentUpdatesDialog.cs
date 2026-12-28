@@ -47,7 +47,6 @@ internal sealed partial class ContentUpdatesDialog : Control
         UpdateController = new(client, instanceId, kind, items);
         _operations = operations;
         _window = window;
-        Viewport = window.ClientSize;
         _instanceId = instanceId;
         Context = instanceName;
         _kind = kind;
@@ -85,7 +84,6 @@ internal sealed partial class ContentUpdatesDialog : Control
     private partial ContentUpdatesState Updates { get; set; }
     private partial ContentState Operation { get; set; }
     private partial bool DetailsOpen { get; set; }
-    private partial Size Viewport { get; set; }
     private partial IReadOnlyDictionary<string, ImageSource> SourceIcons { get; set; }
     internal bool CanClose => !_applying && !_operations.State.Active && !_exporting;
     private bool Available => Updates.Items.Any(item => item.Status == "available");
@@ -112,10 +110,7 @@ internal sealed partial class ContentUpdatesDialog : Control
 
     private Ui Body => Overlay([
         _report.Visible(DetailsOpen),
-        Grid(
-            [GridLength.Star()],
-            [GridLength.Auto, GridLength.Auto, GridLength.Auto],
-            [
+        Column([
                 Border(Grid(
                         [GridLength.Star(), GridLength.Auto, GridLength.Auto],
                         [GridLength.Auto, GridLength.Auto],
@@ -158,8 +153,7 @@ internal sealed partial class ContentUpdatesDialog : Control
                         .ColumnSpacing(12f).RowSpacing(6f))
                     .Padding(24f, 20f)
                     .BorderBrush(LauncherTheme.Edge)
-                    .BorderThickness(0f, 0f, 0f, 1f)
-                    .Cell(0, 0),
+                    .BorderThickness(0f, 0f, 0f, 1f),
                 ScrollView(new ContentUpdatesBody(
                         LauncherAppearance.Capture(),
                         this,
@@ -173,14 +167,14 @@ internal sealed partial class ContentUpdatesDialog : Control
                         _candidateFactory,
                         _planFactory,
                         _findingFactory))
-                    .MaxHeight(Math.Max(80f, Viewport.Height - (Updates.Reading || Operation.Active ? 280f : 220f)))
+                    .Shrink(1f)
+                    .MinContentHeight(0f)
                     .Visible(HasBody)
                     .Automation(new()
                     {
                         Name = Resources.ContentUpdatesTitle,
                         AutomationId = "content.updates.scroll"
-                    })
-                    .Cell(0, 1),
+                    }),
                 Border(Column([
                         Column([
                             Text(Operation.Active ? Operation.Status : Resources.ContentUpdatesChecking)
@@ -235,10 +229,8 @@ internal sealed partial class ContentUpdatesDialog : Control
                     .Padding(24f, 16f)
                     .BorderBrush(LauncherTheme.Edge)
                     .BorderThickness(0f, HasBody ? 1f : 0f, 0f, 0f)
-                    .Visible(HasFooter)
-                    .Cell(0, 2),
+                    .Visible(HasFooter),
             ])
-            .Width(Math.Min(640f, Viewport.Width - 48f))
             .Visible(!DetailsOpen),
     ]);
     internal ContentUpdatesController UpdateController { get; }
@@ -334,14 +326,11 @@ internal sealed partial class ContentUpdatesDialog : Control
             _ = _operations.CancelAsync();
     }
 
-    private void OnSizeChanged(object? sender, WindowSizeChangedEventArgs e) => Viewport = e.Size;
-
     protected override IDisposable? OnMounted()
     {
         _imageServices = Sprout.Theming.Environment.Resolve(ImageLoadServices.Key);
         UpdateController.Changed += OnUpdated;
         _operations.Changed += OnOperation;
-        _window.SizeChanged += OnSizeChanged;
         _ = UpdateController.CheckAsync();
         return PopupKeyboardClose.Bind(_window, RequestClose, () => !_exporting);
     }
@@ -352,7 +341,6 @@ internal sealed partial class ContentUpdatesDialog : Control
         _closing.Dispose();
         UpdateController.Changed -= OnUpdated;
         _operations.Changed -= OnOperation;
-        _window.SizeChanged -= OnSizeChanged;
         UpdateController.Dispose();
         _focus.Dispose();
         base.OnDispose();

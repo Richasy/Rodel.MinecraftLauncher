@@ -23,7 +23,7 @@ internal sealed partial class RuntimePage : Control
     private readonly RuntimeController _controller;
     private readonly Window _window;
     private readonly Action _back;
-    private Flyout? _report;
+    private PopupHandle? _report;
     internal readonly Func<RuntimeOperationSummary, RuntimeHistoryRow> HistoryFactory;
 
     internal RuntimePage(
@@ -168,23 +168,18 @@ internal sealed partial class RuntimePage : Control
     {
         if (Controls.ModalPopup.IsOpen(_window))
             return;
-        _report = new Flyout(close =>
+        _report = Controls.ModalPopup.Show(_window, close =>
             {
                 var report = new DetailReportPopup(
                     _window,
                     Resources.FeatureTaskDetails,
                     State.TaskStatus + "\n" + State.Error,
                     close,
-                    Math.Min(680f, _window.ClientSize.Width - 96f),
+                    680f,
                     "runtime.report");
                 report.SetReport(State.TaskStatus + "\n" + State.Error, State.TaskReport);
                 return report;
-            })
-            .Placement(PopupPlacement.Full)
-            .Modal(true)
-            .LightDismiss(false)
-            .LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup);
-        Controls.ModalPopup.TryShow(_window, _report);
+            }, new() { PreferredWidth = 704f });
     }
 
     private void OnSizeChanged(object? sender, WindowSizeChangedEventArgs args) => ViewportWidth = args.Size.Width;
@@ -200,7 +195,7 @@ internal sealed partial class RuntimePage : Control
         _window.SizeChanged -= OnSizeChanged;
         _controller.Changed -= OnChanged;
         _controller.Dispose();
-        _report?.Hide();
+        _report?.Close();
         base.OnDispose();
     }
 }

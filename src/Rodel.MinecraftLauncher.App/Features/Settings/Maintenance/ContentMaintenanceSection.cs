@@ -49,7 +49,7 @@ internal sealed partial class ContentMaintenanceSection : Control
             localizedDescription: () => Resources.SettingsCacheHelp,
             items: () => [new(_cleanup), new(_images)]);
     }
-    private Flyout? _popup;
+    private PopupHandle? _popup;
     private PopupFocusRecovery? _focus;
     private bool _disposed;
     private partial long? Bytes { get; set; }
@@ -69,29 +69,29 @@ internal sealed partial class ContentMaintenanceSection : Control
             return;
         var returnFocus = _window.FocusedElement;
         CacheCleanupDialog? content = null;
-        _popup = new Flyout(close => content = new(_client, _home, _window, close))
-            .Placement(PopupPlacement.Full)
-            .Modal(true)
-            .LightDismiss(false)
-            .LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup).Automation(new()
+        _popup = ModalPopup.Show(_window, close => content = new(_client, _home, _window, close), new()
+        {
+            PreferredWidth = 680f,
+            Automation = new()
             {
                 Name = Resources.CacheCleanupTitle,
                 AutomationId = "settings.cleanup.popup",
                 IsDialog = true
-            });
-        _popup.Closing += e =>
-        {
-            e.Cancel = content?.CanClose == false;
-            if (e.Cancel)
-                content?.RequestClose();
-        };
-        _popup.Closed += () =>
-        {
-            _popup = null;
-            _focus?.Request(this, returnFocus);
-            _ = RefreshAsync();
-        };
-        ModalPopup.TryShow(_window, _popup);
+            },
+            OnClosing = () =>
+            {
+                if (content?.CanClose != false)
+                    return false;
+                content.RequestClose();
+                return true;
+            },
+            Closed = () =>
+            {
+                _popup = null;
+                _focus?.Request(this, returnFocus);
+                _ = RefreshAsync();
+            },
+        });
     }
 
     internal async Task RefreshAsync()

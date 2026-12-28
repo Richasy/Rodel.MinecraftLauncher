@@ -78,7 +78,7 @@ LauncherAppearance.Capture(), AiDialogAppearance.Capture(),
         Resources.AiSave,
         () => _ = SubmitAsync(),
         CanSubmit,
-        Math.Min(Kind == "mcp" ? 560f : 440f, Window.ClientSize.Height - 64f),
+        Kind == "mcp" ? 560f : 440f,
         SingleAction: Kind == "details");
 
     private async Task SubmitAsync()

@@ -41,7 +41,7 @@ internal sealed partial class ContentPage : Control
     private readonly Action _create;
     private readonly Action _import;
     private readonly PopupFocusRecovery _focus;
-    private Flyout? _popup;
+    private PopupHandle? _popup;
     private bool _active;
     private bool _searchOpen;
     private bool _disposed;
@@ -356,7 +356,7 @@ internal sealed partial class ContentPage : Control
             _search.Suspend();
             _downloadPanel.Hide();
             _toolsMenu?.Hide();
-            _popup?.Hide();
+            _popup?.Close();
             return;
         }
 
@@ -636,6 +636,7 @@ internal sealed partial class ContentPage : Control
                 id,
                 name,
                 close),
+            584f,
             () => report?.CanClose != false,
             Resources.DependencyAnalysisTitle,
             "content.analysis.popup",
@@ -661,6 +662,7 @@ internal sealed partial class ContentPage : Control
                 kind,
                 items,
                 close),
+            640f,
             () => dialog?.CanClose != false,
             Resources.ContentUpdatesTitle,
             "content.updates.popup",
@@ -744,6 +746,7 @@ internal sealed partial class ContentPage : Control
                 world,
                 source,
                 close),
+            600f,
             () => dialog?.CanClose != false,
             WorldText.Action(action),
             "world.operation.popup",
@@ -770,13 +773,13 @@ internal sealed partial class ContentPage : Control
                 Window,
                 instanceId ?? Home.SelectedId,
                 sources,
-                close), () => dialog?.CanClose != false, Resources.ContentFromFiles, "content.files.popup", requestClose: () => dialog?.RequestClose());
+                close), 680f, () => dialog?.CanClose != false, Resources.ContentFromFiles, "content.files.popup", requestClose: () => dialog?.RequestClose());
     }
 
     private void RequestInstance()
     {
         _requestingInstance = true;
-        _popup?.Hide();
+        _popup?.Close();
         Window.RequestAnimationFrame(_ =>
             {
                 _create();
@@ -797,7 +800,7 @@ internal sealed partial class ContentPage : Control
                 instance.Name,
                 action,
                 item,
-                close), () => dialog?.CanClose != false, action == ContentAction.Import ? Resources.ContentImport : Resources.ContentRemove, "content.operation.popup", requestClose: () => dialog?.RequestClose());
+                close), 480f, () => dialog?.CanClose != false, action == ContentAction.Import ? Resources.ContentImport : Resources.ContentRemove, "content.operation.popup", requestClose: () => dialog?.RequestClose());
     }
 
     internal void ShowInstall(ContentSearchHit hit)
@@ -805,7 +808,7 @@ internal sealed partial class ContentPage : Control
         if (State.Active || !_searchOpen || _popup is not { } searchPopup) return;
         var instance = Home.Selected;
         var entry = _downloads.Create(hit, Online, new(instance?.Id ?? string.Empty, instance?.Name ?? string.Empty));
-        searchPopup.Hide();
+        searchPopup.Close();
         Window.RequestAnimationFrame(_ => ShowDownload(entry, true));
     }
 
@@ -815,6 +818,7 @@ internal sealed partial class ContentPage : Control
         entry.HasDialog = true;
         ContentInstallDialog? dialog = null;
         ShowPopup(close => dialog = new(_downloads, entry, Window, close, _home, RequestInstance),
+            480f,
             () => dialog?.CanClose != false,
             string.Format(Resources.ContentInstallTitle, entry.Project.Name), "content.install.popup",
             () =>
@@ -843,7 +847,7 @@ internal sealed partial class ContentPage : Control
 
     internal void ViewInstalled(ContentKind kind)
     {
-        _popup?.Hide();
+        _popup?.Close();
         Window.RequestAnimationFrame(_ =>
             {
                 if (!_disposed)
@@ -872,7 +876,7 @@ internal sealed partial class ContentPage : Control
                         id,
                         sessionId,
                         Home.Selected!.DisplayName,
-                        close), () => dialog?.CanClose != false, Resources.DependencyRepairTitle, "content.repair.popup", requestClose: () => dialog?.RequestClose());
+                        close), 720f, () => dialog?.CanClose != false, Resources.DependencyRepairTitle, "content.repair.popup", requestClose: () => dialog?.RequestClose());
             });
     }
 
@@ -893,6 +897,7 @@ internal sealed partial class ContentPage : Control
         ContentSearchPopup? content = null;
         ShowPopup(
             close => content = new ContentSearchPopup(this, close),
+            760f,
             () => true,
             Resources.ContentUnifiedSearch,
             "content.search.popup",
@@ -911,6 +916,7 @@ internal sealed partial class ContentPage : Control
 
     internal void ShowPopup(
         Func<Action, Control> content,
+        float preferredWidth,
         Func<bool> canClose,
         string title,
         string id,
@@ -920,34 +926,35 @@ internal sealed partial class ContentPage : Control
         Action? requestClose = null)
     {
         returnFocus ??= Window.FocusedElement;
-        var popup = new Flyout(close => content(close))
-            .Placement(PopupPlacement.Full)
-            .Modal(true)
-            .LightDismiss(false)
-            .LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup).Automation(new()
+        PopupHandle? popup = null;
+        popup = ModalPopup.Show(Window, content, new()
+        {
+            PreferredWidth = preferredWidth,
+            Automation = new()
             {
                 Name = title,
                 AutomationId = id,
                 IsDialog = true
-            });
+            },
+            OnClosing = () =>
+            {
+                var cancel = !canClose();
+                if (cancel)
+                    requestClose?.Invoke();
+                return cancel;
+            },
+            Opened = opened,
+            Closed = () =>
+            {
+                if (ReferenceEquals(_popup, popup))
+                    _popup = null;
+                ActionDialogOpen = false;
+                _focus.Request(this, returnFocus);
+                closed?.Invoke();
+            },
+        });
         _popup = popup;
-        if (opened is not null)
-            popup.Opened += opened;
-        popup.Closing += e =>
-        {
-            e.Cancel = !canClose();
-            if (e.Cancel)
-                requestClose?.Invoke();
-        };
-        popup.Closed += () =>
-        {
-            if (ReferenceEquals(_popup, popup))
-                _popup = null;
-            ActionDialogOpen = false;
-            _focus.Request(this, returnFocus);
-            closed?.Invoke();
-        };
-        ActionDialogOpen = ModalPopup.TryShow(Window, popup);
+        ActionDialogOpen = popup is not null;
     }
 
     private void ShowReport()
@@ -963,11 +970,11 @@ internal sealed partial class ContentPage : Control
                     Resources.ContentOperationDetails,
                     snapshot.ReadableReport,
                     close,
-                    Math.Min(560f, Window.ClientSize.Width - 72f),
+                    560f,
                     "content.report");
                 report.SetReport(snapshot.ReadableReport, snapshot.RawReport);
                 return report;
-            }, () => report?.Exporting != true, Resources.ContentOperationDetails, "content.report.popup");
+            }, 584f, () => report?.Exporting != true, Resources.ContentOperationDetails, "content.report.popup");
     }
 
     internal void SetDropping(bool value) => Dropping = value;
@@ -1047,7 +1054,7 @@ internal sealed partial class ContentPage : Control
         _search.Dispose();
         _downloads.Completed -= OnDownloadCompleted;
         _downloads.Dispose();
-        _popup?.Hide();
+        _popup?.Close();
         _focus.Dispose();
         base.OnDispose();
     }

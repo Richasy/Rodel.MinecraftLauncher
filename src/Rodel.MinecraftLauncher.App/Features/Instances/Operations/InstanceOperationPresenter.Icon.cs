@@ -31,7 +31,7 @@ internal sealed partial class InstanceOperationPresenter
                 return;
             var initial = bytes is null ? presets[0].Source : ImageSource.FromBytes(bytes);
             ImageChoicePopup? content = null;
-            _popup = new Flyout(close => content = new ImageChoicePopup(
+            _popup = Controls.ModalPopup.Show(_window, close => content = new ImageChoicePopup(
                     _window,
                     instance.Name,
                     false,
@@ -59,19 +59,18 @@ internal sealed partial class InstanceOperationPresenter
                                 File.Delete(temporary);
                         }
                     },
-                    close))
-                .Placement(PopupPlacement.Full)
-                .Modal(true)
-                .LightDismiss(false)
-                .LauncherStyle(popupAppearance => popupAppearance.Menus.ErrorPopup.MaxWidth(440f).Padding(0f)).Automation(new()
-                {
-                    Name = string.Format(Resources.InstanceManageAction, Resources.InstanceIcon, instance.Name),
-                    AutomationId = "instances.icon.popup",
-                    IsDialog = true
-                });
-            _popup.Closing += e => e.Cancel = content?.CanClose == false;
-            _popup.Closed += () => closed?.Invoke();
-            Controls.ModalPopup.TryShow(_window, _popup);
+                    close), new()
+                    {
+                        PreferredWidth = 440f,
+                        Automation = new()
+                        {
+                            Name = string.Format(Resources.InstanceManageAction, Resources.InstanceIcon, instance.Name),
+                            AutomationId = "instances.icon.popup",
+                            IsDialog = true
+                        },
+                        OnClosing = () => content?.CanClose == false,
+                        Closed = () => closed?.Invoke(),
+                    });
         }
         catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
         {

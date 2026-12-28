@@ -4,6 +4,7 @@ using Rodel.MinecraftLauncher.App.Controls.Buttons;
 using Rodel.MinecraftLauncher.App.Controls.Reports;
 using Rodel.MinecraftLauncher.App.Theming;
 using Sprout;
+using Sprout.Graphics;
 using Sprout.Layout;
 using Sprout.WindowsAppSDK;
 using static Sprout.Markup;
@@ -54,10 +55,7 @@ internal sealed partial class ContentActionDialog : Control
     internal string Explanation => IsImport ? string.Format(Resources.ContentImportScopeByKind, _kind.Title(), _kind.Directory()) : string.Format(Resources.ContentRemoveScope, _item?.FileName, _kind.Title(), _kind.Directory());
     private string Title => _action == ContentAction.Import ? Resources.ContentImport : Resources.ContentRemove;
 
-    private Ui Body => Grid(
-        [GridLength.Star()],
-        [GridLength.Auto, GridLength.Auto, GridLength.Auto],
-        [
+    private Ui Body => Column([
             Border(Column([
                     Text(Title)
                         .FontSize(19f).FontWeight(600).Foreground(LauncherTheme.Ink)
@@ -69,8 +67,7 @@ internal sealed partial class ContentActionDialog : Control
                     .Spacing(5f))
                 .Padding(24f, 20f, 24f, 16f)
                 .BorderBrush(LauncherTheme.Edge)
-                .BorderThickness(0f, 0f, 0f, 1f)
-                .Cell(0, 0),
+                .BorderThickness(0f, 0f, 0f, 1f),
             ScrollView(new ContentActionBody(
 LauncherAppearance.Capture(),                    Explanation,
                     Source,
@@ -88,13 +85,13 @@ LauncherAppearance.Capture(),                    Explanation,
                     LauncherTheme.Ink,
                     LauncherTheme.Muted,
                     LauncherTheme.Error))
-                .MaxHeight(Math.Max(80f, _window.ClientSize.Height - 240f))
+                .Shrink(1f)
+                .MinContentHeight(0f)
                 .Automation(new()
                 {
                     Name = Title,
                     AutomationId = "content.operation.scroll"
-                })
-                .Cell(0, 1),
+                }),
             Border(Grid(
                     [GridLength.Star(), GridLength.Star()],
                     [GridLength.Auto],
@@ -129,10 +126,8 @@ LauncherAppearance.Capture(),                    Explanation,
                     .ColumnSpacing(12f))
                 .Padding(24f, 16f, 24f, 20f)
                 .BorderBrush(LauncherTheme.Edge)
-                .BorderThickness(0f, 1f, 0f, 0f)
-                .Cell(0, 2),
-        ])
-        .Width(Math.Min(480f, _window.ClientSize.Width - 48f));
+                .BorderThickness(0f, 1f, 0f, 0f),
+        ]);
 
     internal async Task BrowseAsync()
     {

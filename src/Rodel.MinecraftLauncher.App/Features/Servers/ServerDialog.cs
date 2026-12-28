@@ -92,14 +92,13 @@ internal sealed partial class ServerDialog : Control
             Launch = previous;
         }
 
-        Viewport = window.ClientSize;
         _focus = new(window);
         _report = new(
             window,
             Resources.ServerDetails,
             string.Empty,
             close,
-            ContentWidth,
+            480f,
             "servers.report",
             back: () =>
             {
@@ -129,13 +128,11 @@ internal sealed partial class ServerDialog : Control
     private partial string? JobId { get; set; }
     private partial HomeLaunchState Launch { get; set; }
     private partial bool Details { get; set; }
-    private partial Size Viewport { get; set; }
     private bool Connecting => _action is ServerAction.Connect or ServerAction.Direct;
     private bool Active => Saving || Launch.TaskActive;
     internal bool CanClose => !Saving && (!Launch.TaskActive || !Launch.TaskOwned);
     private bool Started => Launch.Status == "running";
     private bool HasConnectionError => Error.Length > 0 || (Launch.Problem is { } problem && LaunchProblemText.OriginalError(problem) is not null);
-    private float ContentWidth => Math.Min(480f, Viewport.Width - 48f);
     private int InstanceIndex => Array.FindIndex(Instances, instance => instance.Id == InstanceId) + 1;
     private string[] InstanceNames => [Resources.ServerChooseInstance, .. Instances.Select(instance => string.Format(Resources.ServerInstanceChoice, instance.DisplayName, instance.DisplayVersion))];
     private string[] IdentityNames => [ConfiguredIdentity, .. AccountNames];
@@ -226,10 +223,7 @@ internal sealed partial class ServerDialog : Control
 
     private Ui Body => Overlay([
         _report.Visible(Details),
-        Grid(
-            [GridLength.Star()],
-            [GridLength.Auto, GridLength.Auto, GridLength.Auto],
-            [
+        Column([
                 Border(Grid(
                         [GridLength.Star(), GridLength.Auto],
                         [GridLength.Auto],
@@ -259,16 +253,15 @@ internal sealed partial class ServerDialog : Control
                         .ColumnSpacing(12f))
                     .Padding(new Thickness(24f, 20f, 24f, 16f))
                     .BorderBrush(LauncherTheme.Edge)
-                    .BorderThickness(0f, 0f, 0f, 1f)
-                    .Cell(0, 0),
-                ScrollView(new ServerDialogForm(LauncherAppearance.Capture(),this, Form))
-                    .MaxHeight(Math.Max(80f, Viewport.Height - 220f))
+                    .BorderThickness(0f, 0f, 0f, 1f),
+                ScrollView(new ServerDialogForm(LauncherAppearance.Capture(), this, Form))
+                    .Shrink(1f)
+                    .MinContentHeight(0f)
                     .Automation(new()
                     {
                         Name = Title,
                         AutomationId = "servers.dialog.scroll"
-                    })
-                    .Cell(0, 1),
+                    }),
                 Border(Grid(
                         [GridLength.Star(), GridLength.Star()],
                         [GridLength.Auto],
@@ -296,10 +289,8 @@ internal sealed partial class ServerDialog : Control
                         .ColumnSpacing(12f))
                     .Padding(new Thickness(24f, 16f, 24f, 20f))
                     .BorderBrush(LauncherTheme.Edge)
-                    .BorderThickness(0f, 1f, 0f, 0f)
-                    .Cell(0, 2),
+                    .BorderThickness(0f, 1f, 0f, 0f),
             ])
-            .Width(ContentWidth)
             .Visible(!Details),
     ]);
 
@@ -580,13 +571,10 @@ internal sealed partial class ServerDialog : Control
         }
     }
 
-    private void OnSizeChanged(object? sender, WindowSizeChangedEventArgs args) => Viewport = args.Size;
-
     protected override IDisposable? OnMounted()
     {
         _home.ObserveProblemsFor(Connecting ? InstanceId : null, "server-dialog");
         _home.StateChanged += OnHomeChanged;
-        _window.SizeChanged += OnSizeChanged;
         if (Connecting)
             _ = LoadAsync();
         return PopupKeyboardClose.Bind(_window, () => _ = DismissAsync(), () => !Saving);
@@ -605,7 +593,6 @@ internal sealed partial class ServerDialog : Control
 
         _lifetime.Cancel();
         _home.StateChanged -= OnHomeChanged;
-        _window.SizeChanged -= OnSizeChanged;
         _focus.Dispose();
         _lifetime.Dispose();
         base.OnDispose();

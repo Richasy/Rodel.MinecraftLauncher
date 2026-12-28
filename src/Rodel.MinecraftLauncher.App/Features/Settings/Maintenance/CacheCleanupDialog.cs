@@ -27,6 +27,8 @@ internal sealed partial class CacheCleanupDialog : Control
     private readonly Func<CacheCleanupEntry, CacheCleanupEntryView> _factory;
     private readonly DetailReportPopup _report;
     private bool _finished;
+    private CacheCleanupState? _entriesState;
+    private CacheCleanupEntry[] _entries = [];
 
     internal CacheCleanupDialog(
         LauncherClient client,
@@ -68,13 +70,20 @@ internal sealed partial class CacheCleanupDialog : Control
     private bool HasDetails => State.Error.Length > 0 || State.Plan?.Warnings.Count > 0;
     private bool ShowPrimary => !State.Completed && (State.Plan is null || State.CandidateCount > 0);
     private string Primary => State.Plan is null ? Resources.CacheCleanupAnalyze : Resources.CacheCleanupApply;
+    private CacheCleanupEntry[] EntriesFor(CacheCleanupState state)
+    {
+        if (!ReferenceEquals(_entriesState, state))
+        {
+            _entries = _controller.Entries(state);
+            _entriesState = state;
+        }
+
+        return _entries;
+    }
 
     private Ui Body => Overlay([
         _report.Visible(DetailsOpen),
-        Grid(
-            [GridLength.Star()],
-            [GridLength.Auto, GridLength.Auto, GridLength.Auto, GridLength.Auto],
-            [
+        Column([
                 Grid(
                     [GridLength.Star(), GridLength.Auto],
                     [GridLength.Auto],
@@ -95,8 +104,7 @@ internal sealed partial class CacheCleanupDialog : Control
                             .Cell(1, 0),
                     ])
                     .ColumnSpacing(12f)
-                    .Margin(new Thickness(24f, 20f, 24f, 16f))
-                    .Cell(0, 0),
+                    .Margin(new Thickness(24f, 20f, 24f, 16f)),
                 Grid(
                     [GridLength.Star(), GridLength.Pixels(140f)],
                     [GridLength.Auto],
@@ -130,16 +138,15 @@ internal sealed partial class CacheCleanupDialog : Control
                             .Cell(1, 0),
                     ])
                     .ColumnSpacing(16f)
-                    .Padding(24f, 0f, 24f, 12f)
-                    .Cell(0, 1),
-                ScrollView(new CacheCleanupBody(LauncherAppearance.Capture(),State, _controller.Entries(State), _factory))
-                    .MaxHeight(Math.Max(90f, _window.ClientSize.Height - 300f))
+                    .Padding(24f, 0f, 24f, 12f),
+                ScrollView(new CacheCleanupBody(LauncherAppearance.Capture(), State, EntriesFor(State), _factory))
+                    .Shrink(1f)
+                    .MinContentHeight(0f)
                     .Automation(new()
                     {
                         Name = Resources.CacheCleanupTitle,
                         AutomationId = "settings.cleanup.scroll"
-                    })
-                    .Cell(0, 2),
+                    }),
                 Border(Column([
                         Column([
                             Text(State.Executing ? Resources.CacheCleanupApplying : Resources.CacheCleanupAnalyzing)
@@ -187,10 +194,8 @@ internal sealed partial class CacheCleanupDialog : Control
                     ]))
                     .Padding(24f, 16f, 24f, 20f)
                     .BorderBrush(LauncherTheme.Edge)
-                    .BorderThickness(0f, 1f, 0f, 0f)
-                    .Cell(0, 3),
+                    .BorderThickness(0f, 1f, 0f, 0f),
             ])
-            .Width(Math.Min(680f, _window.ClientSize.Width - 48f))
             .Visible(!DetailsOpen),
     ]);
 
